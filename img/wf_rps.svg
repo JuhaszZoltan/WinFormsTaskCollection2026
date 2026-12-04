@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 435 192" width="435" height="192" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#14506b"/></marker></defs>
+<rect x="0.75" y="0.75" width="433.5" height="190.5" rx="7" fill="#ffffff" stroke="#1b2330" stroke-width="1.5"/>
+<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H427.25 a7 7 0 0 1 7 7 V30 H0.75 z" fill="#f3f5f8"/>
+<path d="M0.75 30 H434.25" stroke="#1b2330" stroke-width="1"/>
+<text x="14" y="20" font-size="13" font-weight="600" fill="#1b2330">Kő-papír-olló</text>
+<path d="M409 11 l8 8 M417 11 l-8 8" stroke="#5d6878" stroke-width="1.4"/>
+<rect x="383" y="11" width="8" height="8" fill="none" stroke="#5d6878" stroke-width="1.3"/>
+<path d="M357 19 h8" stroke="#5d6878" stroke-width="1.4"/>
+<g transform="translate(2.0 10.0)">
+<text x="20.0" y="63.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Játékos:</text>
+<text x="20.0" y="109.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Gép:</text>
+<rect x="100" y="42" width="84" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="142.0" y="60.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Kő</text>
+<rect x="100" y="88" width="84" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="142.0" y="106.5" font-size="13" fill="#5d6878" text-anchor="middle" font-weight="500">Kő</text>
+<rect x="196" y="42" width="84" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="238.0" y="60.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Papír</text>
+<rect x="196" y="88" width="84" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="238.0" y="106.5" font-size="13" fill="#5d6878" text-anchor="middle" font-weight="500">Papír</text>
+<rect x="292" y="42" width="84" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="334.0" y="60.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Olló</text>
+<rect x="292" y="88" width="84" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="334.0" y="106.5" font-size="13" fill="#5d6878" text-anchor="middle" font-weight="500">Olló</text>
+<text x="384.0" y="107.0" font-size="11.5" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">tiltva</text>
+<rect x="20" y="138" width="200" height="22" rx="3" fill="#e6f0f4" stroke="#14506b" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="28.0" y="153.7" font-size="13" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">Játékos: 2 – Gép: 1</text>
+</g>
+</svg>

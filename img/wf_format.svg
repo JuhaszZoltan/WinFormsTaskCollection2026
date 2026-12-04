@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 474 288" width="474" height="288" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#14506b"/></marker></defs>
+<rect x="0.75" y="0.75" width="472.5" height="286.5" rx="7" fill="#ffffff" stroke="#1b2330" stroke-width="1.5"/>
+<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H466.25 a7 7 0 0 1 7 7 V30 H0.75 z" fill="#f3f5f8"/>
+<path d="M0.75 30 H473.25" stroke="#1b2330" stroke-width="1"/>
+<text x="14" y="20" font-size="13" font-weight="600" fill="#1b2330">Szöveg formázás</text>
+<path d="M448 11 l8 8 M456 11 l-8 8" stroke="#5d6878" stroke-width="1.4"/>
+<rect x="422" y="11" width="8" height="8" fill="none" stroke="#5d6878" stroke-width="1.3"/>
+<path d="M396 19 h8" stroke="#5d6878" stroke-width="1.4"/>
+<g transform="translate(2.0 8.0)">
+<rect x="20" y="44" width="430" height="40" rx="3" fill="#e6f0f4" stroke="#14506b" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="28.0" y="69.4" font-size="15" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">Helló világ!</text>
+<rect x="20" y="102" width="110" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="75.0" y="120.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Kék betű</text>
+<rect x="165" y="106" width="128" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="229.0" y="124.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Fehér háttér</text>
+<rect x="319" y="103" width="96" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="367.0" y="121.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Töröl</text>
+<rect x="27" y="140" width="128" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="91.0" y="158.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Balra</text>
+<rect x="172" y="144" width="96" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="220.0" y="162.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Középre</text>
+<rect x="326" y="141" width="110" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="381.0" y="159.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Jobbra</text>
+<rect x="21" y="178" width="96" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="69.0" y="196.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Nagybetűs</text>
+<rect x="166" y="182" width="110" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="221.0" y="200.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Nagyít</text>
+<rect x="320" y="179" width="128" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="384.0" y="197.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Kicsinyít</text>
+<rect x="20" y="230" width="134" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="87.0" y="248.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Alaphelyzet</text>
+<rect x="316" y="230" width="134" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="383.0" y="248.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Kilép</text>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+# A PDF a task_collection.md-ből készül (sh tools/build.sh), nem verziózzuk
+task_collection.pdf
+# Tanári véleményezés, nem része a publikus anyagnak
+review_and_learning_path.md
+# A build ideiglenes fájljai
+*.tmp.md
+*.tmp.html
+__pycache__/
+# Visual Studio / .NET (ha valaki a mappában próbálja ki a feladatokat)
+.vs/
+bin/
+obj/
+*.user
+# Rendszerfájlok
+Thumbs.db
+desktop.ini
+.DS_Store

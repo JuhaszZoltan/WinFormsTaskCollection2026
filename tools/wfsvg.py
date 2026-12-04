@@ -1,0 +1,376 @@
+"""UI-vázlat (wireframe) SVG generátor a WinForms feladatgyűjteményhez.
+Használat: python3 tools/wfsvg.py img   (minden FIG-ábrát legenerál az img/ mappába)
+Új ábra: új @fig függvény; koordináták px-ben, a kliensterület bal felső sarkától."""
+from xml.sax.saxutils import escape as esc
+import os, sys
+
+INK = "#1b2330"; MUTED = "#5d6878"; LINE = "#8c97a6"; SOFT = "#f3f5f8"; RO = "#e9ecf1"
+ACC = "#14506b"; ACC_SOFT = "#e6f0f4"; WHITE = "#ffffff"
+FONT = "Inter, 'Segoe UI', Arial, sans-serif"
+FS = 13
+
+FONTDIR = "/usr/share/fonts/opentype/inter/"
+_fonts = {}
+def tw(text, size=FS, weight=400, italic=False):
+    """Szövegszélesség px-ben, az Inter betűtípusból mérve (ha nincs meg, becslés)."""
+    name = "Inter-Italic.otf" if italic else {400: "Inter-Regular.otf", 500: "Inter-Medium.otf", 600: "Inter-SemiBold.otf"}.get(weight, "Inter-Regular.otf")
+    try:
+        from PIL import ImageFont
+        key = (name, size)
+        if key not in _fonts:
+            _fonts[key] = ImageFont.truetype(FONTDIR + name, size=round(size * 4))
+        return _fonts[key].getlength(text) / 4
+    except Exception:
+        return len(text) * size * 0.55
+
+class W:
+    """Egy ablak vázlata. A koordináták a kliensterülethez képest értendők;
+    a végén a tartalmat úgy toljuk el, hogy minden oldalon MARGIN px hely maradjon,
+    és az ablak mérete ebből adódik (a konstruktor w, h paramétere csak tájékoztató)."""
+    MARGIN = 22
+    TB = 30  # címsor magassága
+    def __init__(self, title, w=None, h=None, nomax=False):
+        self.title = title
+        self.nomax = nomax
+        self.o = []
+        self.box = None  # [minx, miny, maxx, maxy] kliens-koordinátában
+    def a(self, s): self.o.append(s)
+    def used(self, x, y, w, h):
+        b = [x, y, x + w, y + h]
+        if self.box is None: self.box = b
+        else: self.box = [min(self.box[0], b[0]), min(self.box[1], b[1]), max(self.box[2], b[2]), max(self.box[3], b[3])]
+    def text(self, x, y, s, size=FS, fill=INK, anchor="start", italic=False, weight=400):
+        st = ' font-style="italic"' if italic else ''
+        self.a(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}"{st}>{esc(s)}</text>')
+    def Y(self, y): return y + self.TB
+    # --- vezérlők ---
+    def label(self, x, y, s):
+        self.used(x, y + 2, tw(s), 17)
+        self.text(x, self.Y(y) + 15, s)
+    def dyn(self, x, y, w, s, h=22, size=FS):   # változó tartalmú Label
+        self.used(x, y, w, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{ACC_SOFT}" stroke="{ACC}" stroke-width="1" stroke-dasharray="4 3"/>')
+        self.text(x + 8, y + h / 2 + size * 0.36, s, size=size, fill=ACC, italic=True)
+    def textbox(self, x, y, w, s, readonly=False, h=24):
+        self.used(x, y, w, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{RO if readonly else WHITE}" stroke="{LINE}" stroke-width="1"/>')
+        self.text(x + 7, y + 16, s, fill=MUTED, italic=True, size=12)
+    def numeric(self, x, y, w, s, h=24):
+        y0 = self.Y(y)
+        self.textbox(x, y, w, s)
+        bx = x + w - 18
+        self.a(f'<line x1="{bx}" y1="{y0}" x2="{bx}" y2="{y0+h}" stroke="{LINE}"/>')
+        self.a(f'<line x1="{bx}" y1="{y0+h/2}" x2="{x+w}" y2="{y0+h/2}" stroke="{LINE}"/>')
+        self.a(f'<path d="M{bx+5} {y0+8} l4 -4 l4 4" fill="none" stroke="{MUTED}" stroke-width="1.3"/>')
+        self.a(f'<path d="M{bx+5} {y0+16} l4 4 l4 -4" fill="none" stroke="{MUTED}" stroke-width="1.3"/>')
+    def combo(self, x, y, w, s, h=24):
+        y0 = self.Y(y)
+        self.textbox(x, y, w, s)
+        bx = x + w - 20
+        self.a(f'<line x1="{bx}" y1="{y0}" x2="{bx}" y2="{y0+h}" stroke="{LINE}"/>')
+        self.a(f'<path d="M{bx+6} {y0+10} l4 5 l4 -5" fill="none" stroke="{MUTED}" stroke-width="1.5"/>')
+    def button(self, x, y, w, s, disabled=False, h=28):
+        self.used(x, y, w, h); y = self.Y(y)
+        dash = ' stroke-dasharray="4 3"' if disabled else ''
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{SOFT}" stroke="{LINE}" stroke-width="1.2"{dash}/>')
+        self.text(x + w / 2, y + h / 2 + 4.5, s, anchor="middle", fill=(MUTED if disabled else INK), weight=500)
+    def check(self, x, y, s, checked=False, disabled=False):
+        self.used(x, y + 2, 21 + tw(s), 15); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y+2}" width="13" height="13" rx="2" fill="{WHITE}" stroke="{LINE if disabled else INK}" stroke-width="1.2"/>')
+        if checked:
+            self.a(f'<path d="M{x+3} {y+9} l3 3 l5 -6" fill="none" stroke="{ACC}" stroke-width="2"/>')
+        self.text(x + 21, y + 13.5, s, fill=(MUTED if disabled else INK))
+    def radio(self, x, y, s, selected=False):
+        self.used(x, y + 2, 21 + tw(s), 15); y = self.Y(y)
+        self.a(f'<circle cx="{x+7}" cy="{y+8.5}" r="6.5" fill="{WHITE}" stroke="{INK}" stroke-width="1.2"/>')
+        if selected:
+            self.a(f'<circle cx="{x+7}" cy="{y+8.5}" r="3.3" fill="{ACC}"/>')
+        self.text(x + 21, y + 13.5, s)
+    def group(self, x, y, w, h, title):
+        self.used(x, y - 5, w, h + 5); y = self.Y(y)
+        tl = tw(title, 12, weight=600) + 10
+        self.a(f'<path d="M{x+8} {y} H{x} V{y+h} H{x+w} V{y} H{x+8+tl:.1f}" fill="none" stroke="{LINE}" stroke-width="1"/>')
+        self.text(x + 13, y + 4.5, title, size=12, fill=MUTED, weight=600)
+    def listbox(self, x, y, w, h, items):
+        self.used(x, y, w, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{WHITE}" stroke="{LINE}" stroke-width="1"/>')
+        for i, it in enumerate(items):
+            self.text(x + 8, y + 19 + i * 19, it, fill=(MUTED if it == '…' else INK), size=12.5)
+    def big(self, x, y, s, size=22, weight=600):   # nagy betűs statikus felirat
+        self.used(x, y, tw(s, size, weight=weight if weight in (400, 500, 600) else 600), size * 1.3)
+        self.text(x, self.Y(y) + size, s, size=size, weight=weight)
+    def colorbox(self, x, y, w, h, fill):           # színes (háttérszínű) Label
+        self.used(x, y, w, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{LINE}" stroke-width="0.8"/>')
+    def area(self, x, y, w, h, lines, readonly=True):  # többsoros TextBox görgetősávval
+        self.used(x, y, w, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{RO if readonly else WHITE}" stroke="{LINE}" stroke-width="1"/>')
+        self.a(f'<rect x="{x+w-14}" y="{y+1}" width="13" height="{h-2}" fill="{SOFT}" stroke="{LINE}" stroke-width="0.6"/>')
+        self.a(f'<rect x="{x+w-11}" y="{y+16}" width="7" height="{max(12, h//3)}" rx="3" fill="{LINE}"/>')
+        for i, ln in enumerate(lines):
+            self.text(x + 8, y + 18 + i * 18, ln, size=12, fill=MUTED, italic=True)
+    def panel(self, x, y, w, h):                      # Panel (tároló), vékony szaggatott keret
+        self.used(x, y, w, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{LINE}" stroke-width="1" stroke-dasharray="2 3"/>')
+    def note(self, x, y, s, to=None):   # megjegyzés (nyíllal), nem része a felületnek
+        self.used(x, y + 3, tw(s, 11.5, italic=True), 13)
+        y = self.Y(y)
+        self.text(x, y + 13, s, size=11.5, fill=ACC, italic=True)
+        if to:
+            tx, ty = to[0], self.Y(to[1])
+            self.a(f'<path d="M{x-5} {y+9} L{tx} {ty}" stroke="{ACC}" stroke-width="1" fill="none" marker-end="url(#arr)"/>')
+    def svg(self):
+        m = self.MARGIN
+        minx, miny, maxx, maxy = self.box
+        dx, dy = m - minx, m - miny
+        w = round(maxx - minx + 2 * m)
+        h = round(self.TB + maxy - miny + 2 * m)
+        head = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="{FONT}">',
+                f'<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="{ACC}"/></marker></defs>',
+                f'<rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="7" fill="{WHITE}" stroke="{INK}" stroke-width="1.5"/>',
+                f'<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H{w-7.75} a7 7 0 0 1 7 7 V{self.TB} H0.75 z" fill="{SOFT}"/>',
+                f'<path d="M0.75 {self.TB} H{w-0.75}" stroke="{INK}" stroke-width="1"/>',
+                f'<text x="14" y="20" font-size="13" font-weight="600" fill="{INK}">{esc(self.title)}</text>']
+        bx = w - 22
+        head.append(f'<path d="M{bx-4} 11 l8 8 M{bx+4} 11 l-8 8" stroke="{MUTED}" stroke-width="1.4"/>')
+        if self.nomax:
+            head.append(f'<path d="M{bx-30} 19 h8" stroke="{MUTED}" stroke-width="1.4"/>')
+        else:
+            head.append(f'<rect x="{bx-30}" y="11" width="8" height="8" fill="none" stroke="{MUTED}" stroke-width="1.3"/>')
+            head.append(f'<path d="M{bx-56} 19 h8" stroke="{MUTED}" stroke-width="1.4"/>')
+        body = [f'<g transform="translate({dx:.1f} {dy:.1f})">'] + self.o + ['</g>']
+        return "\n".join(head + body + ['</svg>']) + "\n"
+
+FIG = {}
+def fig(f): FIG[f.__name__] = f; return f
+
+@fig
+def terms():
+    w = W("Regisztráció", 460, 190)
+    w.label(20, 22, "Név:"); w.textbox(70, 18, 360, "név")
+    w.check(20, 66, "Elolvastam és elfogadom a házirendet.")
+    w.button(150, 110, 150, "Regisztrálok", disabled=True)
+    w.note(320, 108, "induláskor tiltva")
+    return w
+@fig
+def fonts():
+    w = W("Betűstílusok", 460, 220)
+    w.dyn(20, 18, 420, "A szó elszáll, az írás megmarad.", h=44, size=17)
+    w.check(40, 86, "Félkövér"); w.check(40, 116, "Dőlt"); w.check(40, 146, "Aláhúzott")
+    return w
+@fig
+def vat():
+    w = W("Áfás számla", 460, 290)
+    w.group(20, 16, 420, 52, "Áfakulcs")
+    for i, (t, s) in enumerate([("27%", True), ("18%", False), ("5%", False), ("0%", False)]):
+        w.radio(40 + i * 100, 36, t, s)
+    for i, (cap, role, ro) in enumerate([("Nettó ár:", "nettó ár", False), ("Áfa érték:", "áfa érték", True), ("Bruttó ár:", "bruttó ár", True)]):
+        y = 92 + i * 40
+        w.label(20, y + 4, cap); w.textbox(120, y, 170, role, readonly=ro); w.label(298, y + 4, "Ft")
+        if ro: w.note(330, y + 4, "csak olvasható")
+    w.button(150, 214, 140, "Számol")
+    return w
+@fig
+def sport():
+    w = W("Sportolás", 460, 300)
+    w.group(20, 16, 190, 100, "Terep")
+    w.radio(36, 36, "sík", True); w.radio(36, 64, "emelkedő")
+    w.group(230, 16, 210, 100, "Sportág")
+    w.radio(246, 36, "gyaloglás", True); w.radio(246, 62, "biciklizés"); w.radio(246, 88, "kocogás")
+    w.label(20, 144, "Időtartam:"); w.numeric(110, 140, 100, "időtartam"); w.label(218, 144, "perc")
+    w.button(110, 186, 140, "Számol")
+    w.label(20, 236, "Elégetett energia:"); w.dyn(150, 232, 150, "eredmény")
+    return w
+@fig
+def coffee():
+    w = W("Kávéautomata", 460, 270)
+    w.group(20, 16, 190, 110, "Italok")
+    w.radio(36, 36, "Kávé", True); w.radio(36, 64, "Kakaó"); w.radio(36, 92, "Tea")
+    w.group(230, 16, 210, 110, "Hozzávalók")
+    w.check(246, 36, "Cukor"); w.check(246, 64, "Tej"); w.check(246, 92, "Citrom", disabled=True)
+    w.note(300, 134, "csak teához", to=(290, 108))
+    w.label(20, 164, "Fizetendő:"); w.textbox(110, 160, 130, "összeg", readonly=True); w.label(248, 164, "Ft")
+    w.button(110, 206, 130, "OK")
+    return w
+@fig
+def lottery():
+    w = W("Lottósorsolás", 460, 330)
+    w.label(20, 22, "Játék:"); w.combo(80, 18, 300, "játéktípus")
+    w.button(80, 62, 140, "Sorsolás", disabled=True)
+    w.note(236, 66, "amíg nincs választott játék")
+    w.listbox(80, 108, 140, 180, ["05", "12", "37", "…"])
+    w.note(236, 116, "kihúzott számok, növekvő sorrendben")
+    return w
+@fig
+def exchange():
+    w = W("Valutaváltó", 460, 310)
+    w.group(20, 16, 420, 50, "Irány")
+    w.radio(40, 34, "Vétel", True); w.radio(220, 34, "Eladás")
+    w.label(20, 94, "Valuta:"); w.combo(150, 90, 130, "valuta")
+    w.label(20, 134, "Árfolyam:"); w.textbox(150, 130, 130, "árfolyam", readonly=True); w.label(288, 134, "Ft")
+    w.dyn(20, 170, 120, "összeg felirat"); w.textbox(150, 170, 130, "összeg"); w.dyn(288, 170, 60, "kód")
+    w.dyn(20, 210, 120, "eredm. felirat"); w.textbox(150, 210, 130, "eredmény", readonly=True); w.label(288, 214, "Ft")
+    w.button(150, 250, 130, "OK")
+    return w
+@fig
+def legend():
+    w = W("Jelmagyarázat", 460, 262)
+    w.label(20, 14, "statikus felirat");                 w.dyn(230, 12, 200, "változó tartalmú felirat")
+    w.textbox(20, 52, 190, "szövegmező: mire való");     w.textbox(230, 52, 200, "csak olvasható mező", readonly=True)
+    w.numeric(20, 92, 190, "NumericUpDown");             w.combo(230, 92, 200, "ComboBox")
+    w.button(20, 132, 190, "gomb");                      w.button(230, 132, 200, "letiltott gomb", disabled=True)
+    w.check(20, 178, "CheckBox"); w.check(130, 178, "bepipálva", checked=True)
+    w.radio(230, 178, "RadioButton"); w.radio(350, 178, "kiválasztva", True)
+    w.note(20, 206, "megjegyzés a vázlathoz (nem része a felületnek)")
+    return w
+
+# ---------- 01. fejezet ----------
+@fig
+def hello():
+    w = W("Helló Világ!")
+    w.big(20, 14, "Helló Világ!", size=26)
+    w.button(70, 72, 130, "Köszönj!")
+    return w
+@fig
+def mouse():
+    w = W("Gomb-események")
+    w.label(0, 0, " " * 1)
+    w.button(60, 40, 200, "Kattints rám!", h=56)
+    w.used(0, 0, 320, 136)
+    return w
+@fig
+def colors():
+    w = W("Színező")
+    w.label(20, 12, "Kattints valamelyik színes téglalapra!")
+    for i, (c, n) in enumerate([("#afeeee", "PaleTurquoise"), ("#00ff7f", "SpringGreen"), ("#008080", "Teal"), ("#ee82ee", "Violet")]):
+        w.colorbox(90, 46 + i * 34, 140, 24, c); w.note(244, 50 + i * 34, n)
+    w.button(20, 194, 120, "Alaphelyzet"); w.button(190, 194, 120, "Kilép")
+    return w
+def _format(w, tidy):
+    w.dyn(20, 14, 430, "Helló világ!", h=40, size=15)
+    rows = [["Kék betű", "Fehér háttér", "Töröl"], ["Balra", "Középre", "Jobbra"], ["Nagybetűs", "Nagyít", "Kicsinyít"]]
+    for r, row in enumerate(rows):
+        for c, t in enumerate(row):
+            if tidy: w.button(20 + c * 148, 72 + r * 38, 134, t)
+            else: w.button(20 + c * 150 + (r * 7 % 13) - (c * 5 % 9), 72 + r * 38 + (c * 4 % 7), [110, 128, 96][(r + c) % 3], t)
+    if tidy:
+        w.button(20, 200, 134, "Alaphelyzet"); w.button(316, 200, 134, "Kilép")
+    else:
+        w.button(20, 200, 134, "Alaphelyzet"); w.button(316, 200, 134, "Kilép")
+    return w
+@fig
+def format():
+    return _format(W("Szöveg formázás"), False)
+@fig
+def tidy():
+    w = _format(W("Szöveg formázás", nomax=True), True)
+    w.note(20, 240, "egyforma méret, egy vonalban, egyenlő távolság; nincs teljes képernyő gomb")
+    return w
+
+# ---------- 02. fejezet ----------
+@fig
+def operations():
+    w = W("Alapműveletek")
+    w.label(20, 12, "1. adat:"); w.label(240, 12, "2. adat:")
+    w.textbox(20, 34, 190, "első szám"); w.textbox(240, 34, 190, "második szám")
+    w.dyn(130, 78, 190, "Művelet eredménye:")
+    w.textbox(130, 106, 190, "eredmény", readonly=True)
+    w.button(20, 150, 140, "Összeadás"); w.button(290, 150, 140, "Kivonás")
+    w.button(20, 186, 140, "Szorzás"); w.button(290, 186, 140, "Osztás")
+    w.button(155, 230, 140, "Kilépés")
+    return w
+@fig
+def form_keys():
+    w = W("Jelentkezés")
+    for i, (cap, role) in enumerate([("Név:", "név"), ("E-mail:", "e-mail"), ("Telefon:", "telefon")]):
+        w.label(20, 16 + i * 36, cap); w.textbox(130, 12 + i * 36, 250, role); w.note(392, 17 + i * 36, f"{i + 1}.")
+    w.label(20, 124, "Születési év:"); w.numeric(130, 120, 90, "év"); w.note(392, 125, "4.")
+    w.button(70, 168, 140, "Jelentkezem"); w.button(240, 168, 120, "Törlés")
+    w.note(100, 204, "5. · Enter"); w.note(270, 204, "6. · Esc")
+    return w
+@fig
+def interval():
+    w = W("Intervallum")
+    w.label(20, 12, "Alsó határ:"); w.label(200, 12, "Felső határ:")
+    w.numeric(20, 34, 120, "-2"); w.numeric(200, 34, 120, "12")
+    w.label(20, 78, "A vizsgált szám:")
+    w.numeric(20, 100, 120, "8"); w.button(200, 98, 130, "Megállapít")
+    w.dyn(20, 146, 310, "Benne van az intervallumban.")
+    return w
+@fig
+def dice():
+    w = W("Kockadobások")
+    w.label(20, 16, "Hány kockadobást kérsz?"); w.numeric(200, 12, 90, "78")
+    w.area(20, 52, 410, 110, ["5 6 4 3 6 1 2 5 5 5 2 4 3 1 6 5 4 …", "1 1 4 6 3 2 1 2 1 3 4 3 4 5 3 6 …"])
+    w.note(20, 168, "többsoros, görgethető, csak olvasható")
+    w.dyn(20, 198, 230, "Összeg: 263, átlag: 3,37"); w.button(300, 196, 130, "Dobás")
+    return w
+def _listwin(w, placeholder, items, b1, b2, count):
+    w.textbox(20, 14, 220, placeholder); w.button(260, 12, 160, "Hozzáad")
+    w.listbox(20, 54, 220, 150, items)
+    w.button(260, 54, 160, b1)
+    if b2: w.button(260, 92, 160, b2)
+    w.dyn(20, 214, 110, count)
+    return w
+@fig
+def shopping():
+    return _listwin(W("Bevásárlólista"), "új tétel neve", ["alma", "kenyér", "tej", "…"], "Kijelölt törlése", "Összes törlése", "3 tétel")
+@fig
+def scores():
+    w = W("Dolgozatpontok")
+    w.label(20, 16, "Név:"); w.textbox(100, 12, 230, "név")
+    w.label(20, 52, "Pontszám:"); w.numeric(100, 48, 90, "0"); w.button(210, 46, 120, "Rögzít")
+    w.listbox(20, 88, 310, 110, ["Kiss Anna – 78 pont", "Nagy Bence – 64 pont", "…"])
+    w.button(20, 212, 130, "Statisztika"); w.dyn(166, 214, 230, "Átlag: 71,00 · legjobb: 78")
+    return w
+@fig
+def rps():
+    w = W("Kő-papír-olló")
+    w.label(20, 18, "Játékos:"); w.label(20, 64, "Gép:")
+    for i, t in enumerate(["Kő", "Papír", "Olló"]):
+        w.button(100 + i * 96, 12, 84, t); w.button(100 + i * 96, 58, 84, t, disabled=True)
+    w.note(384, 64, "tiltva")
+    w.dyn(20, 108, 200, "Játékos: 2 – Gép: 1")
+    return w
+@fig
+def guess():
+    w = W("Számkitaláló")
+    w.label(20, 12, "Gondoltam egy számra 1 és 20 között. Tippelj!")
+    w.panel(16, 40, 438, 84)
+    for i in range(20):
+        w.button(24 + (i % 10) * 42, 48 + (i // 10) * 36, 38, str(i + 1), disabled=(i + 1) in (10, 15))
+    w.note(24, 128, "Panel; a 10 és a 15 már tipp volt, ezért tiltva")
+    w.dyn(20, 156, 160, "Tippek száma: 3")
+    return w
+
+# ---------- 04. fejezet ----------
+@fig
+def classlist():
+    return _listwin(W("Osztálynévsor"), "új tanuló neve", ["Balogh Réka", "Fekete Márton", "…"], "Kijelölt törlése", None, "8 tanuló")
+@fig
+def capitals():
+    w = W("Fővárosok")
+    w.dyn(20, 12, 400, "Mi Szlovákia fővárosa?", h=30, size=15)
+    w.textbox(20, 60, 230, "válasz"); w.button(270, 58, 150, "Ellenőriz")
+    w.dyn(20, 104, 230, "Helyes!"); w.button(270, 102, 150, "Következő", disabled=True)
+    w.note(270, 134, "ellenőrzés után aktív")
+    w.dyn(20, 160, 160, "Pontszám: 3 / 4")
+    return w
+@fig
+def courses():
+    w = W("Nyelvtanfolyam")
+    w.label(20, 16, "Név:"); w.textbox(130, 12, 250, "név")
+    w.label(20, 52, "Születési év:"); w.numeric(130, 48, 90, "2008")
+    w.label(20, 88, "Nyelv:"); w.combo(130, 84, 160, "nyelv")
+    w.label(20, 124, "Szint:"); w.combo(130, 120, 160, "szint")
+    w.button(130, 160, 160, "Jelentkezés")
+    w.listbox(20, 202, 400, 92, ["Kiss Anna (2008) – angol, kezdő", "Molnár Dávid (1990) – német, haladó", "…"])
+    w.button(130, 306, 160, "Szétválogatás")
+    return w
+
+if __name__ == "__main__":
+    out = sys.argv[1]
+    os.makedirs(out, exist_ok=True)
+    for n, f in FIG.items():
+        open(os.path.join(out, f"wf_{n}.svg"), "w").write(f().svg())
+    print("ok", len(FIG))

@@ -1,0 +1,2050 @@
+# Windows Forms feladatgyűjtemény
+
+<!-- pdf-cover-begin -->
+<!-- pdf-only
+<div class="cover-school">
+<img src="img/school_crest.png" alt="címer">
+<p>Budapesti Műszaki Szakképzési Centrum<br><strong>Verebélÿ László Technikum</strong></p>
+</div>
+<p class="cover-title">Windows Forms feladatgyűjtemény</p>
+<p class="cover-sub">Grafikus felhasználói felület (GUI) készítése · .NET 10</p>
+-->
+
+<div class="credits">
+
+Összeállította: [Juhász Zoltán](https://www.linkedin.com/in/juhaszzoltan/)
+
+Molnár Judit Zita feladatai és gyűjtései alapján; a 06. fejezet [Bende Attila](https://www.linkedin.com/in/bende-attila-32bb1a178/) feladatai alapján.
+
+Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.hu)
+
+</div>
+
+<!-- pdf-only
+<p class="cover-year">2026</p>
+-->
+<!-- pdf-cover-end -->
+
+## A gyűjteményről: célok és elvek
+
+**Mi a cél?** Aki végigdolgozza, önállóan el tud készíteni egy kisebb, eseményvezérelt (event-driven) asztali alkalmazást (desktop application): megtervezi a felületet, ellenőrzi a bevitt adatokat, fájlból dolgozik, és a programja billentyűzettel is kényelmesen kezelhető. Ez a szakmai vizsga több részének is alapja: a helyszíni projektfeladat grafikus (GUI) részének, a vizsgaremek asztali kliensének, és azoknak a pontoknak, amelyek a kódminőséget és a tesztelést értékelik.
+
+**Hogyan épül fel?**
+
+- Minden feladat **egy-két új elemet** hoz, minden más már ismert. A fejezetek a vezérlők és a feladatok bonyolultsága szerint követik egymást: gomb és felirat → adatbevitel és lista → választás → fájl és osztály → átméretezhető ablak → táblázat → idő és kép → menü és több ablak.
+- A cél a **gyors sikerélmény**: a feladatokban kevés a matematika, a hangsúly a felületen és a program működésén van.
+- A Windows Forms a konzolos (CLI) programozásra épül. Minden fejezet elején az **Előfeltétel** sor megmondja, melyik CLI-s tudást használja, Microsoft Learn-linkkel.
+- Mintamegoldás nincs. A leírás, a UI-vázlat és az **Ellenőrizd** táblázat együtt egyértelművé teszi, mikor jó a program.
+
+**Elnevezés, tiszta kód.** A kódot elsősorban embereknek írjuk (Clean Code, „tiszta kód”, Robert C. Martin nyomán): beszédes nevek, sorszámozott név (`button1`, `lblText2`) nincs, és amire a kód hivatkozik, annak neve van. A nevek a [C# elnevezési konvenciókat](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/identifier-names) (naming conventions) követik: PascalCase az osztálynak, metódusnak és tulajdonságnak (property), camelCase a mezőnek (field) és a lokális változónak; a kód formája a [C# kódolási konvenciókat](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions) (coding conventions). **Egy tudatos eltérés van:** a vezérlők nevében típusra utaló előtag áll (`btnSave`, `txtName`). A Microsoft [általános irányelvei](https://learn.microsoft.com/dotnet/standard/design-guidelines/general-naming-conventions) ezt a [Hungarian notation](https://en.wikipedia.org/wiki/Hungarian_notation) néven ismert megoldást nem javasolják, a Windows Forms-os gyakorlatban viszont elterjedt: az IntelliSense egy helyre gyűjti az azonos típusú vezérlőket, és a névből látszik, melyik a mező és melyik a hozzá tartozó felirat (`txtName`, `lblName`). Az eseménykezelő nevét a Visual Studio generálja (`BtnSave_Click`), a feliratkozás a konstruktorban történik.
+
+**Miért .NET 10?** A .NET 10 hosszú távú támogatású (LTS, long-term support) kiadás: 2025 novemberében jelent meg, és 2028 novemberéig kap biztonsági javításokat ([támogatási szabályzat](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)). Minden évfolyam az indulásakor legfrissebb LTS-verzióval kezd, és azon marad a képzés végéig. Így a tananyag, a géptermi gépek és a vizsga ugyanarra a verzióra épül, és a diák végig támogatott keretrendszeren dolgozik. A rövidebb támogatású (STS, standard-term support) kiadásokat, például a .NET 11-et, kihagyjuk.
+
+**Miért modern C# (C# 14)?** A Visual Studio mai sablonjai, a Microsoft Learn példái és a mai ipari kódbázisok ezt a stílust használják. Aki a régi, .NET Framework 4.x-es formát tanulja meg, annak a dokumentációt és a munkahelyi kódot is „fordítania” kell. A régi forma is lefut, de új kódban a modernt írjuk. Ebben a gyűjteményben például: string interpoláció (`$"Név: {name}"`) összefűzés helyett; `TryParse` a kivételt dobó `Convert` helyett; `List<T>` a tömb és a külön darabszám-számláló helyett; bekapcsolt nullable referencia-típusok (`object? sender`); mintaillesztés (pattern matching) castolás helyett (`if (sender is Label clickedLabel)`).
+
+**Felkészítés a tesztelésre (xUnit).**
+
+- Minden feladat végén az **Ellenőrizd** táblázat tesztesetek (test case) listája: mit csinálsz → mi az elvárt eredmény (expected result). Van köztük tipikus eset, határérték (boundary value) és hibás bemenet is. Ez kézi tesztelés, de a gondolkodás ugyanaz, mint egy egységtesztnél (unit test).
+- A 04. fejezettől az adat saját osztályba (class) kerül, külön a Formtól. Ez az első lépés afelé, hogy a számoló logika is kikerüljön a felületről, mert ami nem a Formban van, azt automatikusan tesztelni lehet.
+- A szoftvertesztelés tananyagrészben ezekből a programokból indulunk ki: a diákok kézzel tesztelik egymás WinForms-feladatait, a logikát kiszervezik egy osztályba, és **xUnit**-tesztet írnak hozzá. Az xUnit benne van a Visual Studio sablonjai között (*xUnit Test Project*), a .NET-es projektekben az egyik legelterjedtebb tesztkeretrendszer (test framework), és a vizsgán is használható.
+
+**Milyen ipari gyakorlatra készít fel?** A C# elnevezési és kódolási konvencióira és a tiszta kódra; támogatott (LTS) keretrendszer és mai nyelvi stílus használatára; tesztesetekben gondolkodásra, ami az egységtesztelés alapja; a felhasználói élmény (UX, user experience) alapjaira: billentyűzettel kezelhető űrlap, rendezett és átméretezhető ablak; és az adatcserére UTF-8 kódolású, fejléces CSV-fájlokkal.
+
+<!-- pdf-page-break -->
+
+## Fejezetek
+
+| Fejezet | Téma | Állapot |
+|---|---|---|
+| 01 | Alapok: Form, Label, Button, események | lektorálásra vár |
+| 02 | Adatbevitel, ciklus, ListBox, állapot | lektorálásra vár |
+| 03 | Választás: CheckBox, RadioButton, GroupBox, ComboBox | másodvéleményre vár |
+| 04 | Adat fájlból: Load, FormClosing, class, List | lektorálásra vár |
+| 05 | Átméretezhető ablak: Anchor, Dock, TableLayoutPanel | tervezett |
+| 06 | Táblázat: DataGridView | tervezett |
+| 07 | Idő, csúszka, kép: Timer, TrackBar, PictureBox | tervezett |
+| 08 | Menü, párbeszédablak, több Form | tervezett |
+| Extra A | Játékok | tervezett |
+
+## Hogyan használd?
+
+Minden feladat **egy-két új dolgot** hoz. Ezeket az **„Új elem”** dobozban találod rövid magyarázattal és egy kis kódmintával, közvetlenül a kódolás (a Működés) előtt. Ha előrébb jársz, mint az óra, olvasd el ezt a részt, és már haladhatsz is.
+
+A fejezetek elején az **Előfeltétel** sor azt sorolja fel, mit kell már tudnod a konzolos (CLI) programozásból. A fogalmak linkek: ha valamit fel kell frissítened, kattints rá, és a Microsoft Learn rövid leírását kapod.
+
+Egy feladat felépítése:
+
+1. **Cél**: mit tud majd a program.
+2. **UI-vázlat**: a felület elrendezése. **Nem kell pontosan így kinéznie!** A vázlat csak azt mutatja, mi legyen az ablakon és nagyjából hol.
+3. **Vezérlők**: a vezérlők (control) típusa, egy példanév és a fontos beállítások a Properties ablakban. Ebből rakod fel a felületet.
+4. **Új elem**: amit ebben a feladatban tanulsz, és a kódoláshoz kell.
+5. **Működés**: lépésről lépésre, mit csináljon a program.
+6. **Ellenőrizd**: próbáld ki ezeket az eseteket. Ha mind jól működik, kész vagy.
+7. **Továbbfejlesztési lehetőségek**: ötletek a program bővítésére, ha maradt időd.
+
+### A UI-vázlatok jelölései
+
+<!-- pdf-svg-begin: img/wf_legend.svg -->
+| Jelölés | Jelentés |
+|---|---|
+| sima szöveg | statikus felirat (Label, nem kell kódból változtatni) |
+| `«valami»` | változó tartalmú Label (a program írja) |
+| `[valami        ]` | TextBox |
+| `[valami ▲▼]` | NumericUpDown |
+| `[valami      ▼]` | ComboBox |
+| `(Felirat)` | Button |
+| `[ ]` / `[x]` | CheckBox (üres / bepipált) |
+| `( )` / `(•)` | RadioButton (üres / kiválasztott) |
+| `┌ Cím ─┐` | GroupBox |
+| `← megjegyzés` | megjegyzés a vázlathoz, nem része a felületnek |
+<!-- pdf-svg-end -->
+
+A vázlatokon a mezőkben nem a vezérlő neve áll, hanem az, hogy mire való.
+
+<!-- pdf-only
+A szaggatott keretes, kékes elemek olyan Labelek, amelyeknek a szövegét a program írja. A szürke mező csak olvasható, a szaggatott keretes gomb le van tiltva. A kék dőlt betűs megjegyzések nem részei a felületnek.
+-->
+
+### Elnevezés
+
+- **Amire a kódod hivatkozik, annak legyen beszédes neve**, ami megmondja, mire való. Ha a kódban `button2` vagy `textBox3` szerepel, az hiba. **Sorszámozott nevet se adj** (`lblText1`, `lblText2`), mert a sorszámból nem derül ki, melyik mire való. Azokat a feliratokat, amelyekre a kód sosem hivatkozik, nem kötelező átnevezni, de szebb (lásd a 2.0 pontot).
+- Az **első fejezetben (01)** a saját elnevezési rendszeredet használod. Ha a kivetítőn más nevet látsz, az nem hiba: a te kódodban a te neveid kellenek.
+- A **második fejezettől (02)** a név elején kötelező a típusra utaló előtag (`btnCalculate`, `txtName`). A szabályokat lásd a 2.0 pontban.
+- Az eseménykezelő (event handler) nevét ne te írd: a konstruktorban írd be, hogy `btnCalculate.Click +=`, majd nyomj **Tab**-ot, és a Visual Studio legenerálja (`BtnCalculate_Click`).
+
+---
+
+# 01 – Alapok: Form, Label, Button, események
+
+| | |
+|---|---|
+| **Témakör** | az első ablakos programok: az ablak (Form), a felirat (Label) és a gomb (Button); tulajdonságok (property) és események (event); rendezett ablak |
+| **Előfeltétel** | CLI-ben: [elágazás](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/selection) (`if`), [szövegek kezelése](https://learn.microsoft.com/dotnet/csharp/programming-guide/strings/) (`ToUpper()`, `ToLower()`), [szöveg összerakása változókból](https://learn.microsoft.com/dotnet/csharp/language-reference/tokens/interpolated) (`$"…"`) |
+| **Becsült idő** | kb. 5 tanóra |
+
+> Ebben a fejezetben **te találod ki a vezérlők nevét**, ezért a „Vezérlők” táblázatokban név helyett az áll, hogy mire való a vezérlő. A kódmintákban szereplő nevek (`greetButton`, `sampleLabel`…) csak minták, a saját kódodban a saját neveidet használd. Egy szabály már most is él: **amire a kód hivatkozik, annak beszédes neve legyen, sorszám nélkül.**
+
+Eddig a programjaid a konzolban (CLI, command-line interface) futottak: a program kérdezett, te válaszoltál, és a program haladt tovább a következő sorra. Egy ablakos programban (GUI, graphical user interface) a felhasználó dönti el, mikor mit csinál: gépel, kattint, mozgatja az egeret. A program **eseményekre** (event) reagál.
+
+**Új projekt:** Visual Studio → *Create a new project* → **Windows Forms App** (C#) → keretrendszer: **.NET 10**. A projekt neve legyen beszédes, és a dátumos-sorszámos formát az órán megbeszélt módon használd (például `GUI26120301`).
+
+A képernyőn három dolgot használsz a legtöbbet:
+
+- a **Designer**: itt látod az ablakot, ide húzod a vezérlőket (control);
+- a **Toolbox** (*View → Toolbox*): innen húzod a vezérlőket az ablakra;
+- a **Properties** ablak (**F4**): a kijelölt vezérlő tulajdonságai (property), például a felirata (`Text`), a színe, a betűmérete.
+
+---
+
+## 1.1 Helló Világ!
+
+**Cél:** az első ablakos program: a „Helló Világ!” háromféleképpen jelenik meg: az ablak címsorában, magán az ablakon és egy felugró üzenetablakban.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_hello.svg -->
+```text
+┌─ Helló Világ! ─────────────────────────────┐
+│                                            │
+│   Helló Világ!        ← nagy betűkkel      │
+│                                            │
+│         (Köszönj!)                         │
+│                                            │
+└────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Mire való? | Típus | Beállítás (Properties) |
+|---|---|---|
+| az ablak | Form | Text: `Helló Világ!` |
+| a felirat | Label | Text: `Helló Világ!`, Font: 20-as méret |
+| a gomb | Button | Text: `Köszönj!` |
+
+> **Új elem: tulajdonságok, a `Click` esemény és a MessageBox**
+>
+> - Az **ablak** neve WinForms-ban **Form**. A Form `Text` tulajdonsága a címsor szövege.
+> - A **Label** felirat: a `Text` tulajdonsága a szövege. A **Button** gomb: a `Text` a gomb felirata.
+> - Az **esemény** (event) egy történés, amire a program reagálhat, például a gombra kattintás (`Click`). Az **eseménykezelő** (event handler) az a metódus, ami ilyenkor lefut.
+> - Az eseményre a Form **konstruktorában** iratkozol fel: írd be, hogy `greetButton.Click +=`, majd nyomj **Tab**-ot. A Visual Studio megírja az eseménykezelő vázát.
+> - A `MessageBox.Show(…)` egy kis üzenetablakot dob fel, ami addig marad, amíg az *OK*-ra nem kattintasz.
+>
+> ```csharp
+> public FrmHello()                          // a konstruktor: a Form létrejöttekor fut le
+> {
+>     InitializeComponent();                 // ez rakja ki a designerben felrakott vezérlőket
+>     greetButton.Click += GreetButton_Click; // a += után Tab
+> }
+>
+> private void GreetButton_Click(object? sender, EventArgs e)
+> {
+>     MessageBox.Show("Helló Világ!");
+> }
+> ```
+
+**Működés:**
+
+1. A címsor és a felirat szövegét a Properties ablakban állítod be, ehhez nem kell kód.
+2. A *Köszönj!* gombra kattintva felugrik egy üzenetablak: `Helló Világ!`
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod a programot (**F5**) | a címsorban és az ablakon is `Helló Világ!` áll |
+| Rákattintasz a gombra | felugrik az üzenetablak `Helló Világ!` szöveggel |
+| Az üzenetablakban *OK* | az üzenetablak bezárul, a fő ablak megmarad |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Az üzenetablaknak legyen címe és ikonja is: `MessageBox.Show("Helló Világ!", "Köszöntés", MessageBoxButtons.OK, MessageBoxIcon.Information);`
+- Egy második gomb kódból írja át a címsort: `this.Text = "Viszlát!";` (a `this` maga a Form).
+
+---
+
+## 1.2 Gomb-események
+
+**Cél:** egy gomb, ami nemcsak a kattintásra, hanem az egérre is reagál: amikor ráviszed, amikor mozgatod rajta, és amikor elviszed róla.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_mouse.svg -->
+```text
+┌─ Gomb-események ───────────────────────────┐
+│                                            │
+│                                            │
+│         (     Kattints rám!     )          │
+│                                            │
+│                                            │
+└────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Mire való? | Típus | Beállítás (Properties) |
+|---|---|---|
+| az ablak | Form | Text: `Gomb-események` |
+| a gomb | Button | Text: `Kattints rám!`, legyen nagy (pl. 200 × 60 pixel) |
+
+> **Új elem: több esemény egy vezérlőn, színek, az egér helye**
+>
+> - Egy vezérlőnek sok eseménye van. A gombnál most ezeket használod: `Click` (kattintás), `MouseEnter` (az egér ráér), `MouseMove` (az egér mozog rajta), `MouseLeave` (az egér elhagyja).
+> - A színeket a `Color` adja: `Color.LightYellow`, `Color.Red` stb. Az ablak alapszíne `SystemColors.Control`.
+> - A `MouseMove` eseménykezelő második paramétere (`e`) **MouseEventArgs** típusú: `e.X` és `e.Y` az egér helye a gombon belül, pixelben.
+>
+> ```csharp
+> private void SampleButton_MouseEnter(object? sender, EventArgs e)
+> {
+>     this.BackColor = Color.LightYellow;            // a Form háttérszíne
+> }
+>
+> private void SampleButton_MouseMove(object? sender, MouseEventArgs e)
+> {
+>     this.Text = $"Egér: {e.X}; {e.Y}";             // a címsorba írjuk
+> }
+> ```
+
+**Működés:**
+
+1. Ha az egér **ráér** a gombra, a Form háttere legyen világossárga.
+2. Ha az egér **mozog** a gombon, a címsorban jelenjen meg a helye: `Egér: 57; 23`.
+3. **Kattintásra** a gomb felirata legyen nagybetűs (`ToUpper()`).
+4. Ha az egér **elhagyja** a gombot: a háttér legyen újra az alapszín, a felirat kisbetűs (`ToLower()`), a címsor pedig újra `Gomb-események`.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Ráviszed az egeret a gombra | a háttér világossárga lesz |
+| Mozgatod az egeret a gombon | a címsorban változnak a számok |
+| A gomb bal felső sarkához közel mozgatod | kis számok (pl. `Egér: 2; 3`) |
+| Rákattintasz | `KATTINTS RÁM!` |
+| Elviszed az egeret | alapszín, `kattints rám!`, a címsor `Gomb-események` |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A címsor akkor is mutassa az egér helyét, ha az egér a Formon mozog (a Formnak is van `MouseMove` eseménye). Figyeld meg, hogy a Form és a gomb más-más pontot tekint 0; 0-nak!
+- A gomb is váltson színt, amíg az egér rajta van (`BackColor`).
+
+---
+
+## 1.3 Színező
+
+**Cél:** négy színes téglalap. Amelyikre kattintasz, annak a színét veszi fel az ablak háttere. Az *Alaphelyzet* gomb visszaállítja az eredeti színt, a *Kilép* bezárja a programot.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_colors.svg -->
+```text
+┌─ Színező ──────────────────────────────────┐
+│                                            │
+│  Kattints valamelyik színes téglalapra!    │
+│                                            │
+│          ▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ← világoskék      │
+│          ▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ← zöld            │
+│          ▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ← kékeszöld       │
+│          ▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ← lila            │
+│                                            │
+│     (Alaphelyzet)        (Kilép)           │
+│                                            │
+└────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Mire való? | Típus | Beállítás (Properties) |
+|---|---|---|
+| az ablak | Form | Text: `Színező` |
+| a felirat | Label | Text: `Kattints valamelyik színes téglalapra!` |
+| négy színes téglalap | Label | Text: üres, **AutoSize: `False`**, méret pl. 140 × 25; BackColor: `PaleTurquoise`, `SpringGreen`, `Teal`, `Violet` |
+| alaphelyzet | Button | Text: `Alaphelyzet` |
+| kilépés | Button | Text: `Kilép` |
+
+> **Új elem: egy eseménykezelő több vezérlőhöz, a `sender` paraméter**
+>
+> Négy majdnem egyforma eseménykezelő helyett elég **egy**: mind a négy Label `Click` eseménye ugyanarra a metódusra iratkozik fel. Hogy éppen melyikre kattintottak, azt az eseménykezelő első paramétere, a **`sender`** („küldő”) mondja meg.
+>
+> ```csharp
+> cyanLabel.Click += ColorLabel_Click;      // mind a négy színes Label
+> greenLabel.Click += ColorLabel_Click;     // ugyanarra a metódusra
+> // … a másik kettő is …
+>
+> private void ColorLabel_Click(object? sender, EventArgs e)
+> {
+>     if (sender is Label clickedLabel)      // ha a küldő egy Label, clickedLabel néven elérjük
+>     {
+>         this.BackColor = clickedLabel.BackColor;
+>     }
+> }
+> ```
+>
+> A `Close()` bezárja az ablakot. Ha ez a program egyetlen ablaka, a program is leáll.
+
+**Működés:**
+
+1. Bármelyik színes téglalapra kattintva a Form háttere a téglalap színére vált (egy közös eseménykezelő, `sender`).
+2. Az *Alaphelyzet* gomb az ablak alapszínét állítja vissza (`SystemColors.Control`).
+3. A *Kilép* gomb bezárja a programot (`Close()`).
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Mind a négy téglalapra kattintasz egymás után | a háttér mindig a megfelelő színre vált |
+| A felirat szövegére kattintasz | nem történik semmi |
+| *Alaphelyzet* | az eredeti szürke háttér |
+| *Kilép* | a program bezárul |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A címsor mutassa a kiválasztott szín nevét: `clickedLabel.BackColor.Name` (például `Teal`).
+- Egy ötödik, *Véletlen szín* gomb: `Color.FromArgb(Random.Shared.Next(256), Random.Shared.Next(256), Random.Shared.Next(256))`.
+
+---
+
+## 1.4 Szöveg formázás
+
+**Cél:** egy feliratot gombokkal lehet formázni: színezni, igazítani, nagyítani, kicsinyíteni. Minden gomb azt csinálja a szöveggel, ami a feliratán áll.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_format.svg -->
+```text
+┌─ Szöveg formázás ──────────────────────────────────┐
+│                                                    │
+│  «Helló világ!                                  »  │
+│                                                    │
+│   (Kék betű)      (Fehér háttér)    (Töröl)        │
+│   (Balra)         (Középre)         (Jobbra)       │
+│   (Nagybetűs)     (Nagyít)          (Kicsinyít)    │
+│                                                    │
+│   (Alaphelyzet)                     (Kilép)        │
+│                                                    │
+└────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Mire való? | Típus | Beállítás (Properties) |
+|---|---|---|
+| az ablak | Form | Text: `Szöveg formázás` |
+| a formázott szöveg | Label | Text: `Helló világ!`, **AutoSize: `False`**, széles (pl. 420 × 50), Font: 12-es méret, BorderStyle: `FixedSingle` |
+| kilenc formázó gomb | Button | a feliratuk a vázlat szerint |
+| alaphelyzet, kilépés | Button | Text: `Alaphelyzet`, `Kilép` |
+
+> **Új elem: a Label tulajdonságai kódból**
+>
+> Amit a Properties ablakban beállítasz, azt kódból is megváltoztathatod futás közben:
+>
+> ```csharp
+> sampleLabel.ForeColor = Color.Blue;                       // betűszín
+> sampleLabel.BackColor = Color.White;                      // háttérszín
+> sampleLabel.TextAlign = ContentAlignment.MiddleCenter;    // középre igazítás
+> sampleLabel.Font = new Font(sampleLabel.Font.FontFamily, sampleLabel.Font.Size + 2);  // 2-vel nagyobb betű
+> ```
+>
+> Az igazítás csak akkor látszik, ha a Label szélesebb a szövegnél: ehhez az **`AutoSize`** legyen `False`, és húzd szélesre a Labelt.
+
+**Működés:**
+
+1. *Kék betű*: a szöveg kék lesz. *Fehér háttér*: a felirat háttere fehér lesz. *Töröl*: a szöveg eltűnik.
+2. *Balra*, *Középre*, *Jobbra*: a szöveget a felirat bal szélére, közepére, jobb szélére igazítja (`MiddleLeft`, `MiddleCenter`, `MiddleRight`).
+3. *Nagybetűs*: csupa nagybetűs lesz a szöveg.
+4. *Nagyít*: 2-vel nagyobb betűméret. *Kicsinyít*: 2-vel kisebb, de **6 alá nem mehet**.
+5. *Alaphelyzet*: minden visszaáll úgy, ahogy induláskor volt (szöveg, színek, igazítás, 12-es méret). *Kilép*: a program bezárul.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| *Kék betű*, majd *Fehér háttér* | kék szöveg fehér alapon |
+| *Jobbra*, majd *Középre* | a szöveg előbb a jobb szélre, aztán középre kerül |
+| *Nagyít* háromszor | a betűméret 18 |
+| *Kicsinyít* tízszer | a betűméret 6-nál megáll, nem lesz kisebb |
+| *Töröl*, majd *Alaphelyzet* | újra `Helló világ!`, alap színekkel, 12-es mérettel |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A *Nagybetűs* gomb váltson: ha a szöveg már nagybetűs, legyen kisbetűs, és a gomb felirata is cserélődjön (`Nagybetűs` ↔ `Kisbetűs`).
+- A címsor mindig mutassa az aktuális betűméretet: `Szöveg formázás – 14 pt`.
+
+---
+
+## 1.5 Rendezett ablak
+
+**Cél:** az előző feladat (1.4) ablakát rendbe teszed: a gombok egyforma méretűek, pontosan egy vonalban vannak, egyenlő a távolság köztük, és az ablakot nem lehet összevissza húzni. Ez a feladat **kódolás nélküli**: mindent a designerben csinálsz.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_tidy.svg -->
+```text
+┌─ Szöveg formázás ──────────────────────── _  × ┐   ← nincs teljes képernyő gomb
+│                                                │
+│  «Helló világ!                              »  │
+│                                                │
+│   (Kék betű   ) (Fehér háttér) (Töröl     )    │   ← egyforma méret,
+│   (Balra      ) (Középre     ) (Jobbra    )    │     egyenlő távolság
+│   (Nagybetűs  ) (Nagyít      ) (Kicsinyít )    │
+│                                                │
+│   (Alaphelyzet)                (Kilép     )    │
+│                                                │
+└────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+> **Új elem: fix méretű ablak és a Layout eszköztár**
+>
+> **Fix ablak.** A kis, „űrlapszerű” programok ablakát nem érdemes átméretezni, mert attól semmi nem lesz jobb rajta, csak szétesik. A Form beállításai:
+>
+> - `FormBorderStyle = FixedSingle`: az ablak szélét nem lehet húzni;
+> - `MaximizeBox = False`: nincs teljes képernyő gomb;
+> - `StartPosition = CenterScreen`: a képernyő közepén nyílik meg.
+>
+> **Layout eszköztár** (*View → Toolbars → Layout*; ugyanezek a parancsok a *Format* menüben is megvannak):
+>
+> - Több vezérlőt egyszerre a **Ctrl** nyomva tartásával kattintva, vagy egérrel keretet húzva jelölsz ki.
+> - **Az elsőként kijelölt vezérlő a viszonyítási alap:** a többi ehhez igazodik. A Visual Studio fehér fogantyúkkal jelöli, a többit feketével.
+> - A legfontosabb parancsok: **Align Lefts / Tops** (bal szélre / tetejére igazítás), **Make Same Size** (azonos méret), **Make Horizontal / Vertical Spacing Equal** (egyenlő vízszintes / függőleges távolság), **Center Horizontally** (vízszintesen középre az ablakban).
+
+**Működés (lépésről lépésre):**
+
+1. Nyisd meg az 1.4 megoldását (vagy készíts róla másolatot).
+2. Jelöld ki mind a 11 gombot, és tedd őket **azonos méretűre** (*Make Same Size*). Előbb azt a gombot jelöld ki, amelyiknek a mérete jó.
+3. Az első oszlop gombjait igazítsd **bal szélre** (*Align Lefts*), és állíts be köztük **egyenlő függőleges távolságot** (*Make Vertical Spacing Equal*). Ugyanígy a második és a harmadik oszlopot.
+4. A sorokat igazítsd a **tetejükre** (*Align Tops*), és állíts be egyenlő vízszintes távolságot.
+5. A formázott szöveg Labeljét igazítsd vízszintesen középre (*Center Horizontally*).
+6. A Formon: `FormBorderStyle = FixedSingle`, `MaximizeBox = False`, `StartPosition = CenterScreen`. Végül állítsd be a Form méretét úgy, hogy körben nagyjából egyforma margó maradjon.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod a programot | az ablak a képernyő közepén jelenik meg |
+| Megpróbálod az ablak szélét húzni | nem változik a mérete |
+| Megnézed a címsor gombjait | nincs teljes képernyő gomb, a kis méret és a bezárás működik |
+| Megnézed a gombokat | egyforma méretűek, sorban és oszlopban egy vonalban állnak |
+| Kipróbálod a gombokat | minden ugyanúgy működik, mint az 1.4-ben |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Rendezd el ugyanígy a Színező (1.3) ablakát is: a négy színes téglalap legyen egyforma, egy oszlopban, egyenlő távolságra.
+- Próbáld ki a `FormBorderStyle = FixedDialog` beállítást is, és nézd meg, miben más (nincs ikon a címsorban, a kis méret gomb is eltűnhet: `MinimizeBox = False`).
+
+---
+
+# 02 – Adatbevitel, ciklus, ListBox, állapot
+
+| | |
+|---|---|
+| **Témakör** | adatbevitel szövegmezővel (TextBox) és számmezővel (NumericUpDown), lista (ListBox), billentyűzettel kezelhető űrlap, a program állapota mezőben (field) |
+| **Előfeltétel** | CLI-ben: [változók és adattípusok](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/built-in-types) (`int`, `double`, `string`), [szöveg számmá alakítása hibakezeléssel](https://learn.microsoft.com/dotnet/csharp/programming-guide/types/how-to-convert-a-string-to-a-number) (`double.TryParse`), [elágazások](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/selection) (`if`–`else if`), [ciklusok](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/iteration) (`for`, `foreach`), [véletlenszám](https://learn.microsoft.com/dotnet/fundamentals/runtime-libraries/system-random) (`Random`), [típuskonverzió](https://learn.microsoft.com/dotnet/csharp/programming-guide/types/casting-and-type-conversions) (`(double)`, `(int)`) |
+| **Becsült idő** | kb. 10 tanóra |
+
+> A „Vezérlők” táblázatokban lévő nevek **példák**: ettől a fejezettől az előtag kötelező (2.0), a név többi részét te választod.
+
+## 2.0 Elnevezési szabályok
+
+Eddig mindenki a saját rendszerével nevezte el a vezérlőit. Innentől egy **közös, elterjedt szabályt** követünk, mert így más is (és pár hét múlva te is) első ránézésre érti a kódot.
+
+A név két részből áll: **előtag** (kisbetűvel, a vezérlő típusa) + **angol szó vagy szavak** (nagy kezdőbetűvel, mire való). Például: `txtName`, `btnCalculate`, `lblResult`.
+
+| Vezérlő | Előtag | Példa |
+|---|---|---|
+| Button | `btn` | `btnCalculate` |
+| CheckBox | `chk` | `chkBold` |
+| ComboBox | `cmb` | `cmbCurrency` |
+| DataGridView | `dgv` | `dgvStudents` |
+| DateTimePicker | `dtp` | `dtpBirthDate` |
+| Form | `Frm` | `FrmMain`¹ |
+| GroupBox | `grp` | `grpDrinks` |
+| Label | `lbl` | `lblResult`² |
+| ListBox | `lst` | `lstItems` |
+| ListView | `lvw` | `lvwSales` |
+| MenuStrip | `mnu` | `mnuMain` |
+| NumericUpDown | `nud` | `nudAge` |
+| Panel | `pnl` | `pnlGame` |
+| PictureBox | `pic` | `picSmiley` |
+| ProgressBar | `prg` | `prgTimeLeft` |
+| RadioButton | `rdb` | `rdbCoffee` |
+| TextBox | `txt` | `txtName` |
+| Timer | `tmr` | `tmrGame` |
+| TrackBar | `trk` | `trkRed` |
+
+¹ A Form egy osztály (class), az osztályok neve pedig C#-ban nagy kezdőbetűs (PascalCase). Ezért itt az előtag is nagybetűvel kezdődik.
+
+² A statikus feliratokat (amiket kódból sosem változtatsz) nem kötelező elnevezni. Ha mégis elnevezed őket:
+
+   - **ugyanaz a név, más előtag**, ha a felirat egy mezőhöz tartozik: a „Név:” felirat `lblName`, mellette a mező `txtName`;
+   - **`Caption` utótag**, ha a Labelnek is van változó tartalmú párja: `lblResultCaption` („Eredmény:”) és mellette `lblResult` (amibe a program ír);
+   - ami nem tartozik semmihez: `lblTitle`, `lblInstructions`, `lblHint`.
+
+A szabályok:
+
+1. Az előtag kötelező, a név többi részét te választod. A feladatokban szereplő nevek **csak példák**.
+2. Sorszám nem lehet a névben: `lblText1` helyett `lblTitle`, `lblQuestion`.
+3. Kötelező elnevezni mindent, amire a kód hivatkozik. A statikus feliratokat nem kötelező (lásd ²).
+
+---
+
+## 2.1 Műveletek
+
+**Cél:** két számmal a négy alapművelet. Az eredmény egy csak olvasható mezőbe kerül, a fölötte álló felirat pedig megmondja, melyik művelet eredménye. Ha a felhasználó átírja valamelyik számot, a régi eredmény eltűnik.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_operations.svg -->
+```text
+┌─ Alapműveletek ──────────────────────────────────┐
+│                                                  │
+│  1. adat:                2. adat:                │
+│  [első szám        ]     [második szám      ]    │
+│                                                  │
+│            «Művelet eredménye:»                  │
+│            [eredmény          ]  ← csak olvasható│
+│                                                  │
+│  (Összeadás)                     (Kivonás)       │
+│  (Szorzás)                       (Osztás)        │
+│                                                  │
+│                  (Kilépés)                       │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmOperations` | Form | Text: `Alapműveletek` |
+| `txtFirst`, `txtSecond` | TextBox | |
+| `lblResultCaption` | Label | Text: `Művelet eredménye:` |
+| `txtResult` | TextBox | ReadOnly: `True` |
+| `btnAdd`, `btnSubtract`, `btnMultiply`, `btnDivide` | Button | Text: `Összeadás`, `Kivonás`, `Szorzás`, `Osztás` |
+| `btnExit` | Button | Text: `Kilépés` |
+
+> **Új elem: TextBox, beolvasás `double.TryParse`-szal, a `TextChanged` esemény**
+>
+> - A **TextBox** szövegmező: a `Text` tulajdonsága az, amit a felhasználó beírt. Ez mindig **szöveg** (`string`), még akkor is, ha számot írtak bele.
+> - A számmá alakítást a CLI-ből ismert `TryParse` végzi. Ha nem sikerül, ne számolj, hanem szólj a felhasználónak:
+>
+> ```csharp
+> if (!double.TryParse(txtFirst.Text, out double first))
+> {
+>     MessageBox.Show("Az első adat nem szám!", "Hiba", MessageBoxButtons.OK, MessageBoxIcon.Error);
+>     txtFirst.Focus();        // a kurzor a hibás mezőbe ugrik
+>     return;
+> }
+> ```
+>
+> - A `TextChanged` esemény a TextBox szövegének **minden** változásakor lefut (minden leütésnél).
+> - `ReadOnly = True`: a mezőt a program írja, a felhasználó nem gépelhet bele.
+
+**Működés:**
+
+1. Bármelyik műveleti gombra: ha valamelyik adat nem szám, hibaüzenet, és a kurzor a hibás mezőbe kerül.
+2. Ha mindkettő szám, az eredmény a `txtResult`-ba kerül, a felirat pedig a művelet nevét mutatja: `Összeg:`, `Különbség:`, `Szorzat:`, `Hányados:`.
+3. Osztásnál, ha a második adat 0, ne számolj, hanem írd ki: `Nullával nem lehet osztani!`
+4. Ha bármelyik adatmező szövege megváltozik (`TextChanged`), az eredménymező ürüljön ki, a felirat pedig legyen újra `Művelet eredménye:`. Elég erre **egy** közös eseménykezelő (lásd 1.3).
+
+**Ellenőrizd:**
+
+| 1. adat | 2. adat | Gomb | Elvárt felirat és eredmény |
+|---|---|---|---|
+| `7` | `1` | Összeadás | `Összeg:` 8 |
+| `7` | `1` | Kivonás | `Különbség:` 6 |
+| `2,5` | `4` | Szorzás | `Szorzat:` 10 |
+| `7` | `2` | Osztás | `Hányados:` 3,5 |
+| `7` | `0` | Osztás | `Nullával nem lehet osztani!` |
+| `hét` | `1` | bármelyik | hibaüzenet, a kurzor az 1. adat mezőjében |
+| eredmény után átírod az 1. adatot | | | az eredmény és a felirat törlődik |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A négy műveleti gomb is használjon egy közös eseménykezelőt: a `sender`-ből derüljön ki, melyik műveletet kell elvégezni.
+- Az eredmény legfeljebb 4 tizedesjegyre kerekítve jelenjen meg (`Math.Round(result, 4)`).
+
+---
+
+## 2.2 Űrlap billentyűzettel
+
+**Cél:** egy jelentkezési űrlap, amit **egér nélkül** is kényelmesen ki lehet tölteni: a **Tab** a következő mezőre ugrik, mindig a logikus sorrendben, az **Enter** elküldi az űrlapot, az **Esc** pedig törli.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_form_keys.svg -->
+```text
+┌─ Jelentkezés ────────────────────────────────────┐
+│                                                  │
+│  Név:            [név                     ]  ①   │
+│  E-mail:         [e-mail                  ]  ②   │
+│  Telefon:        [telefon                 ]  ③   │
+│  Születési év:   [év      ]                  ④   │
+│                                                  │
+│        (Jelentkezem) ⑤      (Törlés) ⑥           │
+│         ← Enter              ← Esc               │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmApplication` | Form | Text: `Jelentkezés`; **AcceptButton: `btnApply`**, **CancelButton: `btnClear`** |
+| `txtName`, `txtEmail`, `txtPhone` | TextBox | |
+| `nudBirthYear` | NumericUpDown | Minimum: `1950`, Maximum: `2015`, Value: `2008` |
+| `btnApply` | Button | Text: `Jelentkezem` |
+| `btnClear` | Button | Text: `Törlés` |
+
+> **Új elem: a Tab-sorrend és az alapértelmezett gombok**
+>
+> - A **Tab** billentyű a vezérlők között a `TabIndex` tulajdonság sorrendjében lép (0, 1, 2…). A Visual Studio a felrakás sorrendjében számozza őket, ezért ez gyakran rossz.
+> - Legkényelmesebb a *View → Tab Order* nézetben beállítani: ilyenkor minden vezérlőn ott a sorszáma, és **a kívánt sorrendben rájuk kattintva** átszámozod őket. A végén nyomj **Esc**-et.
+> - `TabStop = False`: erre a vezérlőre a Tab nem áll rá (például egy csak olvasható mezőre).
+> - A Form **`AcceptButton`** tulajdonságában megadott gomb az **Enter**re, a **`CancelButton`** gomb az **Esc**-re „nyomódik meg”. Mindkettőt a Form Properties ablakában, legördülő listából választod ki.
+
+**Működés:**
+
+1. Rakd fel a vezérlőket **szándékosan összevissza sorrendben** (például előbb a gombokat), és indítsd el a programot. Nyomkodd a Tab-ot: figyeld meg, milyen sorrendben ugrál.
+2. Állítsd be a Tab-sorrendet a *View → Tab Order* nézetben: név, e-mail, telefon, születési év, *Jelentkezem*, *Törlés*. A feliratok sorszáma nem számít, rájuk a Tab úgysem áll rá.
+3. *Jelentkezem* (vagy Enter): ha a név vagy az e-mail üres, hibaüzenet, és a kurzor az első üres mezőbe kerül. Különben üzenetablakban jelenjen meg az összefoglaló: `Kiss Anna (2008) jelentkezése rögzítve.`
+4. *Törlés* (vagy Esc): minden szövegmező kiürül, a születési év visszaáll 2008-ra, a kurzor a névmezőbe kerül.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | a kurzor a névmezőben villog |
+| Tab-ot nyomsz ötször | név → e-mail → telefon → év → *Jelentkezem* |
+| Kitöltöd a nevet és az e-mailt, aztán Enter | megjelenik az összefoglaló |
+| Csak a nevet töltöd ki, Enter | hibaüzenet, a kurzor az e-mail mezőben |
+| Kitöltesz mindent, aztán Esc | minden mező üres, az év 2008 |
+| Shift+Tab | visszafelé lépked |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Gyorsbillentyűk: ha a gomb felirata `&Jelentkezem`, akkor az **Alt+J** is megnyomja (a J alá kis vonal kerül). Ugyanígy egy Label `&Név:` felirata az Alt+N-re a **következő Tab-sorszámú** mezőbe ugrik, ezért ott is számít a jó sorrend!
+- Nézd vissza a 2.1 ablakát: állítsd be ott is a Tab-sorrendet, a csak olvasható eredménymezőnek pedig `TabStop = False` legyen.
+
+---
+
+## 2.3 Intervallum
+
+**Cél:** a program megmondja, hogy egy szám benne van-e egy megadott zárt intervallumban (a határok is beletartoznak). Számokat most nem gépelünk, hanem számmezőben állítunk be, így hibás bevitel nem is lehetséges.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_interval.svg -->
+```text
+┌─ Intervallum ────────────────────────────────────┐
+│                                                  │
+│  Alsó határ:        Felső határ:                 │
+│  [ -2       ▲▼]     [ 12       ▲▼]               │
+│                                                  │
+│  A vizsgált szám:                                │
+│  [ 8        ▲▼]     (Megállapít)                 │
+│                                                  │
+│  «Benne van az intervallumban.»                  │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmInterval` | Form | Text: `Intervallum` |
+| `nudLower`, `nudUpper`, `nudNumber` | NumericUpDown | Minimum: `-1000`, Maximum: `1000` |
+| `btnCheck` | Button | Text: `Megállapít` |
+| `lblResult` | Label | Text: üres, Font: félkövér |
+
+> **Új elem: NumericUpDown**
+>
+> - A **NumericUpDown** számbeviteli mező kis fel-le nyilakkal. Csak számot fogad el, és csak a `Minimum` és `Maximum` közötti értéket.
+> - Az értéke a `Value` tulajdonság, **`decimal`** típusú. Ha egész számként kell: `int lower = (int)nudLower.Value;`
+> - Alapértelmezés szerint 0 és 100 között enged értéket: negatív számokhoz a `Minimum`-ot is át kell állítani!
+
+**Működés:**
+
+1. A *Megállapít* gombra:
+   - ha az alsó határ nagyobb a felsőnél, a `lblResult` piros betűvel írja: `Az alsó határ nem lehet nagyobb a felsőnél!`
+   - különben írja ki zölddel: `Benne van az intervallumban.`, vagy pirossal: `Nincs benne az intervallumban.`
+2. Ha bármelyik számmező értéke változik (`ValueChanged`), az eredmény Label ürüljön ki.
+
+**Ellenőrizd:**
+
+| Alsó | Felső | Szám | Elvárt eredmény |
+|---|---|---|---|
+| -2 | 12 | 8 | `Benne van az intervallumban.` (zöld) |
+| -2 | 12 | -3 | `Nincs benne az intervallumban.` (piros) |
+| -2 | 12 | 12 | benne van (a határ is beletartozik) |
+| -2 | 12 | -2 | benne van |
+| 5 | 1 | 3 | `Az alsó határ nem lehet nagyobb a felsőnél!` |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Ne kelljen gomb: a `ValueChanged` eseményre azonnal frissüljön az eredmény.
+- Egy második Label azt is írja ki, hogy a szám a nyílt intervallumban (a határok nélkül) benne van-e.
+
+---
+
+## 2.4 Kockadobások
+
+**Cél:** a felhasználó megadja, hányszor dobjunk egy dobókockával, a program pedig kiírja az összes dobást egy többsoros szövegmezőbe.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_dice.svg -->
+```text
+┌─ Kockadobások ───────────────────────────────────┐
+│                                                  │
+│  Hány kockadobást kérsz?  [ 78     ▲▼]           │
+│                                                  │
+│  ┌────────────────────────────────────────┐      │
+│  │ 5 6 4 3 6 1 2 5 5 5 2 4 3 1 6 5 4 ...  │      │
+│  │ 1 1 4 6 3 2 1 2 1 3 4 3 4 5 3 6 ...    │      │
+│  │                                        │      │
+│  └────────────────────────────────────────┘      │
+│     ↑ többsoros, görgethető, csak olvasható      │
+│                                                  │
+│  «Összeg: 263, átlag: 3,37»      (Dobás)         │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmDice` | Form | Text: `Kockadobások` |
+| `nudCount` | NumericUpDown | Minimum: `1`, Maximum: `1000`, Value: `10` |
+| `txtRolls` | TextBox | **Multiline: `True`**, ScrollBars: `Vertical`, ReadOnly: `True`, pl. 400 × 150 |
+| `btnRoll` | Button | Text: `Dobás` |
+| `lblSum` | Label | Text: üres |
+
+> **Új elem: többsoros TextBox, ciklus eredménye egy mezőben**
+>
+> - Ha a TextBox `Multiline = True`, több sort is mutat. `ScrollBars = Vertical` mellett görgethető is, ha nem fér ki a szöveg.
+> - A ciklusban **ne** írd felül minden lépésben a `Text`-et, hanem **fűzd hozzá** az új dobást az `AppendText` metódussal:
+>
+> ```csharp
+> txtRolls.Clear();                                   // előbb kiürítjük
+> for (int i = 0; i < count; i++)
+> {
+>     int roll = Random.Shared.Next(1, 7);            // 1 és 6 között
+>     txtRolls.AppendText($"{roll} ");
+> }
+> ```
+
+**Működés:**
+
+1. A *Dobás* gombra a program annyi véletlen dobást ír a többsoros mezőbe, amennyit a `nudCount` mutat, szóközzel elválasztva.
+2. Minden új dobássorozat előtt a mező kiürül.
+3. Egy Label (`lblSum`) írja ki a dobások összegét és átlagát, két tizedesjegyre: `Összeg: 263, átlag: 3,37`.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| 10 dobást kérsz | pontosan 10 szám, mind 1 és 6 között |
+| Ugyanezt még egyszer | 10 **új** szám, nem 20 |
+| 1000 dobást kérsz | a mező görgethető, az átlag 3,5 körüli |
+| 1 dobást kérsz | egy szám; az összeg és az átlag megegyezik vele |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Számold meg, hány hatost dobott a gép, és írd ki: `Hatosok száma: 13`.
+- Két kockával dobj: egy dobás két szám összege legyen (2 és 12 között).
+
+---
+
+## 2.5 Bevásárlólista
+
+**Cél:** egy bevásárlólista, amihez tételeket lehet hozzáadni, a kijelölt tételt törölni, vagy az egészet egyszerre üríteni.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_shopping.svg -->
+```text
+┌─ Bevásárlólista ─────────────────────────────────┐
+│                                                  │
+│  [új tétel neve            ]   (Hozzáad)         │
+│                                                  │
+│  ┌──────────────────────────┐  (Kijelölt törlése)│
+│  │ alma                     │                    │
+│  │ kenyér                   │  (Összes törlése)  │
+│  │ tej                      │                    │
+│  │ ...                      │                    │
+│  └──────────────────────────┘                    │
+│  «3 tétel»                                       │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmShoppingList` | Form | Text: `Bevásárlólista`; AcceptButton: `btnAdd` |
+| `txtNewItem` | TextBox | PlaceholderText: `új tétel neve` |
+| `btnAdd` | Button | Text: `Hozzáad` |
+| `lstItems` | ListBox | |
+| `btnRemoveSelected`, `btnClear` | Button | Text: `Kijelölt törlése`, `Összes törlése` |
+| `lblCount` | Label | Text: `0 tétel` |
+
+> **Új elem: ListBox**
+>
+> - A **ListBox** egy lista, ami több elemet mutat egymás alatt. Az elemei az `Items` gyűjteményben vannak.
+> - `lstItems.Items.Add("tej")`: új elem a lista végére; `Items.Remove(…)`: egy elem törlése; `Items.Clear()`: minden elem törlése; `Items.Count`: hány elem van benne.
+> - A kijelölt elem a `SelectedItem` (ha nincs kijelölés: `null`), a sorszáma a `SelectedIndex` (ha nincs kijelölés: `-1`).
+>
+> ```csharp
+> if (lstItems.SelectedIndex == -1)
+> {
+>     MessageBox.Show("Előbb jelölj ki egy tételt!");
+>     return;
+> }
+> lstItems.Items.Remove(lstItems.SelectedItem);
+> ```
+
+**Működés:**
+
+1. *Hozzáad* (vagy Enter): ha a mező üres (vagy csak szóköz van benne), ne történjen semmi. Különben a tétel bekerül a listába, a mező kiürül, és a kurzor visszakerül bele, hogy rögtön jöhessen a következő tétel.
+2. *Kijelölt törlése*: ha nincs kijelölt tétel, üzenet; különben a kijelölt tétel törlődik.
+3. *Összes törlése*: a lista kiürül.
+4. A `lblCount` minden változás után mutassa, hány tétel van a listában.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Beírod: `alma`, Enter, `kenyér`, Enter | két tétel a listában, `2 tétel`, a mező üres |
+| Üres mezővel *Hozzáad* | nem kerül be üres sor |
+| Csak szóközöket írsz be, *Hozzáad* | nem kerül be semmi |
+| Kijelölöd a `kenyér`-t, *Kijelölt törlése* | csak a `kenyér` tűnik el |
+| Kijelölés nélkül *Kijelölt törlése* | üzenet, a lista nem változik |
+| *Összes törlése* | üres lista, `0 tétel` |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Dupla kattintás egy tételen (`DoubleClick` esemény) is törölje azt.
+- A *Kijelölt törlése* gomb csak akkor legyen aktív, ha van kijelölés (`SelectedIndexChanged` esemény, `Enabled`).
+
+---
+
+## 2.6 Biztos vagy benne?
+
+**Cél:** a Bevásárlólista (2.5) folytatása. Az *Összes törlése* előtt a program rákérdez, hogy biztosan törölni akarod-e az egész listát, és csak akkor töröl, ha *Igen*-t választasz.
+
+> **Új elem: MessageBox Igen/Nem gombokkal, `DialogResult`**
+>
+> A `MessageBox.Show` visszaadja, melyik gombbal zárták be az üzenetablakot. Ezt egy `DialogResult` típusú változóban kapod meg:
+>
+> ```csharp
+> DialogResult answer = MessageBox.Show(
+>     "Biztosan törlöd az egész listát?", "Megerősítés",
+>     MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+>
+> if (answer == DialogResult.Yes)
+> {
+>     lstItems.Items.Clear();
+> }
+> ```
+
+**Működés:**
+
+1. *Összes törlése*: ha a lista üres, ne kérdezzen semmit. Különben kérdezzen rá (Igen/Nem), és csak *Igen* esetén töröljön.
+2. *Kijelölt törlése*: a kérdésben szerepeljen a tétel neve is: `Biztosan törlöd: kenyér?`
+3. Az üzenetablakban **a Nem legyen az alapértelmezett gomb**, hogy egy véletlen Enter ne töröljön: ehhez a `MessageBox.Show` ötödik paramétere `MessageBoxDefaultButton.Button2`.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| 3 tétel, *Összes törlése*, *Nem* | a lista változatlan |
+| 3 tétel, *Összes törlése*, *Igen* | a lista üres |
+| Üres lista, *Összes törlése* | nincs kérdés |
+| `kenyér` kijelölve, *Kijelölt törlése* | `Biztosan törlöd: kenyér?` |
+| A kérdésnél rögtön Entert nyomsz | nem töröl (a *Nem* az alapértelmezett) |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A *Kilépés* gomb is kérdezzen rá: `Biztosan kilépsz? A lista elvész.` (Az ablak X gombjára ez még nem működik; azt a 04. fejezetben oldjuk meg.)
+
+---
+
+## 2.7 Dolgozatpontok
+
+**Cél:** egy dolgozat pontszámait rögzítjük: név és pontszám kerül a listába, a program pedig bármikor megmondja az eddigi átlagot és a legjobb eredményt.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_scores.svg -->
+```text
+┌─ Dolgozatpontok ─────────────────────────────────┐
+│                                                  │
+│  Név:        [név                     ]          │
+│  Pontszám:   [ 0      ▲▼]   (Rögzít)             │
+│                                                  │
+│  ┌──────────────────────────────────┐            │
+│  │ Kiss Anna – 78 pont              │            │
+│  │ Nagy Bence – 64 pont             │            │
+│  │ ...                              │            │
+│  └──────────────────────────────────┘            │
+│                                                  │
+│  (Statisztika)   «Átlag: 71,00 · legjobb: 78»    │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmTestScores` | Form | Text: `Dolgozatpontok` |
+| `txtName` | TextBox | |
+| `nudScore` | NumericUpDown | Minimum: `0`, Maximum: `100` |
+| `btnRecord` | Button | Text: `Rögzít` |
+| `lstScores` | ListBox | |
+| `btnStatistics` | Button | Text: `Statisztika` |
+| `lblStatistics` | Label | Text: üres |
+
+> **Új elem: mező (field) a Form osztályban, a program állapota**
+>
+> Egy metóduson belül létrehozott változó a metódus végén megszűnik. Ha valamire **két kattintás között** is emlékezni kell (például az eddigi pontok összegére), azt a Form osztály **mezőjében** (field) tárold: a metódusokon kívül, az osztályban deklaráld.
+>
+> ```csharp
+> public partial class FrmTestScores : Form
+> {
+>     private int scoreSum = 0;      // mezők: amíg az ablak él, megőrzik az értéküket
+>     private int scoreCount = 0;
+>
+>     // … konstruktor, eseménykezelők: itt használod és módosítod őket …
+> }
+> ```
+
+**Működés:**
+
+1. *Rögzít*: ha a név üres, hibaüzenet. Különben a listába kerül: `Kiss Anna – 78 pont`, és a pontszám hozzáadódik az összeghez, a darabszám nő eggyel, a legjobb pontszám pedig frissül, ha kell (ezek **mezők**). A névmező kiürül, a pontszám 0 lesz.
+2. *Statisztika*: ha még nincs rögzített pontszám, üzenet. Különben a `lblStatistics` írja ki az átlagot két tizedesjegyre és a legjobb pontszámot: `Átlag: 71,00 · legjobb: 78`.
+
+Vigyázz: két `int` hányadosa egész szám lenne (`142 / 2` → `71`, de `143 / 2` → `71` is). Az átlaghoz előbb alakítsd valamelyiket `double`-lé: `(double)scoreSum / scoreCount`.
+
+**Ellenőrizd:**
+
+| Rögzített adatok | *Statisztika* után |
+|---|---|
+| (még semmi) | üzenet: nincs még adat |
+| Kiss Anna 78, Nagy Bence 64 | `Átlag: 71,00 · legjobb: 78` |
+| + Tóth Csaba 65 | `Átlag: 69,00 · legjobb: 78` |
+| + Szabó Dóra 100 | `Átlag: 76,75 · legjobb: 100` |
+| üres névvel *Rögzít* | hibaüzenet, semmi nem változik |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A pontszám mellé kerüljön az érdemjegy is a listába (például 0–49: elégtelen, 50–59: elégséges, 60–74: közepes, 75–89: jó, 90–100: jeles).
+- *Új dolgozat* gomb: kiüríti a listát **és** visszaállítja a mezőket. (Mi történne, ha csak a listát ürítenéd?)
+
+---
+
+## 2.8 Kő-papír-olló
+
+**Cél:** kő-papír-olló a gép ellen. A játékos a saját gombjaival választ, a gép véletlenszerűen. Mindkét választás színes gombbal látszik, az eredmény üzenetablakban jelenik meg, a pontállás pedig folyamatosan látszik.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_rps.svg -->
+```text
+┌─ Kő-papír-olló ──────────────────────────────────┐
+│                                                  │
+│   Játékos:   (Kő)    (Papír)    (Olló)           │
+│                                                  │
+│   Gép:       (Kő)    (Papír)    (Olló)  ← tiltva │
+│                                                  │
+│   «Játékos: 2 – Gép: 1»                          │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmRockPaperScissors` | Form | Text: `Kő-papír-olló` |
+| `btnPlayerRock`, `btnPlayerPaper`, `btnPlayerScissors` | Button | Text: `Kő`, `Papír`, `Olló` |
+| `btnComputerRock`, `btnComputerPaper`, `btnComputerScissors` | Button | Text: `Kő`, `Papír`, `Olló`; **Enabled: `False`** |
+| `lblScore` | Label | Text: `Játékos: 0 – Gép: 0` |
+
+> **Új elem: letiltott gomb mint kijelző, a gomb színének visszaállítása**
+>
+> - A gép gombjai `Enabled = False` beállítással „kijelzők”: látszanak, színt kaphatnak, de a felhasználó nem kattinthat rájuk.
+> - A kiválasztott gombot színezd ki (`BackColor`). Az eredeti kinézetet így kapod vissza:
+>
+> ```csharp
+> btnPlayerRock.BackColor = SystemColors.Control;
+> btnPlayerRock.UseVisualStyleBackColor = true;      // újra a rendszer szerinti gomb
+> ```
+>
+> - A pontállás két **mezőben** van (lásd 2.7), mert a játékok között is meg kell maradnia.
+
+**Működés:**
+
+1. A játékos rákattint valamelyik gombjára: az a gomb legyen **zöld**.
+2. A gép véletlenszerűen választ (0, 1 vagy 2), és a választott gépi gomb legyen **narancssárga**.
+3. Üzenetablak írja ki az eredményt: `Te nyertél!`, `A gép nyert!` vagy `Döntetlen!`. A szabály: a kő üti az ollót, az olló a papírt, a papír a követ.
+4. A nyertes pontja nő, a `lblScore` frissül.
+5. Az üzenetablak bezárása után minden gomb visszakapja az eredeti színét, és jöhet a következő kör.
+
+**Ellenőrizd:**
+
+| Játékos | Gép | Elvárt üzenet |
+|---|---|---|
+| Kő | Olló | `Te nyertél!` |
+| Kő | Papír | `A gép nyert!` |
+| Papír | Kő | `Te nyertél!` |
+| Olló | Olló | `Döntetlen!` (pont nem változik) |
+| (bármi) | (bármi) | a gép gombjaira kattintva nem történik semmi |
+| több kör után | | a pontállás a nyert körök számát mutatja |
+
+A gép választását nem tudod előre, ezért játssz addig, amíg minden fenti esetet láttál. (Tesztelés idejére a gép választását átmenetileg beégetheted a kódba is.)
+
+**Továbbfejlesztési lehetőségek:**
+
+- A játékos három gombja egy közös eseménykezelőt használjon (`sender`).
+- Aki előbb eléri a 3 pontot, megnyeri a meccset: ekkor üzenet, és a pontállás nullázódik.
+
+---
+
+## 2.9 Számkitaláló
+
+**Cél:** a gép gondol egy számra 1 és 20 között, a játékos pedig a számgombokra kattintva tippel. Minden tipp után a gép megmondja, hogy a tipp kicsi vagy nagy, egy már kipróbált számra pedig nem lehet újra tippelni. A végén kiderül, hányadik tippre sikerült.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_guess.svg -->
+```text
+┌─ Számkitaláló ───────────────────────────────────┐
+│                                                  │
+│  Gondoltam egy számra 1 és 20 között. Tippelj!   │
+│                                                  │
+│  (1) (2) (3) (4) (5) (6) (7) (8) (9) (10)        │
+│  (11)(12)(13)(14)(15)(16)(17)(18)(19)(20)        │
+│                                                  │
+│  «Tippek száma: 3»                               │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmGuessNumber` | Form | Text: `Számkitaláló` |
+| `pnlNumbers` | Panel | ezen van a 20 számgomb |
+| (nem kell név) | Button | 20 gomb a `pnlNumbers`-en, Text: `1` … `20`; egyforma méret (Layout eszköztár, 1.5) |
+| `lblGuessCount` | Label | Text: `Tippek száma: 0` |
+
+A 20 számgombot **nem kell elnevezni**: a kód sosem hivatkozik rájuk egyenként, csak a Panelen keresztül (lásd 2.0, 3. szabály). Így a `button17`-féle automatikus nevek itt nem hibák.
+
+> **Új elem: Panel, feliratkozás ciklusban, a gomb felirata mint adat**
+>
+> - A 20 gombot egy **Panel**re (tároló vezérlő) rakod. A Panel `Controls` gyűjteménye a rajta lévő vezérlőket tartalmazza, így egy `foreach` ciklussal mind a 20-at feliratkoztathatod **egy** eseménykezelőre (mint a Színezőben, 1.3, csak nem 20 sorban):
+>
+> ```csharp
+> foreach (Control control in pnlNumbers.Controls)   // a konstruktorban
+> {
+>     control.Click += NumberButton_Click;
+> }
+> ```
+>
+> - A tipp maga a gomb felirata:
+>
+> ```csharp
+> private void NumberButton_Click(object? sender, EventArgs e)
+> {
+>     if (sender is not Button clickedButton) return;   // ha nem gomb küldte, nincs teendő
+>
+>     int guess = int.Parse(clickedButton.Text);        // a felirat itt biztosan szám
+>     clickedButton.Enabled = false;                    // erre nem lehet többet tippelni
+>     // … összehasonlítás a gondolt számmal …
+> }
+> ```
+>
+> A gondolt szám és a tippek száma **mező** (lásd 2.7).
+
+**Működés:**
+
+1. Induláskor a gép kisorsol egy számot 1 és 20 között (a konstruktorban, mezőbe).
+2. Tippnél: a megnyomott gomb letiltódik, a tippek száma nő, és üzenetablak jelenik meg: `Kicsi!`, `Nagy!`, vagy `Eltaláltad, 4. tippre!`
+3. Ha eltalálta, a többi gomb is tiltódjon le, hogy a játék véget érjen: a `pnlNumbers.Enabled = false` a Panel összes gombját letiltja.
+
+**Ellenőrizd:**
+
+A gondolt szám véletlen, ezért teszteléskor írd ki átmenetileg a címsorba (`this.Text = $"Számkitaláló ({secret})";`), aztán vedd ki.
+
+| Gondolt szám | Tippek | Elvárt |
+|---|---|---|
+| 13 | 10 | `Kicsi!`, a 10-es gomb szürke |
+| 13 | 10, 15 | `Kicsi!`, `Nagy!`, a tippek száma 2 |
+| 13 | 10, 15, 13 | `Eltaláltad, 3. tippre!`, minden gomb tiltva |
+| bármi | egy már megnyomott gomb | nem kattintható |
+
+**Továbbfejlesztési lehetőségek:**
+
+- *Új játék* gomb: új szám, nulla tipp, a Panel és minden számgomb újra aktív (`foreach` a `pnlNumbers.Controls`-on, `control.Enabled = true`).
+- A kicsi tippek gombja legyen kék, a nagyoké piros, így a játékos látja, merre keressen.
+
+---
+
+# 03 – Választás: CheckBox, RadioButton, GroupBox, ComboBox
+
+| | |
+|---|---|
+| **Témakör** | választási lehetőségek a felületen: jelölőnégyzet (CheckBox), választógomb (RadioButton), csoportdoboz (GroupBox), legördülő lista (ComboBox) |
+| **Előfeltétel** | CLI-ben: [többirányú elágazás](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/selection) (`if`–`else if`), [elöltesztelő ciklus](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/iteration) (`while`), [véletlenszám](https://learn.microsoft.com/dotnet/fundamentals/runtime-libraries/system-random) (`Random`), [kerekítés](https://learn.microsoft.com/dotnet/api/system.math.round) (`Math.Round`) |
+| **Becsült idő** | kb. 6 tanóra |
+
+> A „Vezérlők” táblázatokban lévő nevek **példák**: az előtag kötelező (2.0), a név többi részét te választod. A szöveg ezekkel a példanevekkel hivatkozik a vezérlőkre.
+
+Ebben a fejezetben a felhasználó nem gépel, hanem **választ**: bepipál, kiválaszt egy lehetőséget, vagy választ egy listából. Kétféle választás van:
+
+- **több is választható** (pl. „cukor” és „tej” is kell): erre a **CheckBox** való;
+- **csak egy választható** (pl. a kávé, a kakaó és a tea közül egy): erre a **RadioButton** vagy a **ComboBox** való.
+
+---
+
+## 3.1 Feltételek elfogadása
+
+**Cél:** egy regisztrációs ablak, ahol a *Regisztrálok* gomb csak akkor nyomható meg, ha a felhasználó bepipálta, hogy elfogadja a házirendet.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_terms.svg -->
+```text
+┌─ Regisztráció ────────────────────────────────────────────┐
+│                                                           │
+│ Név:  [név                            ]                   │
+│                                                           │
+│ [ ] Elolvastam és elfogadom a házirendet.                 │
+│                                                           │
+│              (Regisztrálok)    ← induláskor tiltva        │
+│                                                           │
+└───────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmTerms` | Form | Text: `Regisztráció` |
+| `txtName` | TextBox | |
+| `chkAccept` | CheckBox | Text: `Elolvastam és elfogadom a házirendet.` |
+| `btnRegister` | Button | Text: `Regisztrálok`, **Enabled: `False`** |
+
+> **Új elem: CheckBox és az `Enabled` tulajdonság**
+>
+> - A **CheckBox** egy kis négyzet felirattal, amit be lehet pipálni. Hogy be van-e pipálva, azt a `Checked` tulajdonság (property) mondja meg: `true` vagy `false`.
+> - Amikor a pipa megváltozik, a CheckBox `CheckedChanged` eseménye (event) fut le.
+> - Minden vezérlőnek van `Enabled` tulajdonsága. Ha `false`, a vezérlő szürke, és nem lehet használni.
+>
+> ```csharp
+> chkAccept.CheckedChanged += ChkAccept_CheckedChanged;   // a konstruktorban
+>
+> private void ChkAccept_CheckedChanged(object? sender, EventArgs e)
+> {
+>     btnRegister.Enabled = chkAccept.Checked;   // pipa van → gomb aktív
+> }
+> ```
+
+**Működés:**
+
+1. Induláskor a *Regisztrálok* gomb le van tiltva (ezt a Properties ablakban állítsd be).
+2. Ha a felhasználó bepipálja a `chkAccept`-et, a gomb használható lesz. Ha kiveszi a pipát, a gomb újra letiltódik.
+3. A gombra kattintva:
+   - ha a név üres, jelenjen meg hibaüzenet (MessageBox), és a kurzor kerüljön a névmezőbe;
+   - különben jelenjen meg: `Sikeres regisztráció, <név>!`
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod a programot | a gomb szürke, nem kattintható |
+| Bepipálod a négyzetet | a gomb aktív lesz |
+| Kiveszed a pipát | a gomb újra szürke |
+| Pipa van, a név üres, kattintasz | hibaüzenet, a kurzor a névmezőben |
+| Név: `Kiss Anna`, pipa van, kattintasz | `Sikeres regisztráció, Kiss Anna!` |
+
+**Továbbfejlesztési lehetőségek:** a gomb csak akkor legyen aktív, ha be van pipálva a négyzet **és** a név sem üres. (Tipp: a `txtName.TextChanged` és a `chkAccept.CheckedChanged` hívja ugyanazt a metódust, és az döntse el, mi legyen a gombbal.) Így a hibaüzenetre sincs szükség.
+
+---
+
+## 3.2 Betűstílusok
+
+**Cél:** egy mondat, aminek a stílusát (félkövér, dőlt, aláhúzott) három jelölőnégyzettel lehet kapcsolgatni. Bármelyik kombináció működjön, akár mindhárom egyszerre.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_fonts.svg -->
+```text
+┌─ Betűstílusok ────────────────────────────────────────────┐
+│                                                           │
+│   «A szó elszáll, az írás megmarad.»                      │
+│                                                           │
+│   [ ] Félkövér                                            │
+│   [ ] Dőlt                                                │
+│   [ ] Aláhúzott                                           │
+│                                                           │
+└───────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmFontStyles` | Form | Text: `Betűstílusok` |
+| `lblSample` | Label | Text: `A szó elszáll, az írás megmarad.`, Font: 16-os méret, AutoSize: `False`, TextAlign: `MiddleCenter` |
+| `chkBold` | CheckBox | Text: `Félkövér` |
+| `chkItalic` | CheckBox | Text: `Dőlt` |
+| `chkUnderline` | CheckBox | Text: `Aláhúzott` |
+
+> **Új elem: betűstílusok összerakása**
+>
+> A Label betűtípusát a `Font` tulajdonság írja le. A stílus (`FontStyle`) több dolgot is tartalmazhat egyszerre. Ezeket a `|` jellel „tesszük össze”: `FontStyle.Bold | FontStyle.Italic` jelentése: félkövér **és** dőlt.
+>
+> A módszer: normál stílusból indulunk, és hozzáadjuk, ami be van pipálva.
+>
+> ```csharp
+> FontStyle style = FontStyle.Regular;               // normál, semmi extra
+> if (chkBold.Checked) style = style | FontStyle.Bold; // + félkövér
+> // … ugyanígy a többi …
+> lblSample.Font = new Font(lblSample.Font, style);  // betűtípus és méret marad, a stílus új
+> ```
+
+**Működés:**
+
+1. Bármelyik jelölőnégyzet változik, a mondat stílusa azonnal frissül (nincs gomb).
+2. Mindhárom CheckBox **ugyanazt az eseménykezelőt** használja (ezt a Színező feladatban már csináltad), neve legyen `FontStyle_CheckedChanged`.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Bepipálod: Félkövér | a mondat félkövér |
+| Bepipálod: Dőlt is | félkövér **és** dőlt |
+| Kiveszed: Félkövér | már csak dőlt |
+| Mindhármat bepipálod | félkövér, dőlt és aláhúzott |
+| Mindhármat kiveszed | normál szöveg |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Legyen egy negyedik CheckBox is: *Áthúzott* (`FontStyle.Strikeout`).
+- Egy NumericUpDown-nal (10–40) lehessen a betűméretet is állítani. Tipp: `new Font(lblSample.Font.FontFamily, (float)nudSize.Value, style)`.
+
+---
+
+## 3.3 Áfás számla
+
+**Cél:** a felhasználó megadja a nettó árat, kiválasztja az áfakulcsot, a program pedig kiszámolja az áfát és a bruttó árat.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_vat.svg -->
+```text
+┌─ Áfás számla ─────────────────────────────────────────────┐
+│                                                           │
+│   ┌ Áfakulcs ────────────────────────────────┐            │
+│   │ (•) 27%   ( ) 18%   ( ) 5%   ( ) 0%      │            │
+│   └──────────────────────────────────────────┘            │
+│                                                           │
+│   Nettó ár:    [nettó ár        ] Ft                      │
+│   Áfa érték:   [áfa érték       ] Ft   (csak olvasható)   │
+│   Bruttó ár:   [bruttó ár       ] Ft   (csak olvasható)   │
+│                                                           │
+│                (Számol)                                   │
+│                                                           │
+└───────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmInvoice` | Form | Text: `Áfás számla` |
+| `grpVatRate` | GroupBox | Text: `Áfakulcs` |
+| `rdbVat27`, `rdbVat18`, `rdbVat5`, `rdbVat0` | RadioButton | a `grpVatRate`-en **belül**; Text: `27%`, `18%`, `5%`, `0%`; a `rdbVat27` Checked: `True` |
+| `txtNet` | TextBox | |
+| `txtVat`, `txtGross` | TextBox | ReadOnly: `True` |
+| `btnCalculate` | Button | Text: `Számol` |
+
+Fontos: a RadioButtonokat a GroupBoxra húzd rá, ne mellé! Ha jól csináltad, a GroupBox mozgatásakor velük együtt mozognak.
+
+> **Új elem: RadioButton és GroupBox**
+>
+> - A **RadioButton** (választógomb) olyan, mint a CheckBox, de **egy csoportban egyszerre csak egy lehet kiválasztva**. Ha kiválasztasz egyet, a többiből automatikusan eltűnik a pötty. Hogy melyik van kiválasztva, azt itt is a `Checked` mondja meg.
+> - Egy csoportot a **GroupBox** (keretes doboz címmel) jelöl ki: az egy GroupBoxban lévő RadioButtonok tartoznak össze.
+> - Hogy melyik van kiválasztva, azt `if`–`else if` lánccal döntjük el:
+>
+> ```csharp
+> double rate;
+> if (rdbVat27.Checked) rate = 0.27;
+> else if (rdbVat18.Checked) rate = 0.18;
+> // …
+> ```
+>
+> Apró új tulajdonság: a TextBox `ReadOnly = True` beállítással csak olvasható lesz. Ide a program ír, a felhasználó nem.
+
+**Működés:**
+
+1. A *Számol* gombra:
+   - ha a nettó ár üres, figyelmeztessen a program MessageBoxban;
+   - ha nem nemnegatív egész szám, hibaüzenet;
+   - különben: `áfa = nettó × áfakulcs` (egészre kerekítve), `bruttó = nettó + áfa`, és ezek kerüljenek a két csak olvasható mezőbe.
+2. Ha a felhasználó **másik áfakulcsot választ**, vagy **átírja a nettó árat**, a két eredménymező ürüljön ki (mert már nem igaz, ami benne van). Ehhez az összes RadioButton `CheckedChanged` eseménye és a `txtNet` `TextChanged` eseménye ugyanazt a kezelőt hívja: `Input_Changed`.
+
+**Ellenőrizd:**
+
+| Nettó ár | Áfakulcs | Áfa érték | Bruttó ár |
+|---|---|---|---|
+| `10000` | 27% | 2700 | 12700 |
+| `10000` | 18% | 1800 | 11800 |
+| `10000` | 5% | 500 | 10500 |
+| `10000` | 0% | 0 | 10000 |
+| `333` | 27% | 90 | 423 |
+| *(üres)* | bármelyik | figyelmeztetés | |
+| `abc` vagy `-5` | bármelyik | hibaüzenet | |
+
+Számolás után válts áfakulcsot: a két eredménymező ürüljön ki.
+
+**Továbbfejlesztési lehetőségek:** legyen *Számol* gomb nélküli változat: minden változáskor (`Input_Changed`) azonnal számoljon, és ha a nettó ár hibás, egyszerűen maradjanak üresen az eredménymezők (ilyenkor ne jelenjen meg MessageBox, mert gépelés közben idegesítő lenne).
+
+---
+
+## 3.4 Sportolás
+
+**Cél:** a program kiszámolja, mennyi energiát égetünk el egy edzéssel a terep, a sportág és az időtartam alapján.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_sport.svg -->
+```text
+┌─ Sportolás ───────────────────────────────────────────────┐
+│                                                           │
+│ ┌ Terep ─────────────────┐  ┌ Sportág ───────────────┐    │
+│ │ (•) sík                │  │ (•) gyaloglás          │    │
+│ │ ( ) emelkedő           │  │ ( ) biciklizés         │    │
+│ │                        │  │ ( ) kocogás            │    │
+│ └────────────────────────┘  └────────────────────────┘    │
+│                                                           │
+│ Időtartam: [időtartam ▲▼] perc                            │
+│                                                           │
+│            (Számol)                                       │
+│                                                           │
+│ Elégetett energia: «eredmény»                             │
+│                                                           │
+└───────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmSport` | Form | Text: `Sportolás` |
+| `grpTerrain` | GroupBox | Text: `Terep` |
+| `rdbFlat`, `rdbUphill` | RadioButton | a `grpTerrain`-ben; `rdbFlat` Checked: `True` |
+| `grpSport` | GroupBox | Text: `Sportág` |
+| `rdbWalking`, `rdbCycling`, `rdbJogging` | RadioButton | a `grpSport`-ban; `rdbWalking` Checked: `True` |
+| `nudMinutes` | NumericUpDown | Minimum: `1`, Maximum: `600`, Value: `30` |
+| `btnCalculate` | Button | Text: `Számol` |
+| `lblEnergy` | Label | Text: üres |
+
+> **Új elem: két független RadioButton-csoport, alapértelmezett választás**
+>
+> - Ha két GroupBoxban vannak RadioButtonok, a két csoport **egymástól független**: mindkettőben lehet egy-egy kiválasztva. (Ha GroupBox nélkül tennéd őket a Formra, mind az öt egy csoport lenne, és csak egyet választhatnál!)
+> - Az alapértelmezett választást a designerben állítod be: a kezdetben kiválasztott RadioButton `Checked` tulajdonsága legyen `True`.
+
+**Működés:** a *Számol* gombra a program:
+
+1. a sportág alapján meghatározza a **sportágtényezőt**: gyaloglás 20, biciklizés 24, kocogás 33;
+2. a terep alapján kiszámolja az energiát:
+   - sík terepen: `energia = idő × (1,5 + sportágtényező) × 1,2`
+   - emelkedőn: `energia = idő × (2 + sportágtényező) × 1,7`
+3. kiírja az eredményt egy tizedesjegyre, mértékegységgel: pl. `774,0 kJ`.
+
+(A képlet kitalált, a valóságban ennél bonyolultabb.)
+
+Tipp: a `NumericUpDown.Value` típusa `decimal`, számoláshoz alakítsd át: `double minutes = (double)nudMinutes.Value;`
+
+**Ellenőrizd:**
+
+| Terep | Sportág | Idő (perc) | Energia |
+|---|---|---|---|
+| sík | gyaloglás | 30 | 774,0 kJ |
+| emelkedő | kocogás | 30 | 1785,0 kJ |
+| sík | biciklizés | 45 | 1377,0 kJ |
+| emelkedő | gyaloglás | 60 | 2244,0 kJ |
+
+Próbáld ki azt is, hogy a terep váltása nem veszi ki a pöttyöt a sportágból.
+
+**Továbbfejlesztési lehetőségek:** ne kelljen gomb: bármelyik RadioButton `CheckedChanged` vagy a `nudMinutes` `ValueChanged` eseménye azonnal számoljon újra. 1500 kJ fölött legyen zöld az eredmény.
+
+---
+
+## 3.5 Kávéautomata
+
+**Cél:** egy italautomata, ahol egy italt és tetszőleges hozzávalókat lehet választani. Citromot csak teához lehet kérni.
+
+| Ital | Ár | | Hozzávaló | Ár |
+|---|---|---|---|---|
+| Kávé | 300 Ft | | Cukor | 50 Ft |
+| Kakaó | 350 Ft | | Tej | 50 Ft |
+| Tea | 250 Ft | | Citrom (csak teához) | 50 Ft |
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_coffee.svg -->
+```text
+┌─ Kávéautomata ────────────────────────────────────────────┐
+│                                                           │
+│ ┌ Italok ──────────────┐  ┌ Hozzávalók ───────────────┐   │
+│ │ (•) Kávé             │  │ [ ] Cukor                 │   │
+│ │ ( ) Kakaó            │  │ [ ] Tej                   │   │
+│ │ ( ) Tea              │  │ [ ] Citrom (csak teához)  │   │
+│ └──────────────────────┘  └───────────────────────────┘   │
+│                                                           │
+│ Fizetendő: [összeg        ] Ft   (csak olvasható)         │
+│                                                           │
+│            (OK)                                           │
+│                                                           │
+└───────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmCoffee` | Form | Text: `Kávéautomata` |
+| `grpDrinks` | GroupBox | Text: `Italok` |
+| `rdbCoffee`, `rdbCocoa`, `rdbTea` | RadioButton | a `grpDrinks`-ben; `rdbCoffee` Checked: `True` |
+| `grpExtras` | GroupBox | Text: `Hozzávalók` |
+| `chkSugar`, `chkMilk`, `chkLemon` | CheckBox | a `grpExtras`-ban; **`chkLemon` Enabled: `False`** (mert induláskor kávé van kiválasztva) |
+| `txtTotal` | TextBox | ReadOnly: `True` |
+| `btnOk` | Button | Text: `OK` |
+
+> **Új elem: egymástól függő vezérlők**
+>
+> Itt a RadioButton és a CheckBox együtt dolgozik: az ital (RadioButton) dönti el, hogy a *Citrom* (CheckBox) egyáltalán választható-e. Ezt a teás RadioButton `CheckedChanged` eseményében intézzük:
+>
+> ```csharp
+> chkLemon.Enabled = rdbTea.Checked;               // csak teánál aktív
+> if (!rdbTea.Checked) chkLemon.Checked = false;   // ha nem tea, a pipát is levesszük
+> ```
+>
+> Figyeld meg: a második sor **kódból** veszi ki a pipát. A `Checked` tulajdonságot nemcsak olvasni, hanem írni is lehet.
+>
+> Az árakat érdemes konstansként (`const`) a Form osztály elejére írni. Így ha változik az ár, csak egy helyen kell átírni:
+>
+> ```csharp
+> const int CoffeePrice = 300;
+> ```
+
+**Működés:**
+
+1. Ha a tea van kiválasztva, a *Citrom* választható; különben szürke, és pipa sincs benne.
+2. Az *OK* gombra a program kiszámolja a fizetendő összeget: az ital ára + 50 Ft minden bepipált hozzávalóért.
+3. Ha bármelyik választás változik, a *Fizetendő* mező ürüljön ki.
+
+**Ellenőrizd:**
+
+| Választás | Fizetendő |
+|---|---|
+| Kávé | 300 |
+| Kávé + Cukor + Tej | 400 |
+| Tea + Citrom | 300 |
+| Kakaó + Cukor + Tej | 450 |
+
+És ez a sorrend: *Tea* → bepipálod a *Citromot* → átváltasz *Kakaóra*. Ekkor a *Citrom* szürke lesz, kikerül belőle a pipa, és az OK után 350 Ft jön ki (nem 400).
+
+**Továbbfejlesztési lehetőségek:**
+
+- Egy NumericUpDown-nal (1–5) lehessen több adagot kérni; a fizetendő összeg ennek megfelelően szorzódjon.
+- Tejet és citromot ne lehessen egyszerre kérni. (Ha az egyiket bepipálják, a másik tiltódjon le.)
+
+---
+
+## 3.6 Lottósorsolás
+
+**Cél:** egy legördülő listából kiválasztható, melyik lottót sorsoljuk, a program pedig kihúzza a számokat. Egy szám nem jöhet ki kétszer, és a számok növekvő sorrendben jelenjenek meg.
+
+| Játék | Hány szám? | Honnan? |
+|---|---|---|
+| Ötöslottó | 5 | 1–90 |
+| Hatoslottó | 6 | 1–45 |
+| Skandináv lottó | 7 | 1–35 |
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_lottery.svg -->
+```text
+┌─ Lottósorsolás ───────────────────────────────────────────┐
+│                                                           │
+│   Játék: [játéktípus                  ▼]                  │
+│                                                           │
+│          (Sorsolás)    ← amíg nincs játék, tiltva         │
+│                                                           │
+│   ┌ kihúzott számok ┐                                     │
+│   │ 05              │                                     │
+│   │ 12              │                                     │
+│   │ ...             │                                     │
+│   └─────────────────┘                                     │
+│                                                           │
+└───────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmLottery` | Form | Text: `Lottósorsolás` |
+| `cmbGameType` | ComboBox | DropDownStyle: `DropDownList`; Items: `Ötöslottó (5 szám, 1–90)`, `Hatoslottó (6 szám, 1–45)`, `Skandináv lottó (7 szám, 1–35)` |
+| `btnDraw` | Button | Text: `Sorsolás`, **Enabled: `False`** |
+| `lstNumbers` | ListBox | **Sorted: `True`** |
+
+> **Új elem: ComboBox**
+>
+> - A **ComboBox** legördülő lista: a felhasználó a lenyíló elemek közül választ egyet. Az elemeket a designerben, az `Items` tulajdonságnál veheted fel (soronként egy elem).
+> - Ha `DropDownStyle = DropDownList`, a felhasználó nem gépelhet bele, csak választhat.
+> - A `SelectedIndex` megmondja, hányadik elem van kiválasztva (**0-tól számolva**). Ha semmi nincs kiválasztva: `-1`.
+> - Ha a választás megváltozik, a `SelectedIndexChanged` esemény fut le.
+>
+> **Új elem: ListBox rendezve és ismétlés nélkül**
+>
+> - A ListBox `Sorted = True` beállítással magától sorba rendezi az elemeit.
+> - Az `Items.Contains(…)` megmondja, benne van-e már egy elem a listában:
+>
+> ```csharp
+> if (!lstNumbers.Items.Contains(number)) lstNumbers.Items.Add(number);
+> ```
+>
+> **Figyelj!** A `Sorted` **szövegként** rendez, ezért a `9` a `10` után kerülne (mert a `"9"` első karaktere nagyobb, mint az `"1"`). Megoldás: a számokat két számjegyre igazítva tedd a listába, így `"09"` < `"10"`:
+>
+> ```csharp
+> string number = $"{Random.Shared.Next(1, max + 1):00}";   // pl. "07"
+> ```
+
+**Működés:**
+
+1. Induláskor nincs kiválasztott játék, és a *Sorsolás* gomb le van tiltva.
+2. Ha a felhasználó játékot választ (vagy másikat választ), a lista ürüljön ki, és a gomb legyen aktív.
+3. A *Sorsolás* gombra:
+   - a kiválasztott játék alapján döntsd el, hány számot és milyen tartományból kell húzni (`SelectedIndex` 0, 1 vagy 2);
+   - ürítsd ki a listát;
+   - **addig húzz** véletlen számot, amíg a listában nincs meg a kellő darabszám (`while` ciklus, feltétel: `lstNumbers.Items.Count < count`); egy számot csak akkor tegyél be, ha még nincs benne.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | a gomb szürke |
+| Ötöslottót választasz, sorsolsz | 5 különböző szám 1 és 90 között, növekvő sorrendben |
+| Ugyanezt többször megnyomod | mindig pontosan 5 szám, sosem 6 vagy 4 |
+| Skandináv lottóra váltasz | a lista kiürül |
+| Skandinávot sorsolsz sokszor egymás után | 7 különböző szám, egyik sem nagyobb 35-nél |
+| Figyeld a sorrendet | a `09` (ha kijön) a `10` előtt van |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Egy Label mutassa a kihúzott számok összegét. (Tipp: a ListBox elemei szövegek, összeadás előtt `int.Parse` kell.)
+- Számold, hányadik sorsolás volt, mióta fut a program (mező a Form osztályban), és írd ki a címsorba.
+
+---
+
+## 3.7 Valutaváltó
+
+**Cél:** a program kiszámolja, mennyibe kerül valutát venni, vagy mennyit kapunk, ha eladjuk. Választani lehet az irányt (vétel/eladás) és a valutát; a feliratok az iránynak megfelelően változnak.
+
+Az árfolyamok (kitalált adatok, forint / 1 egység):
+
+| Valuta | Vétel (te veszel valutát) | Eladás (te adsz el valutát) |
+|---|---|---|
+| EUR | 402,50 | 388,20 |
+| USD | 371,80 | 358,40 |
+| GBP | 468,90 | 452,10 |
+| CHF | 428,30 | 412,60 |
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_exchange.svg -->
+```text
+┌─ Valutaváltó ─────────────────────────────────────────────┐
+│                                                           │
+│ ┌ Irány ───────────────────────────────────────┐          │
+│ │ (•) Vétel              ( ) Eladás            │          │
+│ └──────────────────────────────────────────────┘          │
+│                                                           │
+│           Valuta:  [valuta     ▼]                         │
+│         Árfolyam:  [árfolyam    ] Ft   (csak olvasható)   │
+│ «összeg felirat»:  [összeg      ] «valutakód»             │
+│ «eredm. felirat»:  [eredmény    ] Ft   (csak olvasható)   │
+│                                                           │
+│                    (OK)                                   │
+│                                                           │
+└───────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmExchange` | Form | Text: `Valutaváltó` |
+| `grpDirection` | GroupBox | Text: `Irány` |
+| `rdbBuy`, `rdbSell` | RadioButton | Text: `Vétel`, `Eladás`; `rdbBuy` Checked: `True` |
+| `cmbCurrency` | ComboBox | DropDownStyle: `DropDownList`; Items: `EUR`, `USD`, `GBP`, `CHF` |
+| `txtRate` | TextBox | ReadOnly: `True` |
+| `lblAmountCaption` | Label | Text: `Vásárolt összeg:` |
+| `txtAmount` | TextBox | |
+| `lblCurrencyCode` | Label | Text: üres |
+| `lblResultCaption` | Label | Text: `Fizetendő:` |
+| `txtResult` | TextBox | ReadOnly: `True` |
+| `btnOk` | Button | Text: `OK` |
+
+> **Új elem: `switch` kifejezés (switch expression) a ComboBox kiválasztására, feliratok kódból**
+>
+> Ha a ComboBox minden eleméhez más érték tartozik, a `switch` kifejezés rövidebb és olvashatóbb, mint egy hosszú `if`-lánc. Úgy olvasd: „ha az index 0, akkor 402.50; ha 1, akkor 371.80; …”. Az `_` (alulvonás) jelentése: „minden más esetben”.
+>
+> ```csharp
+> double buyRate = cmbCurrency.SelectedIndex switch
+> {
+>     0 => 402.50,   // EUR
+>     1 => 371.80,   // USD
+>     2 => 468.90,   // GBP
+>     _ => 428.30,   // CHF
+> };
+> ```
+>
+> Az eladási árfolyamhoz ugyanígy írj egy második `switch` kifejezést (`sellRate`). A végén pontosvessző kell, mert ez egyetlen utasítás: egy értékadás.
+>
+> A Labelek szövegét nemcsak a designerben, hanem **kódból** is lehet változtatni, így ugyanaz az ablak kétféle helyzetben is értelmes feliratokat mutat:
+>
+> ```csharp
+> lblAmountCaption.Text = "Eladott összeg:";
+> ```
+
+**Működés:**
+
+1. **Valuta kiválasztásakor:** az *Árfolyam* mezőben jelenjen meg a valuta vételi vagy eladási árfolyama (attól függően, melyik irány van kiválasztva), az összeg mező mellett pedig a valuta kódja (pl. `EUR`).
+2. **Irányváltáskor:**
+   - *Vétel* esetén a feliratok: `Vásárolt összeg:` és `Fizetendő:`
+   - *Eladás* esetén: `Eladott összeg:` és `Kapott összeg:`
+   - ha már van kiválasztott valuta, frissüljön az árfolyam is.
+3. **Az OK gombra:** ha nincs kiválasztott valuta, vagy az összeg nem pozitív szám, figyelmeztessen a program. Különben: `eredmény = összeg × árfolyam`, egészre kerekítve, forintban.
+4. Ha az irány, a valuta vagy az összeg változik, az eredménymező ürüljön ki.
+
+Tipp: az árfolyamot több helyen is használod (kiírás, számolás). Írj rá egy saját metódust, pl. `double GetRate()`, ami a kiválasztott valuta és irány alapján visszaadja az árfolyamot.
+
+**Ellenőrizd:**
+
+| Irány | Valuta | Összeg | Árfolyam | Eredmény |
+|---|---|---|---|---|
+| Vétel | EUR | 100 | 402,50 | 40250 Ft |
+| Eladás | USD | 50 | 358,40 | 17920 Ft |
+| Vétel | GBP | 20 | 468,90 | 9378 Ft |
+| Eladás | CHF | 75 | 412,60 | 30945 Ft |
+
+És még:
+
+- valuta nélkül OK → figyelmeztetés;
+- összeg `abc`, `0` vagy `-10` → figyelmeztetés;
+- EUR, Vétel, kiszámolod, majd átváltasz *Eladásra* → a feliratok átváltanak, az árfolyam 388,20 lesz, az eredmény kiürül.
+
+**Továbbfejlesztési lehetőségek:** legyen egy harmadik irány is, *Forintból*: forintot írsz be, és a program megmondja, hány egység valutát kapsz érte (a vételi árfolyammal osztva, két tizedesjegyre).
+
+---
+
+# 04 – Adat fájlból: Load, FormClosing, class, List
+
+| | |
+|---|---|
+| **Témakör** | adatok fájlból és fájlba: a Form `Load` és `FormClosing` eseménye; vezérlők feltöltése listából; az adat osztályban (class) tárolva |
+| **Előfeltétel** | CLI-ben: [szövegfájl olvasása és írása](https://learn.microsoft.com/troubleshoot/developer/visualstudio/csharp/language-compilers/read-write-text-file) (`StreamReader`, `StreamWriter`, `using`), [sor feldarabolása](https://learn.microsoft.com/dotnet/csharp/how-to/parse-strings-using-split) (`Split`), [osztály](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/classes) (`class`, konstruktor, tulajdonságok), [lista](https://learn.microsoft.com/dotnet/csharp/tour-of-csharp/tutorials/list-collection) (`List<T>`), [bejárás](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/iteration) (`foreach`), [logikai típus](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool) (`bool`) |
+| **Becsült idő** | kb. 8 tanóra |
+
+Eddig a programjaid mindent elfelejtettek, amikor bezártad őket. Ebben a fejezetben az adatok **fájlból** jönnek, és fájlba mentődnek. A fájlkezelés ugyanaz, mint a konzolban; az új az, hogy **mikor** olvasunk és írunk: amikor az ablak megnyílik, és amikor bezárul.
+
+### Hova kerüljön az adatfájl?
+
+A program a futtatáskor a `bin\Debug\net10.0-windows` mappában fut, és a fájlt is ott keresi, ha csak a nevét adod meg. A legegyszerűbb, ha az adatfájlt a projekt részévé teszed, és a Visual Studio másolja oda:
+
+1. A fájlt húzd be a **Solution Explorer**ben a projektbe (vagy jobb klikk a projekten → *Add → Existing Item…*).
+2. Jelöld ki a fájlt, és a Properties ablakban: **Copy to Output Directory = Copy if newer**.
+3. A kódban elég a fájl neve: `new StreamReader("currencies.csv")`.
+
+Figyelj: amit a program **ment**, az is ebbe a `bin\…` mappába kerül, nem a projekt mappájába. Ha a projektben lévő fájl újabb, a következő fordításkor felülírja a mentettet.
+
+---
+
+## 4.1 Osztálynévsor
+
+**Cél:** egy névsor, amit a program induláskor betölt egy fájlból, bezáráskor pedig visszament. Így amit hozzáadsz vagy törölsz, az a következő indításkor is megvan.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_classlist.svg -->
+```text
+┌─ Osztálynévsor ──────────────────────────────────┐
+│                                                  │
+│  [új tanuló neve           ]   (Hozzáad)         │
+│                                                  │
+│  ┌──────────────────────────┐  (Kijelölt törlése)│
+│  │ Balogh Réka              │                    │
+│  │ Fekete Márton            │                    │
+│  │ ...                      │                    │
+│  └──────────────────────────┘                    │
+│  «8 tanuló»                                      │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmClassList` | Form | Text: `Osztálynévsor`; AcceptButton: `btnAdd` |
+| `txtName` | TextBox | PlaceholderText: `új tanuló neve` |
+| `btnAdd` | Button | Text: `Hozzáad` |
+| `lstStudents` | ListBox | **Sorted: `True`** |
+| `btnRemoveSelected` | Button | Text: `Kijelölt törlése` |
+| `lblCount` | Label | |
+
+**Adatfájl:** `students.txt` (UTF-8, soronként egy név, fejléc nélkül). Tedd a projektbe a fenti módon.
+
+> **Új elem: a Form `Load` és `FormClosing` eseménye**
+>
+> - A **`Load`** esemény akkor fut le, amikor az ablak először megjelenik: ide kerül a betöltés.
+> - A **`FormClosing`** esemény az ablak bezárása **előtt** fut le, bármivel zárják be (X gomb, Alt+F4, `Close()`): ide kerül a mentés.
+> - Mindkettő a Form saját eseménye, ugyanúgy iratkozol fel rájuk a konstruktorban:
+>
+> ```csharp
+> this.Load += FrmClassList_Load;
+> this.FormClosing += FrmClassList_FormClosing;
+>
+> private void FrmClassList_Load(object? sender, EventArgs e)
+> {
+>     if (!File.Exists(FileName)) return;          // első indításkor még nincs fájl
+>     using StreamReader reader = new(FileName);
+>     while (!reader.EndOfStream)
+>     {
+>         lstStudents.Items.Add(reader.ReadLine()!);
+>     }
+> }
+> ```
+>
+> A fájl nevét egy **konstansban** tárold a Form osztályban, hogy egy helyen legyen: `private const string FileName = "students.txt";`
+
+**Működés:**
+
+1. Induláskor (`Load`) a névsor betöltődik a fájlból. Ha a fájl nem létezik, a lista üres marad, és nincs hibaüzenet.
+2. *Hozzáad* és *Kijelölt törlése*: mint a Bevásárlólistában (2.5). Üres nevet ne vegyen fel.
+3. A `lblCount` mutassa, hány tanuló van a listában.
+4. Bezáráskor (`FormClosing`) a lista összes eleme visszaíródik a fájlba, soronként egy (a régi tartalom helyére).
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | 8 név ABC-sorrendben, `8 tanuló` |
+| Felveszed: `Antal Zoltán`, majd bezárod és újraindítod | a név megmaradt, a lista elején van |
+| Törlöd a `Fekete Márton`-t, újraindítod | már nincs a listában |
+| Az X gombbal zárod be (nem gombbal) | a mentés így is megtörténik |
+| Kitörlöd a `students.txt`-t a `bin\…` mappából, és elindítod | üres lista, nincs hibaüzenet |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Bezáráskor kérdezzen rá: `Mented a változásokat?` Igen: ment és bezár; Nem: nem ment, de bezár; Mégse: az ablak nyitva marad. (A `FormClosing` paramétere `FormClosingEventArgs`: az `e.Cancel = true;` megakadályozza a bezárást. Az üzenetablak gombjai: `MessageBoxButtons.YesNoCancel`.)
+- Csak akkor kérdezzen, ha tényleg változott valami (egy `bool` mező jegyezze meg).
+
+---
+
+## 4.2 Valutaváltó fájlból
+
+**Cél:** a 3.7 Valutaváltó továbbfejlesztése. A valuták és az árfolyamok most nem a designerben vannak, hanem egy fájlban, így új valutához vagy új árfolyamhoz nem kell a programot átírni.
+
+**Adatfájl:** `currencies.csv` (UTF-8, fejléccel, `,` elválasztóval). Oszlopok: `code` (kód), `name` (név), `buy` (vételi árfolyam), `sell` (eladási árfolyam), forintban.
+
+```text
+code,name,buy,sell
+EUR,euró,402.50,388.20
+USD,amerikai dollár,371.80,358.40
+…
+```
+
+**UI-vázlat:** ugyanaz, mint a 3.7-ben, csak a valuta mellett egy Label a valuta teljes nevét is kiírja (például `svájci frank`).
+
+**Vezérlők:** mint a 3.7-ben, plusz:
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `cmbCurrency` | ComboBox | DropDownStyle: `DropDownList`; **Items: üres** (a program tölti fel) |
+| `lblCurrencyName` | Label | Text: üres |
+
+> **Új elem: ComboBox feltöltése listából, tizedes pont a fájlban**
+>
+> - A fájl minden sorából egy `Currency` objektum lesz, és ezek egy `List<Currency>` mezőbe kerülnek. A ComboBoxba ugyanabban a sorrendben a valuták kódja kerül, így **a ComboBox `SelectedIndex`-e egyben a lista indexe is**:
+>
+> ```csharp
+> Currency selected = currencies[cmbCurrency.SelectedIndex];
+> ```
+>
+> - A fájlban a tizedesjel **pont** (`402.50`), a magyar Windows viszont vesszőt vár. Ezért a számmá alakításnál meg kell mondani, hogy a pontos formátumot kérjük:
+>
+> ```csharp
+> using System.Globalization;   // a fájl legelejére
+>
+> double buy = double.Parse(parts[2], CultureInfo.InvariantCulture);
+> ```
+
+**Működés:**
+
+1. Írj egy `Currency` osztályt (külön fájlba: *Add → Class…*) a négy adattal, és egy konstruktort, ami egy fájlsorból (`string`) hozza létre az objektumot.
+2. Induláskor (`Load`) olvasd be a fájlt (a fejlécsort hagyd ki), töltsd fel a listát és a ComboBoxot, és válaszd ki az első valutát (`SelectedIndex = 0`).
+3. Minden más úgy működik, mint a 3.7-ben, csak az árfolyamot most a kiválasztott `Currency` objektumtól kérdezed, nem `switch`-csel.
+
+**Ellenőrizd:** a 3.7 összes ellenőrző esete ugyanazt az eredményt adja, plusz:
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Lenyitod a ComboBoxot | 6 valuta, a fájl sorrendjében |
+| `CZK`-t választasz, Vétel, 1000 | árfolyam `16,20`, fizetendő `16200` Ft, a név: `cseh korona` |
+| `PLN`, Eladás, 250 | árfolyam `90,10`, ellenérték `22525` Ft |
+| A fájlban átírod az EUR vételi árfolyamát `410.00`-ra, újraindítod | Vétel, EUR, 100: `41000` Ft |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Ha a fájl nem létezik, a program hibaüzenet után záródjon be (`Close()`), mert fájl nélkül nem tud működni.
+- A ComboBoxban a kód mellett a név is látsszon: `CHF – svájci frank`.
+
+---
+
+## 4.3 Fővárosok
+
+**Cél:** fővároskvíz. A program a fájlból betöltött országok közül véletlenszerűen kérdez, a felhasználó beírja a fővárost, a program pedig megmondja, jó-e, és számolja a pontokat.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_capitals.svg -->
+```text
+┌─ Fővárosok ──────────────────────────────────────┐
+│                                                  │
+│  «Mi Szlovákia fővárosa?»                        │
+│                                                  │
+│  [válasz                   ]   (Ellenőriz)       │
+│                                                  │
+│  «Helyes!»                     (Következő)       │
+│                                                  │
+│  «Pontszám: 3 / 4»                               │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmCapitals` | Form | Text: `Fővárosok`; AcceptButton: `btnCheck` |
+| `lblQuestion` | Label | Font: nagyobb, félkövér |
+| `txtAnswer` | TextBox | |
+| `btnCheck` | Button | Text: `Ellenőriz` |
+| `lblFeedback` | Label | Text: üres |
+| `btnNext` | Button | Text: `Következő`, Enabled: `False` |
+| `lblScore` | Label | Text: `Pontszám: 0 / 0` |
+
+**Adatfájl:** `capitals.csv` (UTF-8, fejléccel, `,` elválasztóval): `country,capital`, 25 európai ország.
+
+> **Új elem: véletlen elem a listából, az aktuális kérdés mezőben**
+>
+> - Egy véletlen elem a listából: véletlen **index** 0 és `Count - 1` között.
+> - Az éppen feltett kérdést egy **mezőben** tárold, hogy az *Ellenőriz* gomb is tudja, mire kell válaszolni:
+>
+> ```csharp
+> private readonly List<Country> countries = [];   // üres lista; a Load tölti fel
+> private Country? current;                        // a feltett kérdés (kezdetben nincs: null)
+>
+> private void AskNext()
+> {
+>     current = countries[Random.Shared.Next(countries.Count)];
+>     lblQuestion.Text = $"Mi {current.Name} fővárosa?";
+> }
+> ```
+>
+> - A válasz összehasonlításánál ne számítson a kis- és nagybetű, és a véletlen szóköz sem:
+>
+> ```csharp
+> bool correct = string.Equals(txtAnswer.Text.Trim(), current.Capital, StringComparison.CurrentCultureIgnoreCase);
+> ```
+
+**Működés:**
+
+1. Írj egy `Country` osztályt (`Name`, `Capital`), induláskor töltsd be a fájlt egy `List<Country>`-ba, és tedd fel az első kérdést.
+2. *Ellenőriz* (vagy Enter): ha a válasz üres, ne történjen semmi. Különben a `lblFeedback` írja ki zölddel: `Helyes!`, vagy pirossal: `Nem jó, a helyes válasz: Pozsony.` A pontszám frissül (jó válaszok / összes kérdés). Ezután az *Ellenőriz* tiltva, a *Következő* aktív, hogy ugyanarra a kérdésre ne lehessen kétszer pontot kapni.
+3. *Következő*: új véletlen kérdés, a válaszmező és a visszajelzés kiürül, a kurzor a válaszmezőbe kerül, a gombok állapota visszacserélődik.
+
+**Ellenőrizd:**
+
+| Kérdés | Válasz | Elvárt visszajelzés |
+|---|---|---|
+| Szlovákia | `Pozsony` | `Helyes!` |
+| Szlovákia | `pozsony ` (kisbetű, szóköz a végén) | `Helyes!` |
+| Szlovákia | `Bratislava` | `Nem jó, a helyes válasz: Pozsony.` |
+| Bosznia-Hercegovina | `Szarajevó` | `Helyes!` |
+| (bármi) | üres | nem történik semmi, a pontszám nem változik |
+| (bármi) | jó válasz, aztán még egyszer Enter | a pontszám csak egyszer nő |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Ugyanaz az ország ne jöjjön újra, amíg van még fel nem tett kérdés (a feltett országot vedd ki egy másolat listából). Ha elfogyott, a program írja ki a végeredményt.
+- Legyen „fordított” mód is (RadioButton): a fővárost kérdezi, és az országot kell beírni.
+
+---
+
+## 4.4 Nyelvtanfolyam
+
+**Cél:** egy nyelviskola jelentkezőinek rögzítése. A jelentkezők egy listába kerülnek, a *Szétválogatás* gomb pedig nyelvenként külön fájlba írja őket.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_courses.svg -->
+```text
+┌─ Nyelvtanfolyam ─────────────────────────────────────┐
+│                                                      │
+│  Név:            [név                     ]          │
+│  Születési év:   [ 2008   ▲▼]                        │
+│  Nyelv:          [nyelv        ▼]                    │
+│  Szint:          [szint        ▼]                    │
+│                                                      │
+│                  (Jelentkezés)                       │
+│                                                      │
+│  ┌──────────────────────────────────────────┐        │
+│  │ Kiss Anna (2008) – angol, kezdő          │        │
+│  │ ...                                      │        │
+│  └──────────────────────────────────────────┘        │
+│                                                      │
+│                  (Szétválogatás)                     │
+│                                                      │
+└──────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmLanguageCourse` | Form | Text: `Nyelvtanfolyam` |
+| `txtName` | TextBox | |
+| `nudBirthYear` | NumericUpDown | Minimum: `1940`, Maximum: `2015`, Value: `2008` |
+| `cmbLanguage` | ComboBox | DropDownList; Items: `angol`, `német`, `francia` |
+| `cmbLevel` | ComboBox | DropDownList; Items: `kezdő`, `középhaladó`, `haladó` |
+| `btnApply` | Button | Text: `Jelentkezés` |
+| `lstApplicants` | ListBox | |
+| `btnSplit` | Button | Text: `Szétválogatás` |
+
+> **Új elem: objektumok a ListBoxban, a `ToString` felülírása**
+>
+> - A ListBoxba nemcsak szöveget, hanem **objektumot** is tehetsz: `lstApplicants.Items.Add(applicant);`. A ListBox ilyenkor az objektum `ToString()` metódusának eredményét mutatja.
+> - Alapból a `ToString()` csak az osztály nevét adja vissza (`GUI0404.Applicant`), ezért írd felül (`override`):
+>
+> ```csharp
+> public override string ToString() => $"{Name} ({BirthYear}) – {Language}, {Level}";
+> ```
+>
+> - A jelentkezőket egy `List<Applicant>` mezőben is tárold: a fájlba írásnál ezt járod be.
+
+**Működés:**
+
+1. Írj egy `Applicant` osztályt (`Name`, `BirthYear`, `Language`, `Level`) a fenti `ToString()`-gel.
+2. *Jelentkezés*: ha a név üres, vagy nincs kiválasztva nyelv vagy szint, hibaüzenet. Különben az új jelentkező bekerül a listába (`List<Applicant>`) és a ListBoxba is, a névmező pedig kiürül.
+3. *Szétválogatás*: a program három fájlt ír: `english.txt`, `german.txt`, `french.txt`. Mindegyikbe csak az adott nyelvre jelentkezők kerülnek, soronként: `név,születési év,szint`. A végén üzenet: `A fájlok elkészültek (angol: 2, német: 1, francia: 0 fő).`
+4. Az a nyelv is kapjon fájlt, amelyikre senki nem jelentkezett (üres fájl).
+
+**Ellenőrizd:**
+
+Vedd fel ezt a négy jelentkezőt, aztán *Szétválogatás*:
+
+| Név | Év | Nyelv | Szint |
+|---|---|---|---|
+| Kiss Anna | 2008 | angol | kezdő |
+| Molnár Dávid | 1990 | német | haladó |
+| Szűcs Éva | 2001 | angol | középhaladó |
+| Tóth Ödön | 1965 | angol | kezdő |
+
+| Fájl | Elvárt tartalom |
+|---|---|
+| `english.txt` | 3 sor: `Kiss Anna,2008,kezdő`, `Szűcs Éva,2001,középhaladó`, `Tóth Ödön,1965,kezdő` |
+| `german.txt` | 1 sor: `Molnár Dávid,1990,haladó` |
+| `french.txt` | üres |
+| üzenet | `A fájlok elkészültek (angol: 3, német: 1, francia: 0 fő).` |
+
+Az ékezetes betűk (ű, ő) a fájlban is helyesen jelenjenek meg (a `StreamWriter` alapból UTF-8-at ír).
+
+**Továbbfejlesztési lehetőségek:**
+
+- A jelentkezők listája is mentődjön bezáráskor és töltődjön be induláskor (`applicants.csv`), mint a 4.1-ben.
+- Egy kijelölt jelentkezőt lehessen törölni: a ListBoxból **és** a listából is ki kell venni. (Tipp: a `SelectedItem` maga az `Applicant` objektum.)
