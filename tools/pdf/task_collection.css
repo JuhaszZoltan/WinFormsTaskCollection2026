@@ -24,6 +24,11 @@ pre code.sourceCode > span { padding-left: 0 !important; text-indent: 0 !importa
 .keep { break-inside: avoid; }
 .keep.head { break-after: avoid; }
 table, ul, ol { break-inside: avoid; }
+/* .flow (collection_preprocess.py, <!-- pdf-breakable -->): a táblázat sorai között törhet, a fejléc új oldalon megismétlődik */
+.flow table { break-inside: auto; }
+.flow tr { break-inside: avoid; }
+.flow thead { display: table-header-group; }
+.flow h2 { break-after: avoid; }
 
 /* Szerzői blokk az első oldalon: szerény, kisbetűs */
 .credits { font-size: 8.5pt; color: #5d6878; margin: 4pt 0 10pt; }

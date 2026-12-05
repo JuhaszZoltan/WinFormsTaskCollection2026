@@ -44,6 +44,9 @@ def keep_blocks(text):
         if not body: continue
         if body.strip() in ("---", PAGE_BREAK) or body.startswith("# ") or body.startswith("::: {.cover}"):
             out.append(body)          # elválasztó, oldaltörés és fejezetcím (új oldal) blokk nélkül
+        elif "<!-- pdf-breakable -->" in body:
+            # hosszú, táblázatos referencia-blokk: a táblázat sorai között törhet (a fejléc ismétlődik)
+            out.append("::: {.flow}\n" + body.replace("<!-- pdf-breakable -->\n", "") + "\n:::")
         else:
             out.append("::: {.keep}\n" + body + "\n:::")
     # a fejezetcím úgyis új oldalon kezdődik: az előtte álló elválasztó csak zavarná a tördelést
