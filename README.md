@@ -50,11 +50,21 @@ sh tools/build.sh
 
 Az eredmény a `task_collection.pdf`, amit a `.gitignore` kihagy a repóból.
 
+## Verziószámozás
+
+A verziószám a [Semantic Versioning](https://semver.org/lang/hu/) szerkezetét követi (MAJOR.MINOR.PATCH), egy feladatgyűjteményre alkalmazva:
+
+- **MAJOR:** az 1.0 akkor jelenik meg, amikor mind a nyolc fejezet elkészült és lektorált. Utána akkor nő, ha a gyűjtemény felépítése alapjaiban változik (például a fejezetek sorrendje vagy beosztása).
+- **MINOR:** új fejezet vagy új feladat, illetve olyan átrendezés, amely megváltoztatja a feladatok számozását (a diákok repói és a dolgozatok a feladatszámokra hivatkoznak).
+- **PATCH:** javítás, pontosítás, tördelés, illetve a meglévő feladatok módszerének igazítása, új feladat és átszámozás nélkül.
+
+A változások részletei a [CHANGELOG.md](CHANGELOG.md) fájlban vannak.
+
 ## Közreműködők
 
-Összeállította: [Juhász Zoltán](https://www.linkedin.com/in/juhaszzoltan/). Molnár Judit Zita feladatai és gyűjtései alapján; a 06. fejezet [Bende Attila](https://www.linkedin.com/in/bende-attila-32bb1a178/) feladatai alapján.
+Összeállította: [Juhász Zoltán](https://www.linkedin.com/in/juhaszzoltan/). **Molnár Judit Zita** feladatai és gyűjtései alapján; a 06. fejezet [Bende Attila](https://www.linkedin.com/in/bende-attila-32bb1a178/) feladatai alapján.
 
-Készült a BMSZC Verebélÿ László Technikum számára.
+Készült a [BMSZC Verebélÿ László Technikum](https://www.verebelyszki.hu/) számára.
 
 ## Licenc
 

@@ -2,6 +2,12 @@
 
 A formátum a [Keep a Changelog](https://keepachangelog.com/hu/1.1.0/) ajánlását követi, a verziószámok a [Semantic Versioning](https://semver.org/lang/hu/) szerint változnak.
 
+## [Unreleased]
+
+### Módosítva
+
+- README: a verziószámozás szabályai (MAJOR, MINOR, PATCH); Molnár Judit Zita neve félkövér, az intézmény neve az iskola honlapjára mutat.
+
 ## [0.4.1] – 2026-12-05
 
 ### Módosítva
