@@ -1730,13 +1730,19 @@ Eddig a programjaid mindent elfelejtettek, amikor bezártad őket. Ebben a fejez
 
 ### Hova kerüljön az adatfájl?
 
-A program a futtatáskor a `bin\Debug\net10.0-windows` mappában fut, és a fájlt is ott keresi, ha csak a nevét adod meg. A legegyszerűbb, ha az adatfájlt a projekt részévé teszed, és a Visual Studio másolja oda:
+Hozz létre a projektben egy `data` nevű mappát (jobb klikk a projekten a **Solution Explorer**ben → *Add → New Folder*), és másolj bele mindent, amit a feladat használ: az adatfájlokat **és a feladat leírását is**.
 
-1. A fájlt húzd be a **Solution Explorer**ben a projektbe (vagy jobb klikk a projekten → *Add → Existing Item…*).
-2. Jelöld ki a fájlt, és a Properties ablakban: **Copy to Output Directory = Copy if newer**.
-3. A kódban elég a fájl neve: `new StreamReader("currencies.csv")`.
+A fájl elérési útját **egy helyen**, a Form osztály elején add meg, a projekt mappájához viszonyítva (relatívan):
 
-Figyelj: amit a program **ment**, az is ebbe a `bin\…` mappába kerül, nem a projekt mappájába. Ha a projektben lévő fájl újabb, a következő fordításkor felülírja a mentettet.
+```csharp
+private const string FileName = "..\\..\\..\\data\\students.txt";
+```
+
+- **Miért `..\..\..\`?** A program futtatáskor a `bin\Debug\net10.0-windows` mappában indul, és a relatív utat innen számolja. Három szintet kell feljebb lépni (`net10.0-windows` → `Debug` → `bin`), hogy a projekt mappájába jussunk; onnan jön a `data` mappa. (A stringben a `\` jelet duplázni kell: `\\`.)
+- **Miért nem a `bin` mappába tesszük a fájlt?** A Visual Studio `.gitignore` sablonja a `bin` és az `obj` mappát kihagyja a repóból, mert ezek fordításkor újra előállnak. Ami csak ott van, az nem kerül fel a repóba: otthon klónozod a repót, és a program nem találja a fájlt. A `data` mappa viszont a projekt mappájában van, ezért commitnál a forráskóddal együtt bekerül a repóba.
+- **Amit a program ment, az is ide kerül.** Ha a programod fájlt ír ugyanígy, `..\..\..\data\…` úttal, a fájl a `data` mappában jelenik meg: rögtön megnézheted, és a következő commitban benne lesz.
+
+Figyelj: ez az út akkor helyes, ha a programot a Visual Studióból indítod (Debug és Release módban is), vagy a `bin\…` mappában lévő `.exe`-re kattintasz. Más módon indítva (például `dotnet run` a projekt mappájából) a relatív út máshová mutat.
 
 ---
 
@@ -1774,7 +1780,7 @@ Figyelj: amit a program **ment**, az is ebbe a `bin\…` mappába kerül, nem a 
 | `btnRemoveSelected` | Button | Text: `Kijelölt törlése` |
 | `lblCount` | Label | |
 
-**Adatfájl:** `students.txt` (UTF-8, soronként egy név, fejléc nélkül). Tedd a projektbe a fenti módon.
+**Adatfájl:** `students.txt` (UTF-8, soronként egy név, fejléc nélkül). Másold a projekt `data` mappájába a fenti módon.
 
 > **Új elem: a Form `Load` és `FormClosing` eseménye**
 >
@@ -1788,7 +1794,7 @@ Figyelj: amit a program **ment**, az is ebbe a `bin\…` mappába kerül, nem a 
 >
 > private void FrmClassList_Load(object? sender, EventArgs e)
 > {
->     if (!File.Exists(FileName)) return;          // első indításkor még nincs fájl
+>     if (!File.Exists(FileName)) return;          // ha nincs fájl, üres listával indul
 >     using StreamReader reader = new(FileName);
 >     while (!reader.EndOfStream)
 >     {
@@ -1797,7 +1803,7 @@ Figyelj: amit a program **ment**, az is ebbe a `bin\…` mappába kerül, nem a 
 > }
 > ```
 >
-> A fájl nevét egy **konstansban** tárold a Form osztályban, hogy egy helyen legyen: `private const string FileName = "students.txt";`
+> A fájl elérési útját egy **konstansban** tárold a Form osztályban, hogy egy helyen legyen: `private const string FileName = "..\\..\\..\\data\\students.txt";`
 
 **Működés:**
 
@@ -1812,9 +1818,10 @@ Figyelj: amit a program **ment**, az is ebbe a `bin\…` mappába kerül, nem a 
 |---|---|
 | Elindítod | 8 név ABC-sorrendben, `8 tanuló` |
 | Felveszed: `Antal Zoltán`, majd bezárod és újraindítod | a név megmaradt, a lista elején van |
+| Megnyitod a `data\students.txt` fájlt | benne van az `Antal Zoltán` |
 | Törlöd a `Fekete Márton`-t, újraindítod | már nincs a listában |
 | Az X gombbal zárod be (nem gombbal) | a mentés így is megtörténik |
-| Kitörlöd a `students.txt`-t a `bin\…` mappából, és elindítod | üres lista, nincs hibaüzenet |
+| A `data` mappában átnevezed a `students.txt`-t `students_old.txt`-re, és elindítod | üres lista, nincs hibaüzenet (bezáráskor új, üres `students.txt` jön létre: töröld, és nevezd vissza a régit) |
 
 **Továbbfejlesztési lehetőségek:**
 
@@ -2021,7 +2028,7 @@ USD,amerikai dollár,371.80,358.40
 
 1. Írj egy `Applicant` osztályt (`Name`, `BirthYear`, `Language`, `Level`) a fenti `ToString()`-gel.
 2. *Jelentkezés*: ha a név üres, vagy nincs kiválasztva nyelv vagy szint, hibaüzenet. Különben az új jelentkező bekerül a listába (`List<Applicant>`) és a ListBoxba is, a névmező pedig kiürül.
-3. *Szétválogatás*: a program három fájlt ír: `english.txt`, `german.txt`, `french.txt`. Mindegyikbe csak az adott nyelvre jelentkezők kerülnek, soronként: `név,születési év,szint`. A végén üzenet: `A fájlok elkészültek (angol: 2, német: 1, francia: 0 fő).`
+3. *Szétválogatás*: a program három fájlt ír a `data` mappába: `english.txt`, `german.txt`, `french.txt`. Mindegyikbe csak az adott nyelvre jelentkezők kerülnek, soronként: `név,születési év,szint`. A végén üzenet: `A fájlok elkészültek (angol: 3, német: 1, francia: 0 fő).`
 4. Az a nyelv is kapjon fájlt, amelyikre senki nem jelentkezett (üres fájl).
 
 **Ellenőrizd:**

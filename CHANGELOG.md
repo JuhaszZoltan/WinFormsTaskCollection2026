@@ -2,6 +2,14 @@
 
 A formátum a [Keep a Changelog](https://keepachangelog.com/hu/1.1.0/) ajánlását követi, a verziószámok a [Semantic Versioning](https://semver.org/lang/hu/) szerint változnak.
 
+## [Unreleased]
+
+### Módosítva
+
+- 04 „Hova kerüljön az adatfájl?”: az adatfájlok és a feladatleírás a projekt `data` mappájába kerülnek, a kód egy helyen megadott relatív úttal (`..\\..\\..\\data\\…`) éri el őket. Így a repóval együtt mentődnek, és a program által írt fájlok is ide kerülnek (a „Copy to Output Directory” megoldás helyett).
+- 4.1: az elérési út konstansa, az Ellenőrizd-sorok a `data` mappához igazítva.
+- 4.4: a kiírt fájlok a `data` mappába kerülnek; a minta-üzenet darabszáma egyezik az Ellenőrizd-táblával.
+
 ## [0.4] – 2026-12-04
 
 Az első publikus változat.
