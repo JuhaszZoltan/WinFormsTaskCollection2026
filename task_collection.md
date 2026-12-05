@@ -484,35 +484,24 @@ A képernyőn három dolgot használsz a legtöbbet:
 | **Előfeltétel** | CLI-ben: [változók és adattípusok](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/built-in-types) (`int`, `double`, `string`), [szöveg számmá alakítása hibakezeléssel](https://learn.microsoft.com/dotnet/csharp/programming-guide/types/how-to-convert-a-string-to-a-number) (`double.TryParse`), [elágazások](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/selection) (`if`–`else if`), [ciklusok](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/iteration) (`for`, `foreach`), [véletlenszám](https://learn.microsoft.com/dotnet/fundamentals/runtime-libraries/system-random) (`Random`), [típuskonverzió](https://learn.microsoft.com/dotnet/csharp/programming-guide/types/casting-and-type-conversions) (`(double)`, `(int)`) |
 | **Becsült idő** | kb. 10 tanóra |
 
-> A „Vezérlők” táblázatokban lévő nevek **példák**: ettől a fejezettől az előtag kötelező (2.0), a név többi részét te választod.
-
 ## 2.0 Elnevezési szabályok
 
 Eddig mindenki a saját rendszerével nevezte el a vezérlőit. Innentől egy **közös, elterjedt szabályt** követünk, mert így más is (és pár hét múlva te is) első ránézésre érti a kódot.
 
 A név két részből áll: **előtag** (kisbetűvel, a vezérlő típusa) + **angol szó vagy szavak** (nagy kezdőbetűvel, mire való). Például: `txtName`, `btnCalculate`, `lblResult`.
 
-| Vezérlő | Előtag | Példa |
-|---|---|---|
-| Button | `btn` | `btnCalculate` |
-| CheckBox | `chk` | `chkBold` |
-| ComboBox | `cmb` | `cmbCurrency` |
-| DataGridView | `dgv` | `dgvStudents` |
-| DateTimePicker | `dtp` | `dtpBirthDate` |
-| Form | `Frm` | `FrmMain`¹ |
-| GroupBox | `grp` | `grpDrinks` |
-| Label | `lbl` | `lblResult`² |
-| ListBox | `lst` | `lstItems` |
-| ListView | `lvw` | `lvwSales` |
-| MenuStrip | `mnu` | `mnuMain` |
-| NumericUpDown | `nud` | `nudAge` |
-| Panel | `pnl` | `pnlGame` |
-| PictureBox | `pic` | `picSmiley` |
-| ProgressBar | `prg` | `prgTimeLeft` |
-| RadioButton | `rdb` | `rdbCoffee` |
-| TextBox | `txt` | `txtName` |
-| Timer | `tmr` | `tmrGame` |
-| TrackBar | `trk` | `trkRed` |
+| Vezérlő | Előtag | Példa | Vezérlő | Előtag | Példa |
+|---|---|---|---|---|---|
+| Button | `btn` | `btnCalculate` | MenuStrip | `mnu` | `mnuMain` |
+| CheckBox | `chk` | `chkBold` | NumericUpDown | `nud` | `nudAge` |
+| ComboBox | `cmb` | `cmbCurrency` | Panel | `pnl` | `pnlGame` |
+| DataGridView | `dgv` | `dgvStudents` | PictureBox | `pic` | `picSmiley` |
+| DateTimePicker | `dtp` | `dtpBirthDate` | ProgressBar | `prg` | `prgTimeLeft` |
+| Form | `Frm` | `FrmMain`¹ | RadioButton | `rdb` | `rdbCoffee` |
+| GroupBox | `grp` | `grpDrinks` | TextBox | `txt` | `txtName` |
+| Label | `lbl` | `lblResult`² | Timer | `tmr` | `tmrGame` |
+| ListBox | `lst` | `lstItems` | TrackBar | `trk` | `trkRed` |
+| ListView | `lvw` | `lvwSales` |  |  |  |
 
 ¹ A Form egy osztály (class), az osztályok neve pedig C#-ban nagy kezdőbetűs (PascalCase). Ezért itt az előtag is nagybetűvel kezdődik.
 
