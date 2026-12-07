@@ -2107,7 +2107,7 @@ A vezérlők elrendezését (layout) három eszközzel tudod az ablak méretéhe
 
 | Példanév | Típus | Beállítás |
 |---|---|---|
-| `FrmClassList` | Form | FormBorderStyle: `Sizable`; MaximizeBox: `True`; MinimumSize: a Form alapmérete (lásd lent) |
+| `FrmClassList` | Form | FormBorderStyle: `Sizable`; MaximizeBox: `True`; MinimumSize: kódból (lásd lent) |
 | `txtName` | TextBox | Anchor: `Top, Left, Right` |
 | `btnAdd` | Button | Anchor: `Top, Right` |
 | `lstStudents` | ListBox | Anchor: `Top, Bottom, Left, Right`; IntegralHeight: `False` |
@@ -2125,12 +2125,18 @@ A vezérlők elrendezését (layout) három eszközzel tudod az ablak méretéhe
 >   - `Top, Bottom, Left, Right`: a vezérlő minden irányban nő az ablakkal.
 > - Ha egy irányban egyik szél sincs kikötve (pl. sem `Left`, sem `Right`), a vezérlő az átméretezés felével mozdul el: ha középen volt, középen marad.
 > - Kódban a széleket a `|` jellel kapcsolod össze: `lstStudents.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;`
-> - A Form **`MinimumSize`** tulajdonsága az ablak legkisebb mérete: ennél kisebbre nem lehet összehúzni, így a vezérlők nem csúsznak egymásra. A legegyszerűbb, ha a Form `Size` értékét átmásolod a `MinimumSize`-ba: akkor az alapméret a legkisebb.
+> - A Form **`MinimumSize`** tulajdonsága az ablak legkisebb mérete: ennél kisebbre nem lehet összehúzni, így a vezérlők nem csúsznak egymásra. Kódból állítsd be, a konstruktorban, az `InitializeComponent();` sor után, így mindig a megtervezett alapméret lesz a legkisebb:
+>
+> ```csharp
+> MinimumSize = Size;
+> ```
+>
+> - A `MinimumSize` a *Properties* ablakban is megadható két számmal, de azok a számok csak a tervezés pillanatában egyeznek az ablak méretével. Nagyított kijelzőn (például 150%-os Windows-skálázásnál) a futó ablak nagyobb lesz náluk, és kicsivel az alapméret alá lehet húzni.
 > - A ListBox magassága alapból mindig egész számú sort mutat (`IntegralHeight = True`), ezért nyújtáskor „ugrálva” nő, és az alján rés maradhat. `False` értékkel pontosan követi az ablakot.
 
 **Működés:**
 
-1. A program ugyanúgy működik, mint a 4.1-ben: betöltés induláskor, hozzáadás, törlés, mentés bezáráskor. Kódot nem kell írnod: minden új beállítás a designerben van.
+1. A program ugyanúgy működik, mint a 4.1-ben: betöltés induláskor, hozzáadás, törlés, mentés bezáráskor. Egyetlen új kódsor kell (a `MinimumSize`), minden más új beállítás a designerben van.
 2. Az ablak a szélénél és a sarkánál fogva húzható, és van teljes képernyő gombja.
 3. Nagyobbra húzva a lista nő, a gombok a jobb szélen, a darabszám a bal alsó sarokban marad.
 4. Az alapméretnél kisebbre nem lehet összehúzni.
@@ -2184,7 +2190,7 @@ A vezérlők elrendezését (layout) három eszközzel tudod az ablak méretéhe
 
 | Példanév | Típus | Beállítás |
 |---|---|---|
-| `FrmReadingList` | Form | Text: `Olvasmánylista`; AcceptButton: `btnSearch`; MinimumSize: a Form alapmérete |
+| `FrmReadingList` | Form | Text: `Olvasmánylista`; AcceptButton: `btnSearch`; MinimumSize: kódból, mint az 5.1-ben |
 | `pnlSearch` | Panel | Dock: `Top`; Height: `46` |
 | `txtSearch` | TextBox | a Panelen; PlaceholderText: `szerző vagy cím részlete`; Anchor: `Top, Left, Right` |
 | `btnSearch` | Button | a Panelen; Text: `Keres`; Anchor: `Top, Right` |
@@ -2212,7 +2218,7 @@ A „Keresés:” felirat is a Panelen van.
 2. *Keres* (vagy Enter a keresőmezőben): a lista kiürül, és csak azok az olvasmányok kerülnek vissza, amelyekben a keresett részlet előfordul, kis- és nagybetűtől függetlenül. A keresett szöveg elejéről és végéről a szóközöket vágd le (`Trim`).
 3. Üres keresőmezővel a *Keres* újra mindet mutatja.
 4. Az állapotsor mindig mutassa, hány olvasmány látszik az összesből: `3 / 30 olvasmány`.
-5. Az ablak átméretezhető: a keresősáv és az állapotsor magassága állandó, a lista kitölti a köztük lévő helyet.
+5. Az ablak átméretezhető: a keresősáv és az állapotsor magassága állandó, a lista kitölti a köztük lévő helyet. Az alapméretnél kisebbre ne lehessen összehúzni (`MinimumSize = Size;`).
 
 **Ellenőrizd:**
 
@@ -2266,7 +2272,7 @@ A „Keresés:” felirat is a Panelen van.
 
 | Példanév | Típus | Beállítás |
 |---|---|---|
-| `FrmBugReport` | Form | Text: `Hibabejelentő`; MinimumSize: a Form alapmérete |
+| `FrmBugReport` | Form | Text: `Hibabejelentő`; MinimumSize: kódból, mint az 5.1-ben |
 | `tlpForm` | TableLayoutPanel | Dock: `Fill`; Padding: `8`; 2 oszlop, 5 sor (lásd lent) |
 | *(a négy felirat)* | Label | Anchor: `Left`; a „Leírás:” feliraté `Top, Left` |
 | `txtName` | TextBox | Anchor: `Left, Right` |
@@ -2307,7 +2313,7 @@ A TableLayoutPanel oszlopai és sorai:
    A szövegek elejéről és végéről a szóközöket vágd le (`Trim`), mielőtt ellenőrzöd őket.
 2. A hibaüzeneteket egy `List<string>`-be gyűjtsd, a végén egyetlen szöveggé fűzd össze: `string.Join(Environment.NewLine, errors)`.
 3. Ha nincs hiba: információs üzenet, pl. `Köszönjük, Kiss Anna! A bejelentést rögzítettük (projektor).`, utána minden mező kiürül, a kategória is (`SelectedIndex = -1`), és a kurzor a névmezőbe kerül.
-4. Az ablak átméretezhető: a mezők szélesednek, a leírás mezője magasabb is lesz, a feliratok oszlopa és a többi sor nem változik.
+4. Az ablak átméretezhető: a mezők szélesednek, a leírás mezője magasabb is lesz, a feliratok oszlopa és a többi sor nem változik. Az alapméretnél kisebbre ne lehessen összehúzni (`MinimumSize = Size;`).
 
 **Ellenőrizd:**
 

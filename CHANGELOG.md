@@ -2,6 +2,12 @@
 
 A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását követi, a verziószámok a [Semantic Versioning](https://semver.org/lang/hu/) szerint változnak.
 
+## [Unreleased]
+
+### Módosítva
+
+- 5.1–5.3: a `MinimumSize` kódból áll be (`MinimumSize = Size;` a konstruktorban), nem a *Properties* ablakban megadott számokkal. Windowson, 150%-os nagyítású kijelzőn kipróbálva a designerben megadott érték kisebb volt a futó ablaknál (9 × 28 pixellel), így az ablak az alapméret alá volt húzható.
+
 ## [0.5] – 2026-12-07
 
 ### Hozzáadva
