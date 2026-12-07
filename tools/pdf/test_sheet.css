@@ -1,4 +1,4 @@
-/* Dolgozatlap-stílus (A4) – templates/build_pdf.sh használja.
+/* Alapstílus (A4) – a build_collection.sh tölti be a task_collection.css előtt.
    Betűk: Inter (szöveg), JetBrains Mono (kód). Egy kiemelő szín, vékony vízszintes vonalak, függőleges rácsvonal nincs.
    A speciális blokkok osztályai a .md-ben: <div class="meta|fields|reqs|tasks|points">. */
 /* Az Inter két családja (Inter, Inter Display) közül név szerint az Inter Display betűfájljait kötjük be,

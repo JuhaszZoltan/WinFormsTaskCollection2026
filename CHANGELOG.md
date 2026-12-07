@@ -8,6 +8,7 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 
 - README: a verziószámozás szabályai (MAJOR, MINOR, PATCH); Molnár Judit Zita neve félkövér, az intézmény neve az iskola honlapjára mutat.
 - CHANGELOG: a Keep a Changelog link a főoldalra mutat (a magyar oldal nem létezik).
+- `tools/pdf/test_sheet.css`: a fejléc-megjegyzés a repó saját build szkriptjére hivatkozik.
 
 ## [0.4.1] – 2026-12-05
 
