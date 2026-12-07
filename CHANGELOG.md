@@ -2,11 +2,23 @@
 
 A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását követi, a verziószámok a [Semantic Versioning](https://semver.org/lang/hu/) szerint változnak.
 
-## [Unreleased]
+## [0.5] – 2026-12-07
+
+### Hozzáadva
+
+- 05 Átméretezhető ablak: Anchor, Dock, TableLayoutPanel (5.1–5.3) – lektorálásra vár
+  - 5.1 Nyújtható névsor: a 4.1 ablaka átméretezhető (`Anchor`, `MinimumSize`, `IntegralHeight`).
+  - 5.2 Olvasmánylista: keresősáv, lista, állapotsor (`Dock`, Panel mint tároló, a dokkolás sorrendje, `Contains` kis- és nagybetűtől függetlenül).
+  - 5.3 Hibabejelentő: kétoszlopos űrlap (`TableLayoutPanel`, `AutoSize` és `Percent` méretű sorok és oszlopok, több hiba egy üzenetben).
+- `data/readings.txt`: az 5.2 adatfájlja (30 olvasmány).
+- `img/`: 3 új UI-vázlat (`wf_resizable.svg`, `wf_docked.svg`, `wf_tableform.svg`).
+- `tools/wfsvg.py`: rögzített kliensterületű ablak (`client`), dokkolt sáv (`strip`), állapotsor (`status`), cellarács (`grid`), megjegyzés az ablak mellett és alatt (`side`, `foot`).
 
 ### Módosítva
 
-- README: a verziószámozás szabályai (MAJOR, MINOR, PATCH); Molnár Judit Zita neve félkövér, az intézmény neve az iskola honlapjára mutat.
+- 2.0: az előtag-táblázatban új sor: TableLayoutPanel, `tlp`.
+- Fedőlap: Molnár Judit Zita neve félkövér, az intézmény neve az iskola honlapjára mutat.
+- README: a verziószámozás szabályai (MAJOR, MINOR, PATCH); Molnár Judit Zita neve félkövér, az intézmény neve az iskola honlapjára mutat; a fejezettáblázatban külön sor a 05. fejezetnek.
 - CHANGELOG: a Keep a Changelog link a főoldalra mutat (a magyar oldal nem létezik).
 - `tools/pdf/test_sheet.css`: a fejléc-megjegyzés a repó saját build szkriptjére hivatkozik.
 
@@ -41,5 +53,6 @@ Az első publikus változat.
 - `tools/`: SVG-generátor és PDF-építő szkriptek.
 - `LICENSE`: CC BY-NC-SA 4.0.
 
+[0.5]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.5
 [0.4.1]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.4.1
 [0.4]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.4

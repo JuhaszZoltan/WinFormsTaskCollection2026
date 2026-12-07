@@ -2,7 +2,7 @@
 
 Fejezetekre bontott feladatgyűjtemény grafikus felhasználói felület (GUI, graphical user interface) készítéséhez Windows Formsszal, .NET 10-ben és modern C#-pal (C# 14). Kezdőknek szól, akik a konzolos (CLI) C#-programozás alapjait már ismerik.
 
-**Verzió:** 0.4.1 (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
+**Verzió:** 0.5 (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
 
 | Fejezet | Téma | Állapot |
 |---|---|---|
@@ -10,7 +10,8 @@ Fejezetekre bontott feladatgyűjtemény grafikus felhasználói felület (GUI, g
 | 02 | Adatbevitel, ciklus, ListBox, állapot | lektorálásra vár |
 | 03 | Választás: CheckBox, RadioButton, GroupBox, ComboBox | másodvéleményre vár |
 | 04 | Adat fájlból: Load, FormClosing, class, List | lektorálásra vár |
-| 05–08 | Átméretezhető ablak, DataGridView, Timer, menü és több Form | tervezett |
+| 05 | Átméretezhető ablak: Anchor, Dock, TableLayoutPanel | lektorálásra vár |
+| 06–08 | DataGridView, Timer, menü és több Form | tervezett |
 
 A célokat és az alapelveket (Clean Code, elnevezési konvenciók, miért .NET 10 LTS, felkészítés az xUnit-tesztelésre) a [task_collection.md](task_collection.md) elején, „A gyűjteményről: célok és elvek” rész foglalja össze.
 
@@ -22,7 +23,7 @@ WinFormsTaskCollection2026/
 ├── img/
 │   ├── wf_*.svg              UI-vázlatok a PDF-hez (generált, ne szerkeszd kézzel)
 │   └── school_crest.png      iskolai címer a fedőlaphoz
-├── data/                     a 04. fejezet adatfájljai (UTF-8, kitalált adatok)
+├── data/                     a 04. és a 05. fejezet adatfájljai (UTF-8)
 │   └── README.md             melyik fájl melyik feladathoz kell, és mit tesztel
 ├── tools/
 │   ├── build.sh              a teljes PDF újraépítése egy lépésben

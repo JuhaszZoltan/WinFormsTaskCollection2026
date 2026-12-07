@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 613 418" width="613" height="418" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#14506b"/></marker></defs>
+<rect x="0.75" y="0.75" width="468.5" height="378.5" rx="7" fill="#ffffff" stroke="#1b2330" stroke-width="1.5"/>
+<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H462.25 a7 7 0 0 1 7 7 V30 H0.75 z" fill="#f3f5f8"/>
+<path d="M0.75 30 H469.25" stroke="#1b2330" stroke-width="1"/>
+<text x="14" y="20" font-size="13" font-weight="600" fill="#1b2330">Hibabejelentő</text>
+<path d="M444 11 l8 8 M452 11 l-8 8" stroke="#5d6878" stroke-width="1.4"/>
+<rect x="418" y="11" width="8" height="8" fill="none" stroke="#5d6878" stroke-width="1.3"/>
+<path d="M392 19 h8" stroke="#5d6878" stroke-width="1.4"/>
+<clipPath id="cl"><rect x="0.75" y="30" width="468.5" height="349.25" rx="0"/></clipPath>
+<g clip-path="url(#cl)">
+<g transform="translate(0.0 0.0)">
+<rect x="12" y="42" width="446" height="326" stroke="#14506b" stroke-width="0.9" stroke-dasharray="3 3" fill="none"/>
+<path d="M108 42 V368" stroke="#14506b" stroke-width="0.9" stroke-dasharray="3 3" fill="none"/>
+<path d="M12 78 H458" stroke="#14506b" stroke-width="0.9" stroke-dasharray="3 3" fill="none"/>
+<path d="M12 114 H458" stroke="#14506b" stroke-width="0.9" stroke-dasharray="3 3" fill="none"/>
+<path d="M12 150 H458" stroke="#14506b" stroke-width="0.9" stroke-dasharray="3 3" fill="none"/>
+<path d="M12 322 H458" stroke="#14506b" stroke-width="0.9" stroke-dasharray="3 3" fill="none"/>
+<text x="16.0" y="65.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Név:</text>
+<rect x="112" y="48" width="342" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="119.0" y="64.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">név</text>
+<text x="16.0" y="101.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">E-mail:</text>
+<rect x="112" y="84" width="342" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="119.0" y="100.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">e-mail cím</text>
+<text x="16.0" y="137.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Kategória:</text>
+<rect x="112" y="120" width="200" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="119.0" y="136.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">kategória</text>
+<line x1="292" y1="120" x2="292" y2="144" stroke="#8c97a6"/>
+<path d="M298 130 l4 5 l4 -5" fill="none" stroke="#5d6878" stroke-width="1.5"/>
+<text x="16.0" y="171.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Leírás:</text>
+<rect x="112" y="154" width="342" height="164" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<rect x="440" y="155" width="13" height="162" fill="#f3f5f8" stroke="#8c97a6" stroke-width="0.6"/>
+<rect x="443" y="170" width="7" height="54" rx="3" fill="#8c97a6"/>
+<text x="120.0" y="172.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">mi a hiba, melyik teremben</text>
+<rect x="344" y="331" width="110" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="399.0" y="349.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Küldés</text>
+</g>
+</g>
+<rect x="0.75" y="0.75" width="468.5" height="378.5" rx="7" fill="none" stroke="#1b2330" stroke-width="1.5"/>
+<text x="496" y="64.0" font-size="11.5" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">1. sor: AutoSize</text>
+<text x="496" y="100.0" font-size="11.5" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">2. sor: AutoSize</text>
+<text x="496" y="136.0" font-size="11.5" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">3. sor: AutoSize</text>
+<text x="496" y="240.0" font-size="11.5" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">4. sor: Percent 100%</text>
+<text x="496" y="349.0" font-size="11.5" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">5. sor: AutoSize</text>
+<text x="60.0" y="410" font-size="11.5" fill="#14506b" text-anchor="middle" font-weight="400" font-style="italic">1. oszlop: AutoSize</text>
+<text x="283.0" y="410" font-size="11.5" fill="#14506b" text-anchor="middle" font-weight="400" font-style="italic">2. oszlop: Percent 100%</text>
+</svg>

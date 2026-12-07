@@ -29,11 +29,14 @@ class W:
     és az ablak mérete ebből adódik (a konstruktor w, h paramétere csak tájékoztató)."""
     MARGIN = 22
     TB = 30  # címsor magassága
-    def __init__(self, title, w=None, h=None, nomax=False):
+    def __init__(self, title, w=None, h=None, nomax=False, client=None):
         self.title = title
         self.nomax = nomax
         self.o = []
         self.box = None  # [minx, miny, maxx, maxy] kliens-koordinátában
+        self.client = client  # (szélesség, magasság): rögzített kliensterület margó nélkül (Dock, Anchor ábráihoz)
+        self.sides = []       # az ablak jobb oldalán álló megjegyzések
+        self.feet = []        # az ablak alatt álló megjegyzések
     def a(self, s): self.o.append(s)
     def used(self, x, y, w, h):
         b = [x, y, x + w, y + h]
@@ -119,19 +122,63 @@ class W:
         if to:
             tx, ty = to[0], self.Y(to[1])
             self.a(f'<path d="M{x-5} {y+9} L{tx} {ty}" stroke="{ACC}" stroke-width="1" fill="none" marker-end="url(#arr)"/>')
+    def strip(self, x, y, w, h):                      # dokkolt Panel háttere (kitöltött sáv)
+        self.used(x, y, w, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{SOFT}" stroke="{LINE}" stroke-width="1"/>')
+    def status(self, x, y, w, h, s):                  # állapotsor: változó tartalmú, dokkolt Label
+        self.used(x, y, w, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{ACC_SOFT}" stroke="{LINE}" stroke-width="1"/>')
+        self.text(x + 8, y + h / 2 + 4.5, s, fill=ACC, italic=True)
+    def grid(self, x, y, cols, rows):                 # TableLayoutPanel cellahatárai (szaggatott)
+        W_, H_ = sum(cols), sum(rows)
+        self.used(x, y, W_, H_); y = self.Y(y)
+        d = ' stroke="' + ACC + '" stroke-width="0.9" stroke-dasharray="3 3" fill="none"'
+        self.a(f'<rect x="{x}" y="{y}" width="{W_}" height="{H_}"{d}/>')
+        cx = x
+        for c in cols[:-1]:
+            cx += c; self.a(f'<path d="M{cx} {y} V{y+H_}"{d}/>')
+        cy = y
+        for r in rows[:-1]:
+            cy += r; self.a(f'<path d="M{x} {cy} H{x+W_}"{d}/>')
+    def side(self, y, s, to=None, elbow=False):   # megjegyzés az ablak jobb oldalán; to: a vezérlő pontja, ahová a nyíl mutat
+        self.sides.append((y, s, to, elbow))       # elbow: a nyíl vízszintesen indul, majd függőlegesen ér célba
+    def foot(self, x, s, to=None):    # megjegyzés az ablak alatt; to: a nyíl célpontja
+        self.feet.append((x, s, to))
     def svg(self):
         m = self.MARGIN
-        minx, miny, maxx, maxy = self.box
+        if self.client:
+            minx, miny, maxx, maxy = 0, 0, self.client[0], self.client[1]
+            m = 0
+        else:
+            minx, miny, maxx, maxy = self.box
         dx, dy = m - minx, m - miny
         w = round(maxx - minx + 2 * m)
         h = round(self.TB + maxy - miny + 2 * m)
+        win_w, win_h = w, h
+        extra = []
+        if self.sides:
+            sx = win_w + 26
+            w = round(sx + max(tw(s, 11.5, italic=True) for _, s, _, _ in self.sides) + 4)
+            for y, s, to, elbow in self.sides:
+                ty = self.Y(y) + dy
+                extra.append(f'<text x="{sx}" y="{ty + 4:.1f}" font-size="11.5" fill="{ACC}" text-anchor="start" font-weight="400" font-style="italic">{esc(s)}</text>')
+                if to:
+                    mid = f'H{to[0]+dx:.1f} V' if elbow else f'L{to[0]+dx:.1f} '
+                    extra.append(f'<path d="M{sx-5} {ty} {mid}{self.Y(to[1])+dy:.1f}" stroke="{ACC}" stroke-width="1" fill="none" marker-end="url(#arr)"/>')
+        if self.feet:
+            fy = win_h + 30
+            h = win_h + 38
+            for x, s, to in self.feet:
+                extra.append(f'<text x="{x+dx:.1f}" y="{fy}" font-size="11.5" fill="{ACC}" text-anchor="middle" font-weight="400" font-style="italic">{esc(s)}</text>')
+                if to:
+                    extra.append(f'<path d="M{x+dx:.1f} {fy-13} L{to[0]+dx:.1f} {self.Y(to[1])+dy:.1f}" stroke="{ACC}" stroke-width="1" fill="none" marker-end="url(#arr)"/>')
         head = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="{FONT}">',
                 f'<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="{ACC}"/></marker></defs>',
-                f'<rect x="0.75" y="0.75" width="{w-1.5}" height="{h-1.5}" rx="7" fill="{WHITE}" stroke="{INK}" stroke-width="1.5"/>',
-                f'<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H{w-7.75} a7 7 0 0 1 7 7 V{self.TB} H0.75 z" fill="{SOFT}"/>',
-                f'<path d="M0.75 {self.TB} H{w-0.75}" stroke="{INK}" stroke-width="1"/>',
+                f'<rect x="0.75" y="0.75" width="{win_w-1.5}" height="{win_h-1.5}" rx="7" fill="{WHITE}" stroke="{INK}" stroke-width="1.5"/>',
+                f'<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H{win_w-7.75} a7 7 0 0 1 7 7 V{self.TB} H0.75 z" fill="{SOFT}"/>',
+                f'<path d="M0.75 {self.TB} H{win_w-0.75}" stroke="{INK}" stroke-width="1"/>',
                 f'<text x="14" y="20" font-size="13" font-weight="600" fill="{INK}">{esc(self.title)}</text>']
-        bx = w - 22
+        bx = win_w - 22
         head.append(f'<path d="M{bx-4} 11 l8 8 M{bx+4} 11 l-8 8" stroke="{MUTED}" stroke-width="1.4"/>')
         if self.nomax:
             head.append(f'<path d="M{bx-30} 19 h8" stroke="{MUTED}" stroke-width="1.4"/>')
@@ -139,7 +186,11 @@ class W:
             head.append(f'<rect x="{bx-30}" y="11" width="8" height="8" fill="none" stroke="{MUTED}" stroke-width="1.3"/>')
             head.append(f'<path d="M{bx-56} 19 h8" stroke="{MUTED}" stroke-width="1.4"/>')
         body = [f'<g transform="translate({dx:.1f} {dy:.1f})">'] + self.o + ['</g>']
-        return "\n".join(head + body + ['</svg>']) + "\n"
+        if self.client:   # a kliensterületen túllógó rajz levágása, majd a keret újrarajzolása fölé
+            body = [f'<clipPath id="cl"><rect x="0.75" y="{self.TB}" width="{win_w-1.5}" height="{win_h-self.TB-0.75}" rx="0"/></clipPath>',
+                    f'<g clip-path="url(#cl)">'] + body + ['</g>',
+                    f'<rect x="0.75" y="0.75" width="{win_w-1.5}" height="{win_h-1.5}" rx="7" fill="none" stroke="{INK}" stroke-width="1.5"/>']
+        return "\n".join(head + body + extra + ['</svg>']) + "\n"
 
 FIG = {}
 def fig(f): FIG[f.__name__] = f; return f
@@ -366,6 +417,59 @@ def courses():
     w.button(130, 160, 160, "Jelentkezés")
     w.listbox(20, 202, 400, 92, ["Kiss Anna (2008) – angol, kezdő", "Molnár Dávid (1990) – német, haladó", "…"])
     w.button(130, 306, 160, "Szétválogatás")
+    return w
+
+# ---------- 05. fejezet ----------
+@fig
+def resizable():
+    cw, ch = 540, 320
+    w = W("Osztálynévsor", client=(cw, ch))
+    w.textbox(20, 14, cw - 220, "új tanuló neve"); w.button(cw - 180, 12, 160, "Hozzáad")
+    w.listbox(20, 54, cw - 220, ch - 100, ["Balogh Réka", "Fekete Márton", "Horváth Lili", "…"])
+    w.button(cw - 180, 54, 160, "Kijelölt törlése")
+    w.dyn(20, ch - 36, 110, "8 tanuló")
+    w.side(26, "a gombok a jobb szélhez tapadnak", to=(cw - 20, 26))
+    w.side(47, "a mező szélesedik", to=(cw - 230, 38), elbow=True)
+    w.side(170, "minden irányban nő", to=(cw - 200, 170))
+    w.side(ch - 25, "lent marad", to=(130, ch - 25))
+    return w
+@fig
+def docked():
+    cw, ch = 470, 330
+    w = W("Olvasmánylista", client=(cw, ch))
+    w.strip(0, 0, cw, 46)
+    w.label(12, 13, "Keresés:"); w.textbox(80, 11, cw - 80 - 128, "szerző vagy cím részlete"); w.button(cw - 112, 9, 100, "Keres")
+    w.listbox(0, 46, cw, ch - 46 - 26, ["Arany János: Toldi", "Arany János: Toldi estéje", "Babits Mihály: Jónás könyve",
+                                         "Fekete István: Tüskevár", "Fekete István: Vuk", "Gárdonyi Géza: Egri csillagok", "…"])
+    w.status(0, ch - 26, cw, 26, "30 / 30 olvasmány")
+    w.side(23, "Panel · Dock = Top", to=(cw - 4, 23))
+    w.side(190, "ListBox · Dock = Fill", to=(cw - 30, 190))
+    w.side(ch - 13, "Label · Dock = Bottom", to=(cw - 30, ch - 13))
+    return w
+@fig
+def tableform():
+    cw, ch = 470, 350
+    w = W("Hibabejelentő", client=(cw, ch))
+    pad = 12; c0 = 96; c1 = cw - 2 * pad - c0
+    rows = [36, 36, 36, ch - 2 * pad - 3 * 36 - 46, 46]
+    w.grid(pad, pad, [c0, c1], rows)
+    x1 = pad + c0 + 4; fw = c1 - 8
+    y = pad
+    for cap, role in [("Név:", "név"), ("E-mail:", "e-mail cím"), ("Kategória:", "kategória")]:
+        w.label(pad + 4, y + 8, cap)
+        if cap == "Kategória:": w.combo(x1, y + 6, 200, role)
+        else: w.textbox(x1, y + 6, fw, role)
+        y += 36
+    w.label(pad + 4, y + 6, "Leírás:")
+    w.area(x1, y + 4, fw, rows[3] - 8, ["mi a hiba, melyik teremben"], readonly=False)
+    y += rows[3]
+    w.button(pad + c0 + c1 - 4 - 110, y + 9, 110, "Küldés")
+    for i, yy in enumerate([pad + 18, pad + 54, pad + 90]):
+        w.side(yy, f"{i + 1}. sor: AutoSize")
+    w.side(pad + 108 + rows[3] / 2, "4. sor: Percent 100%")
+    w.side(pad + 108 + rows[3] + 23, "5. sor: AutoSize")
+    w.foot(pad + c0 / 2, "1. oszlop: AutoSize")
+    w.foot(pad + c0 + c1 / 2, "2. oszlop: Percent 100%")
     return w
 
 if __name__ == "__main__":

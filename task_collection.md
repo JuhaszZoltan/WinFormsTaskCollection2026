@@ -4,7 +4,7 @@
 <!-- pdf-only
 <div class="cover-school">
 <img src="img/school_crest.png" alt="címer">
-<p>Budapesti Műszaki Szakképzési Centrum<br><strong>Verebélÿ László Technikum</strong></p>
+<p>Budapesti Műszaki Szakképzési Centrum<br><strong><a href="https://www.verebelyszki.hu/">Verebélÿ László Technikum</a></strong></p>
 </div>
 <p class="cover-title">Windows Forms feladatgyűjtemény</p>
 <p class="cover-sub">Grafikus felhasználói felület (GUI) készítése · .NET 10</p>
@@ -14,7 +14,7 @@
 
 Összeállította: [Juhász Zoltán](https://www.linkedin.com/in/juhaszzoltan/)
 
-Molnár Judit Zita feladatai és gyűjtései alapján; a 06. fejezet [Bende Attila](https://www.linkedin.com/in/bende-attila-32bb1a178/) feladatai alapján.
+**Molnár Judit Zita** feladatai és gyűjtései alapján; a 06. fejezet [Bende Attila](https://www.linkedin.com/in/bende-attila-32bb1a178/) feladatai alapján.
 
 Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.hu)
 
@@ -60,7 +60,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 | 02 | Adatbevitel, ciklus, ListBox, állapot | lektorálásra vár |
 | 03 | Választás: CheckBox, RadioButton, GroupBox, ComboBox | másodvéleményre vár |
 | 04 | Adat fájlból: Load, FormClosing, class, List | lektorálásra vár |
-| 05 | Átméretezhető ablak: Anchor, Dock, TableLayoutPanel | tervezett |
+| 05 | Átméretezhető ablak: Anchor, Dock, TableLayoutPanel | lektorálásra vár |
 | 06 | Táblázat: DataGridView | tervezett |
 | 07 | Idő, csúszka, kép: Timer, TrackBar, PictureBox | tervezett |
 | 08 | Menü, párbeszédablak, több Form | tervezett |
@@ -510,6 +510,7 @@ A név két részből áll: **előtag** (kisbetűvel, a vezérlő típusa) + **a
 | PictureBox | `pic` | `picSmiley` |
 | ProgressBar | `prg` | `prgTimeLeft` |
 | RadioButton | `rdb` | `rdbCoffee` |
+| TableLayoutPanel | `tlp` | `tlpForm` |
 | TextBox | `txt` | `txtName` |
 | Timer | `tmr` | `tmrGame` |
 | TrackBar | `trk` | `trkRed` |
@@ -2055,3 +2056,275 @@ Az ékezetes betűk (ű, ő) a fájlban is helyesen jelenjenek meg (a `StreamWri
 
 - A jelentkezők listája is mentődjön bezáráskor és töltődjön be induláskor (`applicants.csv`), mint a 4.1-ben.
 - Egy kijelölt jelentkezőt lehessen törölni: a ListBoxból **és** a listából is ki kell venni. (Tipp: a `SelectedItem` maga az `Applicant` objektum.)
+
+---
+
+# 05 – Átméretezhető ablak: Anchor, Dock, TableLayoutPanel
+
+| | |
+|---|---|
+| **Témakör** | átméretezhető ablak: a vezérlők lehorgonyzása (Anchor) és dokkolása (Dock), tároló (Panel), táblázatos elrendezés (TableLayoutPanel), az ablak legkisebb mérete (MinimumSize) |
+| **Előfeltétel** | CLI-ben: [szövegfájl olvasása](https://learn.microsoft.com/troubleshoot/developer/visualstudio/csharp/language-compilers/read-write-text-file) (`StreamReader`), [lista](https://learn.microsoft.com/dotnet/csharp/tour-of-csharp/tutorials/list-collection) (`List<T>`), [bejárás](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/iteration) (`foreach`), [szöveg keresése](https://learn.microsoft.com/dotnet/csharp/how-to/search-strings) (`Contains`) |
+| **Becsült idő** | kb. 4 tanóra |
+
+Az 1.5-ben az ablakot fix méretűre állítottuk, és a kis űrlapoknál ez így is marad. Ahol viszont a tartalom mennyisége változik (egy hosszú lista, egy hosszabb szöveg), ott a felhasználó joggal húzná nagyobbra az ablakot. Ha csak visszaállítod a `FormBorderStyle`-t `Sizable`-re, az ablak nő, de a vezérlők a helyükön maradnak: jobbra és lent üres sáv keletkezik, kicsinyítéskor pedig a vezérlők lelógnak az ablakról.
+
+A vezérlők elrendezését (layout) három eszközzel tudod az ablak méretéhez kötni:
+
+- **Anchor** (lehorgonyzás): a vezérlő megadott szélei az ablak megfelelő szélétől mindig ugyanakkora távolságra maradnak. Ettől a vezérlő az ablakkal együtt mozog vagy nyúlik (5.1).
+- **Dock** (dokkolás): a vezérlő hozzátapad a tárolója egyik széléhez, és teljes hosszában kitölti, vagy kitölti a maradék helyet (5.2).
+- **TableLayoutPanel** (táblázatos elrendezés): sorokból és oszlopokból álló rács, minden cellában egy vezérlő. A sorok és oszlopok mérete szabályokkal adható meg (5.3).
+
+---
+
+## 5.1 Nyújtható névsor
+
+**Cél:** a 4.1 Osztálynévsor ablaka legyen átméretezhető. Ha nagyobbra húzod, a lista nőjön vele, a gombok maradjanak a jobb szélen, a darabszám pedig alul.
+
+**UI-vázlat:** nagyobbra húzva (alapméretben olyan, mint a 4.1 vázlata).
+
+<!-- pdf-svg-begin: img/wf_resizable.svg -->
+```text
+┌─ Osztálynévsor ────────────────────────────────────────────────┐
+│                                                                │
+│  [új tanuló neve                       ]  (Hozzáad)            │  ← a mező szélesedik, a gombok a jobb szélhez tapadnak
+│                                                                │
+│  ┌───────────────────────────────────────┐  (Kijelölt törlése) │
+│  │ Balogh Réka                           │                     │
+│  │ Fekete Márton                         │                     │
+│  │ Horváth Lili                          │                     │
+│  │ ...                                   │                     │  ← minden irányban nő
+│  │                                       │                     │
+│  │                                       │                     │
+│  └───────────────────────────────────────┘                     │
+│  «8 tanuló»                                                    │  ← lent marad
+│                                                                │
+└────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:** a 4.1 vezérlői, ezekkel a beállításokkal. Folytathatod a 4.1 projektjét, vagy másold le.
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmClassList` | Form | FormBorderStyle: `Sizable`; MaximizeBox: `True`; MinimumSize: a Form alapmérete (lásd lent) |
+| `txtName` | TextBox | Anchor: `Top, Left, Right` |
+| `btnAdd` | Button | Anchor: `Top, Right` |
+| `lstStudents` | ListBox | Anchor: `Top, Bottom, Left, Right`; IntegralHeight: `False` |
+| `btnRemoveSelected` | Button | Anchor: `Top, Right` |
+| `lblCount` | Label | Anchor: `Bottom, Left` |
+
+> **Új elem: `Anchor` és `MinimumSize`**
+>
+> - Minden vezérlőnek van **`Anchor`** tulajdonsága. Azt adja meg, hogy a vezérlő melyik széle melyik ablakszélhez van „kikötve”: annak a szélnek a távolsága az ablak szélétől átméretezéskor sem változik. Az alapérték `Top, Left`, ezért marad minden a helyén, amikor az ablakot húzod.
+> - A *Properties* ablakban az `Anchor` mellett egy kis szerkesztő nyílik: a négy pálcikára kattintva kapcsolod be és ki a széleket.
+> - A négy fontos eset:
+>   - `Top, Left` (alapérték): a vezérlő a helyén marad;
+>   - `Top, Right`: a vezérlő a jobb széllel együtt mozog, a mérete nem változik;
+>   - `Top, Left, Right`: a vezérlő bal széle marad, a jobb széle mozog, vagyis **szélesedik**;
+>   - `Top, Bottom, Left, Right`: a vezérlő minden irányban nő az ablakkal.
+> - Ha egy irányban egyik szél sincs kikötve (pl. sem `Left`, sem `Right`), a vezérlő az átméretezés felével mozdul el: ha középen volt, középen marad.
+> - Kódban a széleket a `|` jellel kapcsolod össze: `lstStudents.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;`
+> - A Form **`MinimumSize`** tulajdonsága az ablak legkisebb mérete: ennél kisebbre nem lehet összehúzni, így a vezérlők nem csúsznak egymásra. A legegyszerűbb, ha a Form `Size` értékét átmásolod a `MinimumSize`-ba: akkor az alapméret a legkisebb.
+> - A ListBox magassága alapból mindig egész számú sort mutat (`IntegralHeight = True`), ezért nyújtáskor „ugrálva” nő, és az alján rés maradhat. `False` értékkel pontosan követi az ablakot.
+
+**Működés:**
+
+1. A program ugyanúgy működik, mint a 4.1-ben: betöltés induláskor, hozzáadás, törlés, mentés bezáráskor. Kódot nem kell írnod: minden új beállítás a designerben van.
+2. Az ablak a szélénél és a sarkánál fogva húzható, és van teljes képernyő gombja.
+3. Nagyobbra húzva a lista nő, a gombok a jobb szélen, a darabszám a bal alsó sarokban marad.
+4. Az alapméretnél kisebbre nem lehet összehúzni.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | ugyanúgy néz ki, mint a 4.1-ben, a 8 név betöltődik |
+| Az ablak jobb szélét jobbra húzod | a szövegmező és a lista szélesedik, a két gomb a jobb széllel együtt mozog |
+| Az ablak alsó szélét lefelé húzod | a lista magasabb lesz, a darabszám lent marad, a gombok nem mozdulnak |
+| A jobb alsó sarkot húzod | mindkét irányban egyszerre az előző kettő |
+| Megnyomod a teljes képernyő gombot | a lista kitölti a képernyőt, a gombok a jobb szélen vannak |
+| Visszaállítod az eredeti méretet | minden a régi helyén van, semmi nem csúszott el |
+| Az alapméretnél kisebbre próbálod húzni | nem megy |
+| Felveszel egy nevet, újraindítod | a 4.1 működése megmaradt: a név megvan |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Próbáld ki: a `btnRemoveSelected` Anchor-ja legyen `Bottom, Right`. Most a jobb alsó sarokban marad. Melyik a jobb hely egy törlés gombnak?
+- Az ablak emlékezzen a méretére: bezáráskor mentsd a `Width` és a `Height` értékét egy `data\window.txt` fájlba, induláskor (`Load`) állítsd vissza. Ha a fájl nincs meg, maradjon az alapméret.
+
+---
+
+## 5.2 Olvasmánylista
+
+**Cél:** a kötelező olvasmányok listája, amelyben szerzőre vagy címrészletre lehet keresni. Az ablak tetején egy keresősáv, alul egy állapotsor (status bar) van, a köztes teret a lista tölti ki.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_docked.svg -->
+```text
+┌─ Olvasmánylista ─────────────────────────────────────┐
+│                                                      │
+│ Keresés: [szerző vagy cím részlete       ]  (Keres)  │  ← Panel, Dock = Top
+├──────────────────────────────────────────────────────┤
+│ Arany János: Toldi                                   │
+│ Arany János: Toldi estéje                            │
+│ Babits Mihály: Jónás könyve                          │
+│ Fekete István: Tüskevár                              │  ← ListBox, Dock = Fill
+│ ...                                                  │
+│                                                      │
+│                                                      │
+├──────────────────────────────────────────────────────┤
+│ «30 / 30 olvasmány»                                  │  ← Label, Dock = Bottom
+└──────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmReadingList` | Form | Text: `Olvasmánylista`; AcceptButton: `btnSearch`; MinimumSize: a Form alapmérete |
+| `pnlSearch` | Panel | Dock: `Top`; Height: `46` |
+| `txtSearch` | TextBox | a Panelen; PlaceholderText: `szerző vagy cím részlete`; Anchor: `Top, Left, Right` |
+| `btnSearch` | Button | a Panelen; Text: `Keres`; Anchor: `Top, Right` |
+| `lstReadings` | ListBox | Dock: `Fill`; IntegralHeight: `False` |
+| `lblStatus` | Label | Dock: `Bottom`; AutoSize: `False`; Height: `26`; TextAlign: `MiddleLeft`; BorderStyle: `FixedSingle` |
+
+A „Keresés:” felirat is a Panelen van.
+
+**Adatfájl:** `readings.txt` (UTF-8, soronként egy olvasmány `Szerző: Cím` alakban, szerző szerint rendezve, fejléc nélkül). Másold a projekt `data` mappájába, mint a 04. fejezetben.
+
+> **Új elem: `Dock`, a Panel mint tároló, a dokkolás sorrendje**
+>
+> - A **`Dock`** tulajdonság a vezérlőt a **tárolója** (az ablak vagy egy Panel) egyik széléhez tapasztja: `Top`, `Bottom`, `Left` vagy `Right` esetén a vezérlő a teljes szélességben (magasságban) kitölti azt a szélt, a másik mérete marad. `Fill` esetén kitölti a teljes maradék helyet. Az alapérték `None`. A *Properties* ablakban a `Dock` mellett is kis szerkesztő nyílik: a megfelelő szélre vagy a közepére (`Fill`) kattintasz.
+> - A **Panel** (a *Toolbox*ban a *Containers* alatt) tároló (container): a ráhúzott vezérlők a „gyerekei” lesznek, vele együtt mozognak, és az `Anchor`-juk a Panel széleihez igazodik. Így lesz a keresősáv egyetlen egység: a Panel az ablak tetejére dokkol, benne a szövegmező `Anchor`-ral szélesedik.
+> - **A sorrend számít.** A dokkolt vezérlők egymás után foglalják el a helyüket, a Z-sorrend (z-order) szerint hátulról előre. A `Fill`-es vezérlőnek kell legelöl lennie, mert így ő kerül sorra utoljára, és a többiek után maradt helyet kapja. Ha a lista a keresősáv vagy az állapotsor alá csúszik, jelöld ki a listát, és jobb klikk → **Bring to Front**.
+> - A kereséshez a szöveg `Contains` metódusát használd: megmondja, hogy a szövegben benne van-e egy részlet. Ha második paraméterként a lenti értéket adod meg, a kis- és nagybetű nem számít:
+>
+> ```csharp
+> if (reading.Contains(part, StringComparison.CurrentCultureIgnoreCase))
+> ```
+
+**Működés:**
+
+1. Induláskor (`Load`) az olvasmányok egy `List<string>` mezőbe töltődnek, és mind megjelennek a listában.
+2. *Keres* (vagy Enter a keresőmezőben): a lista kiürül, és csak azok az olvasmányok kerülnek vissza, amelyekben a keresett részlet előfordul, kis- és nagybetűtől függetlenül. A keresett szöveg elejéről és végéről a szóközöket vágd le (`Trim`).
+3. Üres keresőmezővel a *Keres* újra mindet mutatja.
+4. Az állapotsor mindig mutassa, hány olvasmány látszik az összesből: `3 / 30 olvasmány`.
+5. Az ablak átméretezhető: a keresősáv és az állapotsor magassága állandó, a lista kitölti a köztük lévő helyet.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | 30 olvasmány, `30 / 30 olvasmány` |
+| Keresés: `jókai` | 3 találat, `3 / 30 olvasmány` |
+| Keresés: `JÓKAI` | ugyanaz a 3 találat |
+| Keresés: `ember` | 4 találat (Gárdonyi, Jókai kétszer, Madách) |
+| Keresés: `  Szabó  ` (szóközökkel) | 2 találat (Szabó Magda) |
+| Keresés: `xyz` | üres lista, `0 / 30 olvasmány` |
+| Kiüríted a keresőmezőt, *Keres* | újra mind a 30 |
+| Az ablakot szélesebbre húzod | a keresőmező szélesedik, a *Keres* gomb a jobb szélen marad, a lista és az állapotsor kitölti a szélességet |
+| Az ablakot magasabbra húzod | csak a lista nő; a lista alja az állapotsorig ér, nincs rés |
+| Az alapméretnél kisebbre próbálod húzni | nem megy |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Keresés gépelés közben, gomb nélkül: a szövegmező `TextChanged` eseménye minden billentyűleütés után lefut.
+- Az ablak címsorában (`Text`) lássék a kliensterület mérete, pl. `Olvasmánylista (434 × 341)`, és ez átméretezés közben is frissüljön. Az ablak `Resize` eseménye minden méretváltozáskor lefut, a méretet a `ClientSize.Width` és a `ClientSize.Height` adja.
+- Állítsd a Form `Padding` tulajdonságát `8`-ra: a dokkolt vezérlők körben 8 pixelre kerülnek az ablak szélétől.
+
+---
+
+## 5.3 Hibabejelentő
+
+**Cél:** egy űrlap, amelyen a tanulók jelezhetik, ha valami nem működik a teremben. Két oszlopa van, bal oldalon a feliratok, jobb oldalon a mezők. Átméretezéskor a mezők szélesednek, és a leírás mezője nő.
+
+**UI-vázlat:** a szaggatott vonal a táblázat cellahatára, futás közben nem látszik.
+
+<!-- pdf-svg-begin: img/wf_tableform.svg -->
+```text
+┌─ Hibabejelentő ────────────────────────────────────────┐
+│ ┄┄┄┄┄┄┄┄┄┄┄┬┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ │
+│ Név:       ┆ [név                                    ] │  ← 1–3. sor: AutoSize
+│ E-mail:    ┆ [e-mail cím                             ] │
+│ Kategória: ┆ [kategória       ▼]                       │
+│ Leírás:    ┆ ┌───────────────────────────────────────┐ │
+│            ┆ │ mi a hiba, melyik teremben            │ │
+│            ┆ │                                       │ │  ← 4. sor: Percent 100%
+│            ┆ │                                       │ │
+│            ┆ └───────────────────────────────────────┘ │
+│            ┆                                  (Küldés) │  ← 5. sor: AutoSize
+│ ┄┄┄┄┄┄┄┄┄┄┄┴┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ │
+└────────────────────────────────────────────────────────┘
+  1. oszlop: AutoSize, 2. oszlop: Percent 100%
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmBugReport` | Form | Text: `Hibabejelentő`; MinimumSize: a Form alapmérete |
+| `tlpForm` | TableLayoutPanel | Dock: `Fill`; Padding: `8`; 2 oszlop, 5 sor (lásd lent) |
+| *(a négy felirat)* | Label | Anchor: `Left`; a „Leírás:” feliraté `Top, Left` |
+| `txtName` | TextBox | Anchor: `Left, Right` |
+| `txtEmail` | TextBox | Anchor: `Left, Right` |
+| `cmbCategory` | ComboBox | DropDownStyle: `DropDownList`; Items: `számítógép`, `projektor`, `hálózat`, `egyéb`; Anchor: `Left` |
+| `txtDescription` | TextBox | Multiline: `True`; ScrollBars: `Vertical`; PlaceholderText: `mi a hiba, melyik teremben`; Dock: `Fill` |
+| `btnSend` | Button | Text: `Küldés`; AutoSize: `True`; Anchor: `Right` |
+
+A TableLayoutPanel oszlopai és sorai:
+
+| Oszlop vagy sor | Size Type | Mi van benne? |
+|---|---|---|
+| 1. oszlop | `AutoSize` | a feliratok |
+| 2. oszlop | `Percent`, 100% | a mezők |
+| 1–3. sor | `AutoSize` | név, e-mail, kategória |
+| 4. sor | `Percent`, 100% | leírás |
+| 5. sor | `AutoSize` | a *Küldés* gomb a 2. oszlopban |
+
+> **Új elem: `TableLayoutPanel`**
+>
+> - A **TableLayoutPanel** (*Toolbox → Containers*) egy rács: minden cellájába **egy** vezérlő kerül. A cellán belül az `Anchor` és a `Dock` a cellához igazít: `Anchor = Left` a cella bal szélén, függőlegesen középen tartja a vezérlőt; `Left, Right` kitölti a cella szélességét; `Dock = Fill` a teljes cellát.
+> - Az oszlopokat és a sorokat a jobb felső sarokban lévő kis nyílra kattintva, az **Edit Rows and Columns…** párbeszédablakban állítod be (fent a *Show* listában váltasz az oszlopok és a sorok között). A méret típusa (*Size Type*):
+>   - `AutoSize`: akkora, amekkora a legnagyobb benne lévő vezérlő (a feliratok oszlopa így pont olyan széles, mint a leghosszabb felirat);
+>   - `Percent`: a megmaradt helyből kap, a megadott arányban (egyetlen 100%-os oszlop az összeset);
+>   - `Absolute`: fix méret pixelben.
+> - A designerben elsőre makacs: az új TableLayoutPanel 2 × 2 cellás, 50%-os oszlopokkal és sorokkal. **Először a sorokat és az oszlopokat állítsd be**, csak utána húzd bele a vezérlőket, cellánként egyet. Ha egy vezérlő rossz cellába került, a *Properties* ablakban a `Column` és a `Row` értékét is átírhatod.
+> - Hibakereséshez állítsd a `CellBorderStyle`-t `Single`-re: futás közben is látszanak a cellahatárok. Ha minden jó, tedd vissza `None`-ra.
+> - A vezérlők közti távolságot a cellákban a vezérlők `Margin` (külső margó) tulajdonsága adja, a TableLayoutPanel széle és a cellák közöttit a `Padding` (belső margó).
+
+**Működés:**
+
+1. *Küldés*: a program ellenőrzi az adatokat. Minden hibát egyszerre, **egy** üzenetablakban sorol fel (soronként egyet, figyelmeztető ikonnal):
+   - üres a név: `Add meg a neved!`;
+   - nincs `@` az e-mail címben: `Az e-mail címben legyen @ jel!`;
+   - nincs kiválasztva kategória: `Válassz kategóriát!`;
+   - a leírás 10 karakternél rövidebb: `A leírás legalább 10 karakter legyen!`.
+
+   A szövegek elejéről és végéről a szóközöket vágd le (`Trim`), mielőtt ellenőrzöd őket.
+2. A hibaüzeneteket egy `List<string>`-be gyűjtsd, a végén egyetlen szöveggé fűzd össze: `string.Join(Environment.NewLine, errors)`.
+3. Ha nincs hiba: információs üzenet, pl. `Köszönjük, Kiss Anna! A bejelentést rögzítettük (projektor).`, utána minden mező kiürül, a kategória is (`SelectedIndex = -1`), és a kurzor a névmezőbe kerül.
+4. Az ablak átméretezhető: a mezők szélesednek, a leírás mezője magasabb is lesz, a feliratok oszlopa és a többi sor nem változik.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Üresen *Küldés* | egy üzenetablak mind a négy hibával, négy sorban |
+| Név: `Kiss Anna`, e-mail: `kiss.anna`, kategória: `projektor`, leírás: `Nem indul a projektor.` | csak az e-mail hiba |
+| Ugyanez `kiss.anna@suli.hu` e-mail címmel | köszönő üzenet, minden mező üres |
+| Leírás: `Nem indul` (9 karakter), a többi helyes | csak a leírás hiba |
+| Leírás: `Nem indul!` (10 karakter) | elfogadja |
+| Név: csak szóközök | `Add meg a neved!` |
+| Az ablakot szélesebbre húzod | a név, az e-mail és a leírás mezője szélesedik, a feliratok oszlopa nem; a *Küldés* gomb a jobb szélen marad; a legördülő lista mérete nem változik |
+| Az ablakot magasabbra húzod | csak a leírás mezője nő, a *Küldés* gomb alul marad |
+| Az alapméretnél kisebbre próbálod húzni | nem megy |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A bejelentés kerüljön fájlba is: a `data\reports.csv` végére írj egy új sort (`new StreamWriter(FileName, append: true)`). A leírásban lehet sortörés és vessző is: ezeket cseréld szóközre és pontosvesszőre (`Replace`), különben szétesik a CSV.
+- Kerüljön a *Küldés* mellé egy *Törlés* gomb is. Egy cellába csak egy vezérlő fér: tegyél az utolsó sor 2. cellájába egy **FlowLayoutPanel**t (a vezérlőket egymás mellé sorolja), `FlowDirection = RightToLeft` beállítással, és abba a két gombot.
+- A Form `MaximumSize` tulajdonságával a legnagyobb méretet is korlátozhatod. Próbáld ki, mit csinál ilyenkor a teljes képernyő gomb.
