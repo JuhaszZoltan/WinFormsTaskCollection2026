@@ -4,6 +4,8 @@ Fejezetekre bontott feladatgyűjtemény grafikus felhasználói felület (GUI, g
 
 **Verzió:** 0.5 (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
 
+Legfrissebb verzió: <https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/latest>
+
 | Fejezet | Téma | Állapot |
 |---|---|---|
 | 01 | Alapok: Form, Label, Button, események | lektorálásra vár |
