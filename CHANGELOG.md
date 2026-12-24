@@ -9,9 +9,17 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 - 5.1–5.3: a `MinimumSize` kódból áll be (`MinimumSize = Size;` a konstruktorban), nem a *Properties* ablakban megadott számokkal. Windowson, 150%-os nagyítású kijelzőn kipróbálva a designerben megadott érték kisebb volt a futó ablaknál (9 × 28 pixellel), így az ablak az alapméret alá volt húzható.
 - README: állandó link a legfrissebb kiadásra (`/releases/latest`).
 - 3.5: az italok és a hozzávalók ára két külön táblázatban van.
+- 2.1: új ellenőrző sor a tizedespontról (magyar Windowson hibaüzenet).
+- 2.7: az érdemjegyes továbbfejlesztés példája a szakmai vizsga skálája.
+- 3.3, 3.7: a fél fölfelé kerekedik (`MidpointRounding.AwayFromZero`), új ellenőrző sorokkal; 3.7: az árfolyam két tizedessel jelenik meg.
+- 4.1: mi a teendő, ha a program nem találja a `data` mappát; a `Load` időpontja pontosítva. A `data/students.txt` már nem ABC-sorrendű, így látszik a `Sorted` hatása.
+- 5.1: a méret mentése teljes képernyőn bezárt ablaknál (`RestoreBounds`).
 
 ### Javítva
 
+- 4.2: a „valuta nélkül OK” eset itt nem állítható elő, az Ellenőrizd ezt kivételként írja.
+- 4.3: a válasz ellenőrzése előtt `null`-vizsgálat, így a kódrészlet nem ad fordítói figyelmeztetést.
+- 5.2: a keresés `StringComparison.OrdinalIgnoreCase`-t használ. A `CurrentCultureIgnoreCase` a magyar kettős betűk miatt nem talált meg minden részletet (például a `kős`-t a `kőszívű` szóban).
 - `tools/pdf/task_collection.css`: a PDF-ben csak a teljesen üres fejsor tűnik el. Eddig egyetlen üres fejléccella az egész fejsort elrejtette, ezért a 3.5 ártáblázatának nem látszott a fejléce. A fejsorba írt kód nem lesz nagybetűs.
 
 ## [0.5] – 2026-12-07

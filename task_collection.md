@@ -601,6 +601,7 @@ A szabályok:
 | `7` | `2` | Osztás | `Hányados:` 3,5 |
 | `7` | `0` | Osztás | `Nullával nem lehet osztani!` |
 | `hét` | `1` | bármelyik | hibaüzenet, a kurzor az 1. adat mezőjében |
+| `2.5` | `4` | bármelyik | hibaüzenet: a magyar Windowson a tizedesjel vessző, nem pont |
 | eredmény után átírod az 1. adatot | | | az eredmény és a felirat törlődik |
 
 **Továbbfejlesztési lehetőségek:**
@@ -992,7 +993,7 @@ Vigyázz: két `int` hányadosa egész szám lenne (`142 / 2` → `71`, de `143 
 
 **Továbbfejlesztési lehetőségek:**
 
-- A pontszám mellé kerüljön az érdemjegy is a listába (például 0–49: elégtelen, 50–59: elégséges, 60–74: közepes, 75–89: jó, 90–100: jeles).
+- A pontszám mellé kerüljön az érdemjegy is a listába (például a szakmai vizsga skálájával, 0–39: elégtelen, 40–49: elégséges, 50–59: közepes, 60–79: jó, 80–100: jeles).
 - *Új dolgozat* gomb: kiüríti a listát **és** visszaállítja a mezőket. (Mi történne, ha csak a listát ürítenéd?)
 
 ---
@@ -1354,6 +1355,8 @@ Fontos: a RadioButtonokat a GroupBoxra húzd rá, ne mellé! Ha jól csináltad,
    - ha a nettó ár üres, figyelmeztessen a program MessageBoxban;
    - ha nem nemnegatív egész szám, hibaüzenet;
    - különben: `áfa = nettó × áfakulcs` (egészre kerekítve), `bruttó = nettó + áfa`, és ezek kerüljenek a két csak olvasható mezőbe.
+
+   A kerekítésnél add meg, hogy a fél fölfelé kerekedjen: `Math.Round(net * rate, MidpointRounding.AwayFromZero)`. E nélkül a `Math.Round` a pontosan félre végződő számot a **páros** szomszédjára kerekíti: a 0,5-ből 0, a 2,5-ből 2 lesz.
 2. Ha a felhasználó **másik áfakulcsot választ**, vagy **átírja a nettó árat**, a két eredménymező ürüljön ki (mert már nem igaz, ami benne van). Ehhez az összes RadioButton `CheckedChanged` eseménye és a `txtNet` `TextChanged` eseménye ugyanazt a kezelőt hívja: `Input_Changed`.
 
 **Ellenőrizd:**
@@ -1365,6 +1368,7 @@ Fontos: a RadioButtonokat a GroupBoxra húzd rá, ne mellé! Ha jól csináltad,
 | `10000` | 5% | 500 | 10500 |
 | `10000` | 0% | 0 | 10000 |
 | `333` | 27% | 90 | 423 |
+| `10` | 5% | 1 | 11 |
 | *(üres)* | bármelyik | figyelmeztetés | |
 | `abc` vagy `-5` | bármelyik | hibaüzenet | |
 
@@ -1696,12 +1700,12 @@ Az árfolyamok (kitalált adatok, forint / 1 egység):
 
 **Működés:**
 
-1. **Valuta kiválasztásakor:** az *Árfolyam* mezőben jelenjen meg a valuta vételi vagy eladási árfolyama (attól függően, melyik irány van kiválasztva), az összeg mező mellett pedig a valuta kódja (pl. `EUR`).
+1. **Valuta kiválasztásakor:** az *Árfolyam* mezőben jelenjen meg a valuta vételi vagy eladási árfolyama (attól függően, melyik irány van kiválasztva), két tizedessel (`$"{rate:0.00}"`, különben `402,50` helyett `402,5` látszana), az összeg mező mellett pedig a valuta kódja (pl. `EUR`).
 2. **Irányváltáskor:**
    - *Vétel* esetén a feliratok: `Vásárolt összeg:` és `Fizetendő:`
    - *Eladás* esetén: `Eladott összeg:` és `Kapott összeg:`
    - ha már van kiválasztott valuta, frissüljön az árfolyam is.
-3. **Az OK gombra:** ha nincs kiválasztott valuta, vagy az összeg nem pozitív szám, figyelmeztessen a program. Különben: `eredmény = összeg × árfolyam`, egészre kerekítve, forintban.
+3. **Az OK gombra:** ha nincs kiválasztott valuta, vagy az összeg nem pozitív szám, figyelmeztessen a program. Különben: `eredmény = összeg × árfolyam`, egészre kerekítve (mint a 3.3-ban), forintban.
 4. Ha az irány, a valuta vagy az összeg változik, az eredménymező ürüljön ki.
 
 Tipp: az árfolyamot több helyen is használod (kiírás, számolás). Írj rá egy saját metódust, pl. `double GetRate()`, ami a kiválasztott valuta és irány alapján visszaadja az árfolyamot.
@@ -1711,6 +1715,7 @@ Tipp: az árfolyamot több helyen is használod (kiírás, számolás). Írj rá
 | Irány | Valuta | Összeg | Árfolyam | Eredmény |
 |---|---|---|---|---|
 | Vétel | EUR | 100 | 402,50 | 40250 Ft |
+| Vétel | EUR | 1 | 402,50 | 403 Ft |
 | Eladás | USD | 50 | 358,40 | 17920 Ft |
 | Vétel | GBP | 20 | 468,90 | 9378 Ft |
 | Eladás | CHF | 75 | 412,60 | 30945 Ft |
@@ -1791,7 +1796,7 @@ Figyelj: ez az út akkor helyes, ha a programot a Visual Studióból indítod (D
 
 > **Új elem: a Form `Load` és `FormClosing` eseménye**
 >
-> - A **`Load`** esemény akkor fut le, amikor az ablak először megjelenik: ide kerül a betöltés.
+> - A **`Load`** esemény közvetlenül az ablak első megjelenése előtt fut le: ide kerül a betöltés.
 > - A **`FormClosing`** esemény az ablak bezárása **előtt** fut le, bármivel zárják be (X gomb, Alt+F4, `Close()`): ide kerül a mentés.
 > - Mindkettő a Form saját eseménye, ugyanúgy iratkozol fel rájuk a konstruktorban:
 >
@@ -1818,6 +1823,8 @@ Figyelj: ez az út akkor helyes, ha a programot a Visual Studióból indítod (D
 2. *Hozzáad* és *Kijelölt törlése*: mint a Bevásárlólistában (2.5). Üres nevet ne vegyen fel.
 3. A `lblCount` mutassa, hány tanuló van a listában.
 4. Bezáráskor (`FormClosing`) a lista összes eleme visszaíródik a fájlba, soronként egy (a régi tartalom helyére).
+
+Ha induláskor üres a lista, bezáráskor pedig `DirectoryNotFoundException` hibát kapsz, a program nem találja a `data` mappát: nézd meg, hogy a projekt mappájában van-e, és hogy jó-e a `FileName` értéke.
 
 **Ellenőrizd:**
 
@@ -1881,7 +1888,7 @@ USD,amerikai dollár,371.80,358.40
 2. Induláskor (`Load`) olvasd be a fájlt (a fejlécsort hagyd ki), töltsd fel a listát és a ComboBoxot, és válaszd ki az első valutát (`SelectedIndex = 0`).
 3. Minden más úgy működik, mint a 3.7-ben, csak az árfolyamot most a kiválasztott `Currency` objektumtól kérdezed, nem `switch`-csel.
 
-**Ellenőrizd:** a 3.7 összes ellenőrző esete ugyanazt az eredményt adja, plusz:
+**Ellenőrizd:** a 3.7 ellenőrző esetei ugyanazt az eredményt adják (kivéve a „valuta nélkül OK” esetet, mert itt mindig van kiválasztott valuta), plusz:
 
 | Mit csinálsz? | Mi az elvárt eredmény? |
 |---|---|
@@ -1952,6 +1959,8 @@ USD,amerikai dollár,371.80,358.40
 > - A válasz összehasonlításánál ne számítson a kis- és nagybetű, és a véletlen szóköz sem:
 >
 > ```csharp
+> if (current is null) return;   // még nincs feltett kérdés
+>
 > bool correct = string.Equals(txtAnswer.Text.Trim(), current.Capital, StringComparison.CurrentCultureIgnoreCase);
 > ```
 
@@ -2163,7 +2172,7 @@ A vezérlők elrendezését (layout) három eszközzel tudod az ablak méretéhe
 **Továbbfejlesztési lehetőségek:**
 
 - Próbáld ki: a `btnRemoveSelected` Anchor-ja legyen `Bottom, Right`. Most a jobb alsó sarokban marad. Melyik a jobb hely egy törlés gombnak?
-- Az ablak emlékezzen a méretére: bezáráskor mentsd a `Width` és a `Height` értékét egy `data\window.txt` fájlba, induláskor (`Load`) állítsd vissza. Ha a fájl nincs meg, maradjon az alapméret.
+- Az ablak emlékezzen a méretére: bezáráskor mentsd a `Width` és a `Height` értékét egy `data\window.txt` fájlba, induláskor (`Load`) állítsd vissza. Ha a fájl nincs meg, maradjon az alapméret. (Ha az ablakot teljes képernyőn zárják be, azaz a `WindowState` értéke `Maximized`, a `RestoreBounds.Width` és a `RestoreBounds.Height` adja az eredeti méretet.)
 
 ---
 
@@ -2215,8 +2224,10 @@ A „Keresés:” felirat is a Panelen van.
 > - A kereséshez a szöveg `Contains` metódusát használd: megmondja, hogy a szövegben benne van-e egy részlet. Ha második paraméterként a lenti értéket adod meg, a kis- és nagybetű nem számít:
 >
 > ```csharp
-> if (reading.Contains(part, StringComparison.CurrentCultureIgnoreCase))
+> if (reading.Contains(part, StringComparison.OrdinalIgnoreCase))
 > ```
+>
+> - Részlet keresésénél az `Ordinal…` változat a jó. A 4.3-ban használt `CurrentCulture…` a magyar szabályok szerint a kettős betűket (`sz`, `gy`, …) egyetlen betűnek veszi, ezért a `kős` részletet nem találná meg a `kőszívű` szóban.
 
 **Működés:**
 
@@ -2233,6 +2244,7 @@ A „Keresés:” felirat is a Panelen van.
 | Elindítod | 30 olvasmány, `30 / 30 olvasmány` |
 | Keresés: `jókai` | 3 találat, `3 / 30 olvasmány` |
 | Keresés: `JÓKAI` | ugyanaz a 3 találat |
+| Keresés: `kős` | 1 találat (A kőszívű ember fiai) |
 | Keresés: `ember` | 4 találat (Gárdonyi, Jókai kétszer, Madách) |
 | Keresés: `  Szabó  ` (szóközökkel) | 2 találat (Szabó Magda) |
 | Keresés: `xyz` | üres lista, `0 / 30 olvasmány` |
