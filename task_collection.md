@@ -70,6 +70,8 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 
 Minden feladat **egy-két új dolgot** hoz. Ezeket az **„Új elem”** dobozban találod rövid magyarázattal és egy kis kódmintával, közvetlenül a kódolás (a Működés) előtt. Ha előrébb jársz, mint az óra, olvasd el ezt a részt, és már haladhatsz is. A **„Háttér”** doboz kitekintés: a feladathoz nem kell, de érdemes elolvasni.
 
+A 04. fejezettől több feladathoz adatfájl kell. Ezeket egy zipben töltheted le a gyűjtemény [legfrissebb kiadásának oldaláról](https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/latest).
+
 A fejezetek elején az **Előfeltétel** sor azt sorolja fel, mit kell már tudnod a konzolos (CLI) programozásból. A fogalmak linkek: ha valamit fel kell frissítened, kattints rá, és a Microsoft Learn rövid leírását kapod.
 
 Egy feladat felépítése:

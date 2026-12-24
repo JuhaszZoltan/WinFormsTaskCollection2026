@@ -4,10 +4,13 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 
 ## [Unreleased]
 
+## [0.5.1] – 2026-12-24
+
 ### Hozzáadva
 
 - 5.2: *Háttér* doboz arról, hogyan kezeli a .NET a magyar kettős betűket keresésnél és rendezésnél.
 - `tools/pdf`: a *Háttér* kezdetű doboz a PDF-ben más színű.
+- A kiadás mellett külön zipben letölthetők a feladatok adatfájljai (`tools/release.sh`). A GitHub forráskód-csomagjába csak a README, a licenc, a változásnapló és a `data` mappa kerül (`.gitattributes`).
 
 ### Módosítva
 
@@ -78,6 +81,8 @@ Az első publikus változat.
 - `tools/`: SVG-generátor és PDF-építő szkriptek.
 - `LICENSE`: CC BY-NC-SA 4.0.
 
+[Unreleased]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.5.1
 [0.5]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.5
 [0.4.1]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.4.1
 [0.4]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.4

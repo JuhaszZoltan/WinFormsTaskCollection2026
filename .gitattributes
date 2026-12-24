@@ -1,0 +1,8 @@
+# A kiadások oldalán a GitHub magától ad egy-egy „Source code” csomagot (zip és tar.gz).
+# Ezekbe csak az kerüljön, ami a feladatok megoldásához kell: a README, a licenc, a változásnapló
+# és az adatfájlok (data). A gyűjtemény forrása és a PDF-építő eszközök csak a repóban vannak meg.
+/task_collection.md export-ignore
+/img export-ignore
+/tools export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore

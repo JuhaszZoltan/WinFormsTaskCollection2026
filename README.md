@@ -2,9 +2,9 @@
 
 Fejezetekre bontott feladatgyűjtemény grafikus felhasználói felület (GUI, graphical user interface) készítéséhez Windows Formsszal, .NET 10-ben és modern C#-pal (C# 14). Kezdőknek szól, akik a konzolos (CLI) C#-programozás alapjait már ismerik.
 
-**Verzió:** 0.5 (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
+**Verzió:** [0.5.1](https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.5.1) (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
 
-Legfrissebb verzió: <https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/latest>
+Legfrissebb verzió: <https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/latest>. Itt tölthető le a kész PDF, és külön zipben a feladatok adatfájljai.
 
 | Fejezet | Téma | Állapot |
 |---|---|---|
@@ -29,6 +29,7 @@ WinFormsTaskCollection2026/
 │   └── README.md             melyik fájl melyik feladathoz kell, és mit tesztel
 ├── tools/
 │   ├── build.sh              a teljes PDF újraépítése egy lépésben
+│   ├── release.sh            a kiadás letölthető fájljai: a PDF és az adatfájlok zipje
 │   ├── wfsvg.py              az UI-vázlatok SVG-generátora (minden ábra egy @fig függvény)
 │   └── pdf/
 │       ├── build_collection.sh     Markdown → HTML (pandoc) → PDF (Chromium)
@@ -51,7 +52,7 @@ Kell hozzá: Python 3 és Pillow, [pandoc](https://pandoc.org/), Node.js és [Pl
 sh tools/build.sh
 ```
 
-Az eredmény a `task_collection.pdf`, amit a `.gitignore` kihagy a repóból.
+Az eredmény a `task_collection.pdf`, amit a `.gitignore` kihagy a repóból. A kiadás fájljait (a PDF-et és a `data` mappa zipjét) a `sh tools/release.sh 0.5.1` parancs teszi a `release` mappába.
 
 ## Verziószámozás
 
