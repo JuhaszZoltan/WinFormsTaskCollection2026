@@ -8,6 +8,11 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 
 - 5.1–5.3: a `MinimumSize` kódból áll be (`MinimumSize = Size;` a konstruktorban), nem a *Properties* ablakban megadott számokkal. Windowson, 150%-os nagyítású kijelzőn kipróbálva a designerben megadott érték kisebb volt a futó ablaknál (9 × 28 pixellel), így az ablak az alapméret alá volt húzható.
 - README: állandó link a legfrissebb kiadásra (`/releases/latest`).
+- 3.5: az italok és a hozzávalók ára két külön táblázatban van.
+
+### Javítva
+
+- `tools/pdf/task_collection.css`: a PDF-ben csak a teljesen üres fejsor tűnik el. Eddig egyetlen üres fejléccella az egész fejsort elrejtette, ezért a 3.5 ártáblázatának nem látszott a fejléce. A fejsorba írt kód nem lesz nagybetűs.
 
 ## [0.5] – 2026-12-07
 

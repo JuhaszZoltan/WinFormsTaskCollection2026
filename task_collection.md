@@ -1449,11 +1449,17 @@ Próbáld ki azt is, hogy a terep váltása nem veszi ki a pöttyöt a sportágb
 
 **Cél:** egy italautomata, ahol egy italt és tetszőleges hozzávalókat lehet választani. Citromot csak teához lehet kérni.
 
-| Ital | Ár | | Hozzávaló | Ár |
-|---|---|---|---|---|
-| Kávé | 300 Ft | | Cukor | 50 Ft |
-| Kakaó | 350 Ft | | Tej | 50 Ft |
-| Tea | 250 Ft | | Citrom (csak teához) | 50 Ft |
+| Ital | Ár |
+|---|---|
+| Kávé | 300 Ft |
+| Kakaó | 350 Ft |
+| Tea | 250 Ft |
+
+| Hozzávaló | Ár |
+|---|---|
+| Cukor | 50 Ft |
+| Tej | 50 Ft |
+| Citrom (csak teához) | 50 Ft |
 
 **UI-vázlat:**
 
