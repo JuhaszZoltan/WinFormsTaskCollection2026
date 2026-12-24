@@ -2246,7 +2246,7 @@ A „Keresés:” felirat is a Panelen van.
 >
 > Rendezésnél éppen a nyelvi szabály a jó: magyarul a `cukor` megelőzi a `csap` szót, mert a `c` előrébb van az ábécében, mint a `cs`. Keresésnél viszont a felhasználó karaktereket gépel, ezért oda az `Ordinal…` való.
 >
-> Vigyázz: a `Contains` második paraméter nélkül betűkód szerint keres, az `IndexOf`, a `StartsWith` és az `EndsWith` viszont, ha szöveget (`string`) kap, nyelvi szabályok szerint. Magyar beállítással a `"kőszívű".StartsWith("kős")` értéke `false`. Ezért keresésnél mindig írd ki a `StringComparison` paramétert. Bővebben: [szövegek összehasonlítása a .NET-ben](https://learn.microsoft.com/dotnet/standard/base-types/best-practices-strings).
+> Vigyázz: a `Contains` második paraméter nélkül betűkód szerint keres, az `IndexOf`, a `StartsWith` és az `EndsWith` viszont, ha szöveget (`string`) kap, nyelvi szabályok szerint. Magyar beállítással a `"kőszívű".StartsWith("kős")` értéke `false`, angol beállítással `true`, tehát a hiba egy angol nyelvű gépen észre sem vehető. Ezért keresésnél mindig írd ki a `StringComparison` paramétert. Bővebben: [szövegek összehasonlítása a .NET-ben](https://learn.microsoft.com/dotnet/standard/base-types/best-practices-strings).
 
 **Működés:**
 
