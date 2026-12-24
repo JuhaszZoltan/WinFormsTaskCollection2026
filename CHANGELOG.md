@@ -4,6 +4,11 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 
 ## [Unreleased]
 
+### Hozzáadva
+
+- 5.2: *Háttér* doboz arról, hogyan kezeli a .NET a magyar kettős betűket keresésnél és rendezésnél.
+- `tools/pdf`: a *Háttér* kezdetű doboz a PDF-ben más színű.
+
 ### Módosítva
 
 - 5.1–5.3: a `MinimumSize` kódból áll be (`MinimumSize = Size;` a konstruktorban), nem a *Properties* ablakban megadott számokkal. Windowson, 150%-os nagyítású kijelzőn kipróbálva a designerben megadott érték kisebb volt a futó ablaknál (9 × 28 pixellel), így az ablak az alapméret alá volt húzható.

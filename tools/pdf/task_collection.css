@@ -37,6 +37,15 @@ table, ul, ol { break-inside: avoid; }
 .credits p { margin: 0 0 2pt; }
 .credits a { color: inherit; }
 
+/* „Háttér” doboz (collection_preprocess.py: a "> **Háttér" kezdetű blokk burkolója .aside osztályt is kap):
+   kitekintő, a kék helyett meleg homokszín és okker bal szegély. */
+.aside > blockquote { background: #fbf3df; border-left-color: #b98a2e; }
+.aside > blockquote > p:first-child > strong:first-child { color: #7a5612; }
+.aside > blockquote a { color: #7a5612; }
+.aside > blockquote pre { background: #fffdf7; }
+.aside > blockquote th { color: #7a6a4a; border-bottom-color: #7a5612; }
+.aside > blockquote td { border-bottom-color: #e6d9b8; }
+
 /* Fedőlap (collection_preprocess.py: pdf-cover-begin/end). A pandoc-címblokk helyett ez az első oldal. */
 header#title-block-header { display: none; }
 .cover { height: 288mm; display: flex; flex-direction: column; break-after: page; overflow: hidden; }

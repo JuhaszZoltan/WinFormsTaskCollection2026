@@ -68,7 +68,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 
 ## Hogyan használd?
 
-Minden feladat **egy-két új dolgot** hoz. Ezeket az **„Új elem”** dobozban találod rövid magyarázattal és egy kis kódmintával, közvetlenül a kódolás (a Működés) előtt. Ha előrébb jársz, mint az óra, olvasd el ezt a részt, és már haladhatsz is.
+Minden feladat **egy-két új dolgot** hoz. Ezeket az **„Új elem”** dobozban találod rövid magyarázattal és egy kis kódmintával, közvetlenül a kódolás (a Működés) előtt. Ha előrébb jársz, mint az óra, olvasd el ezt a részt, és már haladhatsz is. A **„Háttér”** doboz kitekintés: a feladathoz nem kell, de érdemes elolvasni.
 
 A fejezetek elején az **Előfeltétel** sor azt sorolja fel, mit kell már tudnod a konzolos (CLI) programozásból. A fogalmak linkek: ha valamit fel kell frissítened, kattints rá, és a Microsoft Learn rövid leírását kapod.
 
@@ -2227,7 +2227,26 @@ A „Keresés:” felirat is a Panelen van.
 > if (reading.Contains(part, StringComparison.OrdinalIgnoreCase))
 > ```
 >
-> - Részlet keresésénél az `Ordinal…` változat a jó. A 4.3-ban használt `CurrentCulture…` a magyar szabályok szerint a kettős betűket (`sz`, `gy`, …) egyetlen betűnek veszi, ezért a `kős` részletet nem találná meg a `kőszívű` szóban.
+> - Részlet keresésénél az `Ordinal…` változat kell, nem a 4.3-ban használt `CurrentCulture…`. Az okát a lenti *Háttér* doboz mutatja meg.
+
+> **Háttér: miért nincs „kős” a „kőszívű”-ben?**
+>
+> A .NET kétféleképpen tud szöveget összehasonlítani:
+>
+> - **Betűkód szerint** (`Ordinal`, `OrdinalIgnoreCase`): karakterről karakterre, a nyelvtől függetlenül.
+> - **Nyelvi szabályok szerint** (`CurrentCulture`, `CurrentCultureIgnoreCase`): a Windows területi beállításának nyelvén. Magyar beállításnál az `sz`, a `gy`, a `cs` és a többi kettős betű **egyetlen betű**, ahogy az ábécében is. Ha a keresett részlet kettévágna egy ilyen betűt, a program nem találja meg.
+>
+> | Szöveg | Részlet | `OrdinalIgnoreCase` | `CurrentCultureIgnoreCase`, magyar beállítással |
+> |---|---|---|---|
+> | `kőszívű` | `kősz` | megtalálja | megtalálja |
+> | `kőszívű` | `kős` | megtalálja | nem: félbevágná az `sz`-t |
+> | `Magyar` | `mag` | megtalálja | nem: félbevágná a `gy`-t |
+> | `hosszú` | `sz` | megtalálja | nem: az `ssz` kettőzött `sz`, azt vágná szét |
+> | `község` | `köz` | megtalálja | nem: itt a `z` és az `s` két külön betű, de ezt a program nem tudja |
+>
+> Rendezésnél éppen a nyelvi szabály a jó: magyarul a `cukor` megelőzi a `csap` szót, mert a `c` előrébb van az ábécében, mint a `cs`. Keresésnél viszont a felhasználó karaktereket gépel, ezért oda az `Ordinal…` való.
+>
+> Vigyázz: a `Contains` második paraméter nélkül betűkód szerint keres, az `IndexOf`, a `StartsWith` és az `EndsWith` viszont, ha szöveget (`string`) kap, nyelvi szabályok szerint. Magyar beállítással a `"kőszívű".StartsWith("kős")` értéke `false`. Ezért keresésnél mindig írd ki a `StringComparison` paramétert. Bővebben: [szövegek összehasonlítása a .NET-ben](https://learn.microsoft.com/dotnet/standard/base-types/best-practices-strings).
 
 **Működés:**
 

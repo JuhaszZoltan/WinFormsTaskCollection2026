@@ -11,6 +11,7 @@
   Új blokk kezdődik: címsornál (#, ##, ###), "**Valami:**" kezdetű sornál, "> **" kezdetű dobozsornál,
   "---" elválasztónál. A címsor a következő blokkal együtt marad, és ez a blokk (.head)
   nem maradhat az oldal alján a következő blokk nélkül (CSS: break-after: avoid).
+- a "> **Háttér" kezdetű doboz burkolója .aside osztályt is kap (CSS: homokszín háttér, „Háttér” doboz)
 Használat: python3 collection_preprocess.py <be.md> <ki.md>"""
 import re, sys
 src, dst = sys.argv[1], sys.argv[2]
@@ -44,18 +45,21 @@ def keep_blocks(text):
         if not body: continue
         if body.strip() in ("---", PAGE_BREAK) or body.startswith("# ") or body.startswith("::: {.cover}"):
             out.append(body)          # elválasztó, oldaltörés és fejezetcím (új oldal) blokk nélkül
-        elif "<!-- pdf-breakable -->" in body:
-            # hosszú, táblázatos referencia-blokk: a táblázat sorai között törhet (a fejléc ismétlődik)
-            out.append("::: {.flow}\n" + body.replace("<!-- pdf-breakable -->\n", "") + "\n:::")
         else:
-            out.append("::: {.keep}\n" + body + "\n:::")
+            # „Háttér” doboz: a burkoló .aside osztályt is kap (más háttérszín)
+            aside = " .aside" if re.match(r"> \*\*Háttér\b", body) else ""
+            if "<!-- pdf-breakable -->" in body:
+                # hosszú, táblázatos referencia-blokk: a táblázat sorai között törhet (a fejléc ismétlődik)
+                out.append("::: {.flow" + aside + "}\n" + body.replace("<!-- pdf-breakable -->\n", "") + "\n:::")
+            else:
+                out.append("::: {.keep" + aside + "}\n" + body + "\n:::")
     # a fejezetcím úgyis új oldalon kezdődik: az előtte álló elválasztó csak zavarná a tördelést
     out = [b for i, b in enumerate(out)
            if not (b.strip() == "---" and i + 1 < len(out) and out[i + 1].startswith("# "))]
     # címsoros blokk (.head): ne maradjon egyedül az oldal alján, ha utána még tartalmi blokk jön
     for i in range(len(out) - 1):
         # csak rövid feladatfej (## cím + Cél): hosszú blokknál a tiltás a következő blokk belsejébe tolná a törést
-        if out[i].startswith("::: {.keep}\n## ") and len(out[i]) < 700 and out[i + 1].startswith("::: {.keep}"):
+        if out[i].startswith("::: {.keep}\n## ") and len(out[i]) < 700 and out[i + 1].startswith("::: {.keep"):
             out[i] = out[i].replace("::: {.keep}", "::: {.keep .head}", 1)
     return "\n\n".join(out) + "\n"
 
