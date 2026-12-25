@@ -445,6 +445,16 @@ def courses():
     w.button(130, 306, 160, "Szétválogatás")
     return w
 
+@fig
+def todo():
+    w = W("Teendők", nomax=True)
+    w.textbox(20, 14, 240, "új teendő"); w.button(276, 12, 110, "Hozzáad")
+    w.listbox(20, 54, 240, 88, ["tej, kenyér megvenni", "matek házi: 23/4", "biciklit megpumpálni", "…"])
+    w.button(276, 54, 110, "Kész")
+    w.dyn(20, 152, 100, "3 teendő")
+    w.dyn(20, 182, 366, "Mentés helye: C:\\Users\\…\\TodoGUI\\tasks.txt")
+    return w
+
 # ---------- 05. fejezet ----------
 @fig
 def resizable():

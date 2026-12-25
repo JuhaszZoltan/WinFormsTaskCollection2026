@@ -1737,9 +1737,9 @@ Tipp: az árfolyamot több helyen is használod (kiírás, számolás). Írj rá
 
 | | |
 |---|---|
-| **Témakör** | adatok fájlból és fájlba: a Form `Load` és `FormClosing` eseménye; vezérlők feltöltése listából; az adat osztályban (class) tárolva |
+| **Témakör** | adatok fájlból és fájlba: a Form `Load` és `FormClosing` eseménye; vezérlők feltöltése listából; az adat osztályban (class) tárolva; kitekintés: a programmal szállított és a felhasználói adatfájl |
 | **Előfeltétel** | CLI-ben: [szövegfájl olvasása és írása](https://learn.microsoft.com/troubleshoot/developer/visualstudio/csharp/language-compilers/read-write-text-file) (`StreamReader`, `StreamWriter`, `using`), [sor feldarabolása](https://learn.microsoft.com/dotnet/csharp/how-to/parse-strings-using-split) (`Split`), [osztály](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/classes) (`class`, konstruktor, tulajdonságok), [lista](https://learn.microsoft.com/dotnet/csharp/tour-of-csharp/tutorials/list-collection) (`List<T>`), [bejárás](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/iteration) (`foreach`), [logikai típus](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool) (`bool`) |
-| **Becsült idő** | kb. 8 tanóra |
+| **Becsült idő** | kb. 8 tanóra, a kitekintés (4.5, 4.6) további 2 |
 
 Eddig a programjaid mindent elfelejtettek, amikor bezártad őket. Ebben a fejezetben az adatok **fájlból** jönnek, és fájlba mentődnek. A fájlkezelés ugyanaz, mint a konzolban; az új az, hogy **mikor** olvasunk és írunk: amikor az ablak megnyílik, és amikor bezárul.
 
@@ -2074,6 +2074,174 @@ Az ékezetes betűk (ű, ő) a fájlban is helyesen jelenjenek meg (a `StreamWri
 
 - A jelentkezők listája is mentődjön bezáráskor és töltődjön be induláskor (`applicants.csv`), mint a 4.1-ben.
 - Egy kijelölt jelentkezőt lehessen törölni: a ListBoxból **és** a listából is ki kell venni. (Tipp: a `SelectedItem` maga az `Applicant` objektum.)
+
+---
+
+## 4.5 Kitekintés: adatfájlok úgy, ahogy az iparban
+
+Ez a szakasz magyarázat, a hozzá tartozó feladat a 4.6 Teendőlista. A gyűjtemény többi feladata továbbra is a fejezet elején leírt `data` mappás módszert használja; ezt akkor vedd elő, ha a programodat másnak is oda szeretnéd adni.
+
+Eddig az adatfájlokat a projekt `data` mappájába tetted, és a programból `..\..\..\data\…` úttal érted el. Ez órán jól működik, és a legfontosabb szabályt be is tartja: **ami a program futásához kell, az a repóban van**, így bárhol klónozod, minden megvan.
+
+Egy valódi, felhasználóknak kiadott programnál viszont két gond van vele:
+
+1. **A relatív út a munkakönyvtárhoz (working directory) képest számít, nem a program helyéhez.** Visual Studióból indítva a munkakönyvtár a `bin\Debug\net10.0-windows` mappa, ezért működik. Ha viszont a programot `dotnet run`-nal a projekt mappájából, egy parancsikonból (amelynek más az „Indítás helye”), vagy ütemezett feladatként indítják, a munkakönyvtár más, és a program nem találja a fájlt.
+2. **A felhasználó gépén nincs projektmappa.** Telepítéskor csak a kimeneti mappa tartalma kerül át (általában a `C:\Program Files\…` alá), a `..\..\..\data` tehát sehová sem mutat. Ráadásul a `Program Files` mappába egy program rendszergazdai jog nélkül nem írhat, vagyis a mentés sem működne.
+
+Az iparban ezért az adatot két csoportra osztják:
+
+| | a programmal szállított adat | a felhasználó adata |
+|---|---|---|
+| **példa** | kezdő lista, alapbeállítás, szótár, súgó | amit a felhasználó felvesz, módosít, ment |
+| **ki írja?** | csak a fejlesztő; a program csak olvassa | a program, futás közben |
+| **hol van a repóban?** | a projekt `data` mappájában, mint eddig | sehol: minden felhasználónál más |
+| **hol van futáskor?** | a kimeneti mappában, az `.exe` mellett | a felhasználói adatmappában |
+| **hogyan éri el a kód?** | `AppContext.BaseDirectory` | `Environment.SpecialFolder.LocalApplicationData` |
+
+A feladat leírása (és minden más dokumentáció) ilyenkor külön mappába, például `docs`-ba kerül: az is a repó része, de a programnak futás közben nincs rá szüksége, ezért nem másoljuk a kimenetbe.
+
+---
+
+## 4.6 Teendőlista
+
+**Cél:** egy teendőlista, amely első indításkor a programmal szállított alaplistát mutatja, utána pedig mindig a felhasználó saját, elmentett listáját. A program a mentés helyét is kiírja, hogy meg tudd nézni.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_todo.svg -->
+```text
+┌─ Teendők ───────────────────────────────────┐
+│                                             │
+│  [új teendő              ]   (Hozzáad)      │
+│                                             │
+│  ┌──────────────────────┐    (Kész)         │
+│  │ tej, kenyér megvenni │                   │
+│  │ matek házi: 23/4     │                   │
+│  │ ...                  │                   │
+│  └──────────────────────┘                   │
+│  «3 teendő»                                 │
+│  «Mentés helye: C:\Users\…\tasks.txt»       │
+│                                             │
+└─────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmTodo` | Form | Text: `Teendők`; AcceptButton: `btnAdd`; FormBorderStyle: `FixedSingle`; MaximizeBox: `False` |
+| `txtNewTask` | TextBox | PlaceholderText: `új teendő` |
+| `btnAdd` | Button | Text: `Hozzáad` |
+| `lstTasks` | ListBox | |
+| `btnDone` | Button | Text: `Kész` |
+| `lblCount` | Label | |
+| `lblStoragePath` | Label | AutoSize: `False`, két sor magas (a hosszú út elférjen) |
+
+**Adatfájl:** `default_tasks.txt` (UTF-8, soronként egy teendő, fejléc nélkül) a projekt `data` mappájában, három sorral:
+
+```text
+tej, kenyér megvenni
+matek házi: 23/4
+biciklit megpumpálni
+```
+
+> **Új elem: a `data` mappa másolása a kimenetbe**
+>
+> A Visual Studio fordításkor a kimeneti mappába (`bin\…`) csak azt másolja, amit kérsz tőle. Kétféleképpen kérheted:
+>
+> - Fájlonként: a **Solution Explorer**ben jelöld ki a fájlt, és a Properties ablakban állítsd be: **Copy to Output Directory = Copy if newer**. Ezt minden új fájlnál meg kell ismételni.
+> - Egyszerre a teljes mappára: kattints duplán a projekt nevére a Solution Explorerben (megnyílik a `.csproj` fájl), és a `</Project>` elé írd be:
+>
+> ```xml
+> <ItemGroup>
+>   <None Update="data\**" CopyToOutputDirectory="PreserveNewest" />
+> </ItemGroup>
+> ```
+>
+> A `data\**` jelentése: a `data` mappa minden fájlja, az almappáikkal együtt. A `PreserveNewest` ugyanaz, mint a „Copy if newer”: csak akkor másol, ha a forrás újabb.
+>
+> Fordítás után a `bin\Debug\net10.0-windows\data\` mappában ott lesznek a fájlok. A **forrás** továbbra is a projekt `data` mappája: ezt szerkeszted, ez kerül a repóba. A `bin`-beli másolat minden fordításkor újra előáll, ezért nem baj, hogy a `.gitignore` kihagyja.
+
+> **Új elem: elérési út a program helyéhez képest**
+>
+> - Az `AppContext.BaseDirectory` annak a mappának a teljes útja, ahonnan a program fut (ahol az `.exe` van), bárhonnan indították.
+> - A `Path.Combine` a részekből elérési utat épít, és maga teszi közéjük a `\` jelet, így nem kell duplázni:
+>
+> ```csharp
+> private static readonly string DefaultFile =
+>     Path.Combine(AppContext.BaseDirectory, "data", "default_tasks.txt");
+> ```
+>
+> Miért **`static readonly`**, és miért nem `const`? A `const` értékét már fordításkor ismerni kell (csak literál lehet, például `"tasks.txt"`). Az `AppContext.BaseDirectory` értéke viszont csak futáskor derül ki. A `static readonly` mező a program indulásakor egyszer kap értéket, utána nem változtatható: ugyanazt a célt szolgálja, mint a `const`.
+
+> **Új elem: a felhasználói adatmappa**
+>
+> - Minden Windows-felhasználónak van saját adatmappája a programok számára: `C:\Users\<felhasználónév>\AppData\Local`. Ide a program rendszergazdai jog nélkül írhat, és minden felhasználónak külön adata lesz.
+> - A kódban nem írjuk be az utat, hanem lekérdezzük, és hozzáteszünk egy saját, a program nevét viselő almappát:
+>
+> ```csharp
+> private static readonly string UserFolder = Path.Combine(
+>     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TodoGUI");
+>
+> private static readonly string UserFile = Path.Combine(UserFolder, "tasks.txt");
+> ```
+>
+> - Az almappa első indításkor még nem létezik. Írás előtt hozd létre: `Directory.CreateDirectory(UserFolder);` (ha már létezik, nem történik semmi, és nincs hiba).
+> - Az `AppData` mappa rejtett. A leggyorsabban így nyithatod meg: **Win+R**, majd `%LocalAppData%\TodoGUI`.
+>
+> Ez **az első indítás mintája**: ha már van mentett felhasználói fájl, azt töltjük be, ha nincs, a programmal szállított alapfájlt. Mentés mindig a felhasználói fájlba megy, így a szállított alapfájl sosem változik:
+>
+> ```csharp
+> string source = File.Exists(UserFile) ? UserFile : DefaultFile;
+> ```
+
+**Működés:**
+
+1. Állítsd be a projektben, hogy a `data` mappa tartalma a kimenetbe másolódjon (a `.csproj`-ban, a fenti módon).
+2. A Form osztály elején három `static readonly` mező legyen: a szállított alapfájl útja (`AppContext.BaseDirectory` alapján), a felhasználói mappa és a felhasználói fájl útja (`LocalApplicationData` alapján). `..\..\..\` nem szerepelhet a kódban.
+3. Induláskor (`Load`): ha létezik a felhasználói fájl, abból töltsd be a listát, különben az alapfájlból. A `lblStoragePath` írja ki: `Mentés helye: …` és a felhasználói fájl teljes útja.
+4. *Hozzáad*: az üres (vagy csak szóközökből álló) teendőt ne vegye fel. Sikeres felvétel után a mező ürüljön ki, és a kurzor maradjon benne.
+5. *Kész*: a kijelölt teendő kikerül a listából. Ha nincs kijelölés, ne történjen semmi.
+6. A `lblCount` mutassa, hány teendő van: `3 teendő`.
+7. Bezáráskor (`FormClosing`) hozd létre a felhasználói mappát, és írd ki a lista összes elemét a felhasználói fájlba, soronként egyet. Az alapfájlba a program soha nem ír.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod először | a 3 alapteendő, `3 teendő`, alatta `Mentés helye: C:\Users\…\AppData\Local\TodoGUI\tasks.txt` |
+| Felveszed: `szoba rendrakás`, bezárod, újraindítod | `4 teendő`, az új is megvan |
+| **Win+R** → `%LocalAppData%\TodoGUI` | ott a `tasks.txt`, 4 sorral |
+| Megnyitod a projekt `data\default_tasks.txt` fájlját | változatlan, 3 sor |
+| Megnézed a `bin\Debug\net10.0-windows\data` mappát | ott a `default_tasks.txt` másolata |
+| Kijelölöd a `matek házi: 23/4`-et, *Kész*, majd újraindítod | már nincs a listában |
+| Törlöd a `%LocalAppData%\TodoGUI\tasks.txt`-t, és elindítod | újra a 3 alapteendő |
+| Parancssorban, a projekt mappájából: `dotnet run` | a program ugyanígy működik (a régi `..\..\..\` úttal itt nem találná a fájlt) |
+| Release módban fordítod és indítod | ugyanígy működik |
+| Commit előtt: *Git Changes* ablak | a `data\default_tasks.txt` benne van, a `bin` mappa és a felhasználói `tasks.txt` nincs |
+
+**Továbbfejlesztési lehetőségek:**
+
+- *Mappa megnyitása* gomb, amely Fájlkezelőben megnyitja a felhasználói mappát: `Process.Start("explorer.exe", UserFolder);` (a fájl elejére: `using System.Diagnostics;`). Előtte itt is hozd létre a mappát, mert az első mentésig nincs meg.
+- *Alaphelyzet* gomb: Igen/Nem kérdés után törli a felhasználói fájlt (`File.Delete`), és újra betölti az alaplistát.
+- Állítsd át a 4.1 Osztálynévsort erre a mintára: a kezdő névsor a szállított adat, a módosított névsor a felhasználóé.
+
+### Saját projekt átállítása a régi módszerről
+
+1. A feladatleírást és a dokumentációt tedd át a `data` mappából egy `docs` mappába.
+2. A `.csproj`-ba írd be a `data\**` másolását (lásd fent).
+3. A `"..\\..\\..\\data\\….txt"` konstans helyett: `static readonly` mező, `Path.Combine(AppContext.BaseDirectory, "data", "….txt")`.
+4. Ha a program ír is: a mentés célja a felhasználói adatmappa legyen, és induláskor az „első indítás mintája” döntse el, honnan olvas.
+
+> **Háttér: amit még érdemes tudni**
+>
+> - **Beállítások:** nagyobb programokban az elérési utak és a beállítások nem a kódban, hanem egy konfigurációs fájlban (például `appsettings.json`) vannak, így telepítéskor a kód módosítása nélkül átírhatók.
+> - **Beágyazott erőforrás:** egy kis, soha nem változó fájl (például ikon, alapszöveg) az `.exe`-be is beépíthető (Build Action: *Embedded resource*), így nem is lehet „elhagyni”.
+> - **Adatbázis:** ha sok az adat, vagy többen használják egyszerre, fájl helyett adatbázisba kerül.
+> - **Nagy fájlok:** képek, videók, nagy adatkészletek nem kerülnek közvetlenül a gitbe; erre való például a Git LFS vagy egy külön tároló.
+> - **Titkok:** jelszó, API-kulcs, kapcsolati szöveg **soha** nem kerül a repóba, még privát repóba sem. Helyük: környezeti változó, a .NET *user-secrets* eszköze, vagy egy titokkezelő szolgáltatás.
+> - **Tesztadatok:** az xUnit-tesztek adatfájljai ugyanígy működnek: a tesztprojekt `data` (vagy `TestData`) mappájában vannak, és a kimenetbe másolódnak. Ezt a Szoftvertesztelés órán is használni fogod.
 
 ---
 
