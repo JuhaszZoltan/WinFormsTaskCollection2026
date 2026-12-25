@@ -21,6 +21,7 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 
 ### Módosítva
 
+- Az *Előfeltétel* sorokban elöl a C# konzolos jegyzet megfelelő feladata áll, mellette a Microsoft Learn leírása.
 - 2–4. fejezet: a kódmintákban az egysoros elágazások is kapcsos zárójelet kaptak; „elérési út” helyett „útvonal”.
 
 ## [0.5.1] – 2026-12-24
