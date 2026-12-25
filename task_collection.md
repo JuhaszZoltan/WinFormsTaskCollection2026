@@ -2686,6 +2686,7 @@ id,name,birth_date,class,zip,city,street
 
 - A ComboBox első eleme legyen `(minden település)`, ami minden tanulót megmutat. (Tipp: a zárójel a rendezett listában a betűk elé kerül.)
 - Legyen harmadik oszlop is a születési dátummal. A `Rows.Add`-nak a `DateTime` értéket add át, ne szöveget: így a fejlécre kattintva dátum szerint rendez. A megjelenítést az oszlop `DefaultCellStyle.Format` tulajdonsága adja (`d`: rövid dátum).
+- Ha a fejlécre kattintva rendeztél, majd másik települést választasz, az új sorok megint a fájl sorrendjében jönnek, a fejlécben viszont ott marad a nyíl. Feltöltés után rendezd újra a táblázatot ugyanúgy: a `dgvStudents.SortedColumn` megmondja, melyik oszlop szerint volt rendezve (`null`, ha semelyik), a `SortOrder` pedig az irányt; a rendezés a `dgvStudents.Sort(…)`. Ugyanez igaz a fejezet többi táblázatára és a 9. fejezetre is.
 
 ---
 
@@ -3767,6 +3768,15 @@ A másik ablak, amit az *Új termék…* és a *Módosít…* gomb nyit meg:
 > lvwProducts.Items.Add(item);
 > ```
 >
+> - Az oszlopok szélességét a Windows nagyítása (125%, 150%) **nem** növeli meg, pedig a betűk nagyobbak lesznek, és a fejléc vége lemarad. A konstruktorban, az `InitializeComponent();` után igazítsd hozzá:
+>
+> ```csharp
+> foreach (ColumnHeader column in lvwProducts.Columns)
+> {
+>     column.Width = LogicalToDeviceUnits(column.Width);
+> }
+> ```
+>
 > - A kijelölt sor: `lvwProducts.SelectedItems[0]`. Előbb nézd meg, hogy van-e egyáltalán kijelölt (`SelectedItems.Count`).
 
 > **Új elem: saját párbeszédablak**
@@ -3846,7 +3856,7 @@ A másik ablak, amit az *Új termék…* és a *Módosít…* gomb nyit meg:
 | Példanév | Típus | Beállítás |
 |---|---|---|
 | `btnChart` | Button | a `FrmBuffet` ablakon; Text: `Diagram` |
-| `FrmChart` | Form | új Form a projektben; Text: `Diagram`; kb. 720 × 400 pixel; MinimumSize: kódból |
+| `FrmChart` | Form | új Form a projektben; Text: `Diagram`; kb. 800 × 400 pixel; MinimumSize: kódból |
 | `picChart` | PictureBox | a `FrmChart` ablakon; Dock: `Fill`; BackColor: `White` |
 
 > **Új elem: rajzolás a `Paint` eseményben**
@@ -3867,6 +3877,8 @@ A másik ablak, amit az *Új termék…* és a *Módosít…* gomb nyit meg:
 >
 > - A (0; 0) pont a **bal felső** sarok, és az `y` lefelé nő. Az oszlop viszont alulról fölfelé nő, ezért a teteje: `bottom - barHeight`, ahol a `bottom` a vízszintes tengely helye.
 > - Középre igazított szöveg: a `DrawString` utolsó paramétere egy `StringFormat`, amelynek az `Alignment` értéke `StringAlignment.Center`. Az `x` ilyenkor a szöveg közepe. Ha pont helyett egy `RectangleF` területet adsz meg, a hosszú szöveg abban több sorba törik.
+> - A betűk 125% vagy 150%-os nagyításnál több pixelt foglalnak, a kódba írt számok viszont nem nőnek velük. Ezért a szövegnek szánt helyet ne pixelben add meg, hanem sormagasságban: `int line = this.Font.Height;`, és például `int top = 4 * line;`.
+> - Az oszlop fölötti számhoz a `StringFormat` `LineAlignment` értéke legyen `StringAlignment.Far`: az `y` ilyenkor a szöveg **alja**, így nem kell kiszámolnod, mennyivel kerüljön följebb.
 
 > **Új elem: `Show`, amikor a főablak is használható marad**
 >
@@ -3887,7 +3899,7 @@ A másik ablak, amit az *Új termék…* és a *Módosít…* gomb nyit meg:
 
 1. A `FrmChart` **nem tud a büféről**: egy `ShowData(string title, List<string> labels, List<int> values)` metódussal kapja meg a címet, a feliratokat és a számokat. Eltárolja őket mezőkben, és újrarajzolást kér. (A 8.5-ben ezért használhatod majd változtatás nélkül.)
 2. A rajzolás lépései:
-   1. Jelöld ki a rajzterületet: felül a címnek, alul a feliratoknak, balra a tengely számainak hagyj helyet. A méretet mindig a `picChart.ClientSize` adja, így az ablakkal együtt nő.
+   1. Jelöld ki a rajzterületet: felül a címnek, alul a feliratoknak, balra a tengely számainak hagyj helyet, sormagasságban számolva. A méretet mindig a `picChart.ClientSize` adja, így az ablakkal együtt nő.
    2. Keresd meg a legnagyobb értéket, és kerekítsd fel a lépésköz többszörösére: ez a függőleges tengely teteje. A lépésköz az 1, 2, 5, 10, 20, 50, 100, … közül az a legkisebb, amelyikkel legfeljebb 8 beosztás kell.
    3. Rajzold meg a vízszintes segédvonalakat a számokkal, halványan.
    4. Oszd el a szélességet az elemek között egyenlően. Egy oszlop a rá jutó hely 70%-a legyen, így marad köztük hézag. A magassága: `érték / (float)maximum * a rajzterület magassága`.
@@ -4460,7 +4472,7 @@ A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: eg
 | Leállítod a MySQL-t, és elindítod a programot | az ablak megjelenik, hibaüzenet, *Újra* gomb. A kapcsolódás néhány másodpercig is eltarthat |
 | Elindítod a MySQL-t, *Újra* | `16 állat`, minden működik |
 | A program futása közben állítod le, és kijelölsz egy állatot | hibaüzenet, a program fut tovább |
-| Kiveszed a `txtDescription` MaxLength beállítását, és 150 betűs kezelést rögzítesz | `Adatbázishiba: …`, de a keresés és a gombok továbbra is használhatók. Ha a kiszolgáló nem szigorú beállítással fut, nincs hiba, csak 100 betű marad a névből. Ezért kell a MaxLength |
+| Kiveszed a `txtDescription` MaxLength beállítását, és 150 betűs kezelést rögzítesz | a XAMPP alapbeállításával nincs hibaüzenet, de csak 100 betű marad a névből: ezért kell a MaxLength. Szigorú módban futó kiszolgálónál `Adatbázishiba: …` jön, és a keresés meg a gombok továbbra is használhatók |
 | A kapcsolati szövegben `Database=shelter2` | `Nincs shelter nevű adatbázis. …` |
 | A kapcsolati szövegben `Password=abc` | `A kiszolgáló nem fogadta el a felhasználónevet vagy a jelszót.` |
 
