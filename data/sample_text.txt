@@ -1,0 +1,7 @@
+A betűk gyakorisága
+
+A magyar szövegekben az e a leggyakoribb betű, utána az a és a t következik. Ritka viszont a q, a w és az x: ezek szinte csak idegen szavakban és nevekben fordulnak elő.
+
+A betűk gyakoriságát régen titkosírások megfejtésére használták. Ha a titkosírás minden betűt mindig ugyanarra a jelre cserél, akkor a leggyakoribb jel jó eséllyel az e betű. Minél hosszabb a szöveg, annál biztosabb a találgatás.
+
+Vajon ez a rövid szöveg is így viselkedik? Nyisd meg a programoddal, és nézd meg a diagramot! Utána próbáld ki egy hosszabb szöveggel is: például az egyik házi dolgozatoddal vagy egy regény fejezetével.

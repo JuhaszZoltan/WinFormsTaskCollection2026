@@ -184,6 +184,30 @@ class W:
         self.a(f'<circle cx="{x + r}" cy="{y + r}" r="{r - 3}" fill="#ffcc33" stroke="#c88c00" stroke-width="2"/>')
         for ex in (70, 130): self.a(f'<ellipse cx="{x + ex * k:.1f}" cy="{y + 79 * k:.1f}" rx="{12 * k:.1f}" ry="{17 * k:.1f}" fill="#3c2d14"/>')
         self.a(f'<path d="M{x + 56 * k:.1f} {y + 124 * k:.1f} Q{x + r:.1f} {y + 176 * k:.1f} {x + 144 * k:.1f} {y + 124 * k:.1f}" fill="none" stroke="#3c2d14" stroke-width="3" stroke-linecap="round"/>')
+    def menubar(self, w, items, active=None):         # MenuStrip az ablak tetején; visszaadja a menüpontok helyét
+        self.strip(0, 0, w, 28); x, xs = 12, []
+        for i, t in enumerate(items):
+            if i == active: self.a(f'<rect x="{x - 8}" y="{self.Y(3)}" width="{tw(t) + 16}" height="22" rx="2" fill="{ACC_SOFT}" stroke="{ACC}" stroke-width="1"/>')
+            self.text(x, self.Y(19), t); xs.append(x - 8); x += tw(t) + 22
+        return xs
+    def menu(self, x, y, w, items):                   # lenyitott menü; elem: (felirat, billentyű) vagy None (elválasztó)
+        h = sum(9 if it is None else 24 for it in items) + 8; self.used(x, y, w, h)
+        self.a(f'<rect x="{x}" y="{self.Y(y)}" width="{w}" height="{h}" rx="2" fill="{WHITE}" stroke="{INK}" stroke-width="1"/>'); cy = y + 4
+        for it in items:
+            if it is None: self.a(f'<line x1="{x + 8}" y1="{self.Y(cy + 4)}" x2="{x + w - 8}" y2="{self.Y(cy + 4)}" stroke="{LINE}" stroke-width="1"/>'); cy += 9; continue
+            self.text(x + 14, self.Y(cy + 16), it[0]); self.text(x + w - 12, self.Y(cy + 16), it[1], fill=MUTED, anchor="end", size=12); cy += 24
+    def bars(self, x, y, w, h, title, labels, values, top, step):   # rajzolt oszlopdiagram
+        self.used(x, y, w, h); left, t, bottom = x + 48, y + 44, y + h - 40; pw, ph = w - 64, bottom - t
+        self.text(left + pw / 2, self.Y(y + 24), title, size=15, anchor="middle")
+        for v in range(0, top + 1, step):
+            gy = self.Y(bottom - ph * v / top)
+            self.a(f'<line x1="{left}" y1="{gy:.1f}" x2="{left + pw}" y2="{gy:.1f}" stroke="{RO}" stroke-width="1"/>'); self.text(left - 8, gy + 4, str(v), size=11, fill=MUTED, anchor="end")
+        slot = pw / len(values)
+        for i, (l, v) in enumerate(zip(labels, values)):
+            bh = ph * v / top; bx = left + i * slot + slot * 0.15; cx = left + (i + 0.5) * slot
+            self.a(f'<rect x="{bx:.1f}" y="{self.Y(bottom - bh):.1f}" width="{slot * 0.7:.1f}" height="{bh:.1f}" fill="#4682b4"/>')
+            self.text(cx, self.Y(bottom - bh - 6), str(v), size=11, anchor="middle")
+            for k, part in enumerate(l.split(" ")): self.text(cx, self.Y(bottom + 16 + k * 13), part, size=11, anchor="middle")
     def side(self, y, s, to=None, elbow=False):   # megjegyzés az ablak jobb oldalán; to: a vezérlő pontja, ahová a nyíl mutat
         self.sides.append((y, s, to, elbow))       # elbow: a nyíl vízszintesen indul, majd függőlegesen ér célba
     def foot(self, x, s, to=None):    # megjegyzés az ablak alatt; to: a nyíl célpontja
@@ -619,6 +643,53 @@ def quiz():
     w.progress(20, 52, 470, 0.62); w.dyn(20, 82, 470, "Melyik város Ausztrália fővárosa?", h=44, size=15)
     for i, t in enumerate(["Sydney", "Canberra", "Perth", "Melbourne"]): w.button(20 + (i % 2) * 240, 142 + (i // 2) * 44, 230, t, h=36)
     w.dyn(20, 238, 130, "Pontszám: 2")
+    return w
+@fig
+def notepad():
+    w = W("*levél.txt – Jegyzettömb", client=(520, 250))
+    w.text(300, w.Y(56), "Szia Anna!", size=13); w.text(300, w.Y(76), "Holnap 5-kor a téren?", size=13)
+    xs = w.menubar(520, ["Fájl", "Formátum"], active=0)
+    w.menu(xs[0], 28, 220, [("Új", "Ctrl+N"), ("Megnyitás…", "Ctrl+O"), ("Mentés", "Ctrl+S"), ("Mentés másként…", ""), None, ("Kilépés", "")])
+    return w
+@fig
+def image_viewer():
+    cw, ch = 640, 300
+    w = W("Képnézegető", client=(cw, ch))
+    w.a(f'<rect x="0" y="{w.Y(0)}" width="{cw}" height="{ch - 46}" fill="#20242c"/>')
+    w.a(f'<rect x="150" y="{w.Y(0)}" width="340" height="{ch - 46}" fill="#8fbbe0"/><circle cx="410" cy="{w.Y(60)}" r="24" fill="#ffd95a"/><path d="M150 {w.Y(ch - 46)} L150 {w.Y(190)} L250 {w.Y(90)} L330 {w.Y(180)} L380 {w.Y(140)} L490 {w.Y(220)} L490 {w.Y(ch - 46)} z" fill="#5b7f5e"/>')
+    w.strip(0, ch - 46, cw, 46); y = ch - 37
+    w.button(10, y, 86, "Mappa…"); w.button(108, y, 70, "Előző"); w.button(184, y, 88, "Következő"); w.button(288, y, 80, "Megállít")
+    w.numeric(378, y + 2, 44, "3"); w.label(428, y + 4, "mp/kép"); w.dyn(484, y + 3, 146, "2 / 12: hegyek.jpg")
+    return w
+@fig
+def buffet():
+    w = W("Büfé")
+    w.table(20, 14, [150, 76, 96, 100], ["Termék", "Ár (Ft)", "Eladott (db)", "Bevétel (Ft)"],
+            [["sajtos pogácsa", "250", "142", "35 500"], ["kakaós csiga", "450", "86", "38 700"], ["túrós batyu", "480", "47", "22 560"], ["…", "…", "…", "…"]], 150, right=(1, 2, 3), selected=0)
+    w.button(456, 14, 110, "Új termék…"); w.button(456, 50, 110, "Módosít…"); w.button(456, 86, 110, "Töröl"); w.button(456, 136, 110, "Diagram"); w.note(456, 170, "a 8.4-ben kerül ide")
+    w.dyn(20, 176, 300, "10 termék, összes bevétel: 332 890 Ft")
+    return w
+@fig
+def product():
+    w = W("Termék módosítása")
+    for i, cap in enumerate(["Termék neve:", "Ár (Ft):", "Eladott (db):"]): w.label(20, 14 + i * 34, cap)
+    w.textbox(130, 12, 186, "termék neve"); w.numeric(130, 46, 90, "250"); w.numeric(130, 80, 90, "142")
+    w.button(130, 122, 88, "OK"); w.button(228, 122, 88, "Mégse")
+    return w
+@fig
+def chart():
+    w = W("Diagram", client=(690, 300))
+    w.bars(0, 0, 690, 300, "Eladott darabszám", ["sajtos pogácsa", "kakaós csiga", "túrós batyu", "perec", "szendvics", "müzliszelet", "alma", "ásványvíz", "almalé", "tea"],
+           [142, 86, 47, 64, 118, 55, 38, 157, 73, 91], 160, 20)
+    return w
+@fig
+def letters():
+    cw, ch = 560, 270
+    w = W("Betűstatisztika", client=(cw, ch))
+    w.menubar(cw, ["Fájl"])
+    w.area(16, 42, 280, 186, ["A betűk gyakorisága", "", "A magyar szövegekben az e a", "leggyakoribb betű, utána az a és", "a t következik. …"])
+    w.table(310, 42, [70, 80, 84], ["Betű", "Darab", "Arány"], [["a", "56", "11,1%"], ["e", "51", "10,1%"], ["s", "32", "6,3%"], ["…", "…", "…"]], 146, right=(1, 2))
+    w.button(310, 200, 234, "Diagram"); w.dyn(16, 238, 330, "sample_text.txt: 633 karakter, 505 betű, 33 féle")
     return w
 
 if __name__ == "__main__":

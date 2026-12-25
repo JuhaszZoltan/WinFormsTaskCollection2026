@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280" width="520" height="280" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#14506b"/></marker></defs>
+<rect x="0.75" y="0.75" width="518.5" height="278.5" rx="7" fill="#ffffff" stroke="#1b2330" stroke-width="1.5"/>
+<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H512.25 a7 7 0 0 1 7 7 V30 H0.75 z" fill="#f3f5f8"/>
+<path d="M0.75 30 H519.25" stroke="#1b2330" stroke-width="1"/>
+<text x="14" y="20" font-size="13" font-weight="600" fill="#1b2330">*levél.txt – Jegyzettömb</text>
+<path d="M494 11 l8 8 M502 11 l-8 8" stroke="#5d6878" stroke-width="1.4"/>
+<rect x="468" y="11" width="8" height="8" fill="none" stroke="#5d6878" stroke-width="1.3"/>
+<path d="M442 19 h8" stroke="#5d6878" stroke-width="1.4"/>
+<clipPath id="cl"><rect x="0.75" y="30" width="518.5" height="249.25" rx="0"/></clipPath>
+<g clip-path="url(#cl)">
+<g transform="translate(0.0 0.0)">
+<text x="300.0" y="86.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Szia Anna!</text>
+<text x="300.0" y="106.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Holnap 5-kor a téren?</text>
+<rect x="0" y="30" width="520" height="28" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1"/>
+<rect x="4" y="33" width="36.95703125" height="22" rx="2" fill="#e6f0f4" stroke="#14506b" stroke-width="1"/>
+<text x="12.0" y="49.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Fájl</text>
+<text x="55.0" y="49.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Formátum</text>
+<rect x="4" y="58" width="220" height="137" rx="2" fill="#ffffff" stroke="#1b2330" stroke-width="1"/>
+<text x="18.0" y="78.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Új</text>
+<text x="212.0" y="78.0" font-size="12" fill="#5d6878" text-anchor="end" font-weight="400">Ctrl+N</text>
+<text x="18.0" y="102.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Megnyitás…</text>
+<text x="212.0" y="102.0" font-size="12" fill="#5d6878" text-anchor="end" font-weight="400">Ctrl+O</text>
+<text x="18.0" y="126.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Mentés</text>
+<text x="212.0" y="126.0" font-size="12" fill="#5d6878" text-anchor="end" font-weight="400">Ctrl+S</text>
+<text x="18.0" y="150.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Mentés másként…</text>
+<text x="212.0" y="150.0" font-size="12" fill="#5d6878" text-anchor="end" font-weight="400"></text>
+<line x1="12" y1="162" x2="216" y2="162" stroke="#8c97a6" stroke-width="1"/>
+<text x="18.0" y="183.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Kilépés</text>
+<text x="212.0" y="183.0" font-size="12" fill="#5d6878" text-anchor="end" font-weight="400"></text>
+</g>
+</g>
+<rect x="0.75" y="0.75" width="518.5" height="278.5" rx="7" fill="none" stroke="#1b2330" stroke-width="1.5"/>
+</svg>

@@ -63,7 +63,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 | 05 | Átméretezhető ablak: Anchor, Dock, TableLayoutPanel | lektorálásra vár |
 | 06 | Táblázat: DataGridView | lektorálásra vár |
 | 07 | Idő, csúszka, kép: Timer, TrackBar, PictureBox | lektorálásra vár |
-| 08 | Menü, párbeszédablak, több Form | tervezett |
+| 08 | Menü, párbeszédablak, több Form | lektorálásra vár |
 | Extra A | Játékok | tervezett |
 
 ## Hogyan használd?
@@ -507,9 +507,10 @@ A név két részből áll: **előtag** (kisbetűvel, a vezérlő típusa) + **a
 | Label | `lbl` | `lblResult`² |
 | ListBox | `lst` | `lstItems` |
 | ListView | `lvw` | `lvwSales` |
-| MenuStrip | `mnu` | `mnuMain` |
+| MenuStrip és a menüpontjai | `mnu` | `mnuMain`, `mnuFileOpen` |
 | NumericUpDown | `nud` | `nudAge` |
 | Panel | `pnl` | `pnlGame` |
+| Párbeszédablakok (OpenFileDialog, …) | `dlg` | `dlgOpen` |
 | PictureBox | `pic` | `picSmiley` |
 | ProgressBar | `prg` | `prgTimeLeft` |
 | RadioButton | `rdb` | `rdbCoffee` |
@@ -3190,7 +3191,7 @@ Próbáld ki a méretcsúszka két végét is: 50-nél és 200-nál se lógjon a
 | Mit csinálsz? | Mi az elvárt eredmény? |
 |---|---|
 | Ráviszed az egeret a smiley-ra, aztán elviszed róla | kacsint, majd kinyitja a szemét |
-| Rákattintasz | elugrik, és kinyitja a szemét, mert az egér már nem rajta van |
+| Rákattintasz | elugrik, és kinyitja a szemét, mert az egér már nincs rajta; ha véletlenül megint az egér alá ugrott (nagyjából minden kilencedik kattintásnál), tovább kacsint, ez is jó |
 | Legalább húszszor rákattintasz | egyszer sem lóg ki a Panelből |
 | A névhez beírod: `Berci` | világoszöld háttér, `Smiley: Berci` |
 | Kitörlöd a nevet | fehér háttér, `Smiley` |
@@ -3246,7 +3247,7 @@ Próbáld ki a méretcsúszka két végét is: 50-nél és 200-nál se lógjon a
 
 > **Új elem: időmérés Stopwatch-csal**
 >
-> A Timer nem óra. Ha a program éppen foglalt, a közben esedékes Tickek **elvesznek**, és egyébként is csak nagyjából tartják az időközt (kb. 55 ezredmásodperces pontossággal). Ha a Tickeket számolnád, a stoppered késne. Az eltelt időt a `Stopwatch` méri pontosan, a Timer csak a kijelzőt frissíti:
+> A Timer nem óra. Ha a program éppen foglalt, a közben esedékes Tickek **elvesznek**, és egyébként is csak nagyjából tartják az időközt (a dokumentáció szerint kb. 55 ezredmásodperces pontossággal). Ha a Tickeket számolnád, a stoppered késne. Az eltelt időt a `Stopwatch` méri pontosan, a Timer csak a kijelzőt frissíti:
 >
 > ```csharp
 > private readonly Stopwatch stopwatch = new();   // a fájl elejére: using System.Diagnostics;
@@ -3357,6 +3358,7 @@ Teszteléskor ne várd végig mindig a 30 másodpercet: állítsd át egy időre
 
 - Minden találat után legyen a gomb egy kicsit kisebb.
 - A Panelre kattintás mellélövés: egy pont levonás.
+- A `MouseDown` a jobb egérgombra is lefut. Csak a bal gomb számítson (`e.Button == MouseButtons.Left`)!
 - Rekordlista fájlban, névvel, a sebességgel együtt.
 
 ---
@@ -3461,3 +3463,503 @@ C#-ban int a = 7, b = 2 mellett mennyi a / b?;3;3,5;4;1
 - *Felező* gomb: játékonként egyszer két rossz választ letilt.
 - A játék végén egy ListBoxban jelenjenek meg az elrontott kérdések a jó válasszal.
 - Írj saját kérdéseket abból a tantárgyból, amelyikből dolgozatra készülsz!
+
+---
+
+# 08 – Menü, párbeszédablak, több Form
+
+| | |
+|---|---|
+| **Témakör** | menü és gyorsbillentyűk: MenuStrip; a Windows kész párbeszédablakai: OpenFileDialog, SaveFileDialog, FolderBrowserDialog, FontDialog, ColorDialog; saját párbeszédablak: második Form, `ShowDialog`, `DialogResult`; ListView; rajzolás: a `Paint` esemény |
+| **Előfeltétel** | CLI-ben: [szövegfájl olvasása és írása](https://learn.microsoft.com/troubleshoot/developer/visualstudio/csharp/language-compilers/read-write-text-file) (`StreamReader`, `StreamWriter`), [osztály](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/classes) (`class`, konstruktor, tulajdonságok), [lista](https://learn.microsoft.com/dotnet/csharp/tour-of-csharp/tutorials/list-collection) (`List<T>`), [kivételkezelés](https://learn.microsoft.com/dotnet/csharp/fundamentals/exceptions/exception-handling) (`try`, `catch`), a 8.5-höz [szótár](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2) (`Dictionary<TKey, TValue>`) |
+| **Becsült idő** | kb. 10 tanóra |
+
+Eddig egy program egy ablak volt, és a fájljai neve bele volt írva a kódba. Az igazi programok nem ilyenek: a felhasználó választja ki, mit nyit meg és hová ment, a ritkábban kellő parancsok menüben vannak, az adatbevitel pedig külön kis ablakban történik.
+
+Ezekhez a **párbeszédablak** a kulcs: egy ablak, ami kérdez valamit, és amíg nem kap választ, a mögötte lévő ablakkal nem lehet foglalkozni. A `MessageBox` is ilyen. Ebben a fejezetben előbb a Windows kész párbeszédablakait használod, aztán sajátot készítesz.
+
+---
+
+## 8.1 Jegyzettömb
+
+**Cél:** szövegszerkesztő menüvel: új, megnyitás, mentés, mentés másként, betűtípus és betűszín. A program figyel arra, hogy mentetlen szöveg véletlenül ne vesszen el.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_notepad.svg -->
+```text
+┌─ *levél.txt – Jegyzettömb ─────────────────────────────┐
+│ [Fájl]  Formátum                                       │  ← MenuStrip
+├───────────────────────────┬────────────────────────────┤
+│  Új                Ctrl+N │  Szia Anna!                │  ← TextBox, Dock = Fill
+│  Megnyitás…        Ctrl+O │  Holnap 5-kor a téren?     │
+│  Mentés            Ctrl+S │                            │
+│  Mentés másként…          │                            │
+│ ───────────────────────── │                            │
+│  Kilépés                  │                            │
+├───────────────────────────┘                            │
+│                                                        │
+└────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmNotepad` | Form | Text: `Névtelen – Jegyzettömb` |
+| `mnuMain` | MenuStrip | két főmenü: `mnuFile` (`&Fájl`) és `mnuFormat` (`F&ormátum`) |
+| `mnuFileNew`, `mnuFileOpen`, `mnuFileSave` | menüpont | `Ú&j`, `&Megnyitás…`, `Men&tés`; ShortcutKeys: `Ctrl+N`, `Ctrl+O`, `Ctrl+S` |
+| `mnuFileSaveAs`, `mnuFileExit` | menüpont | `Mentés má&sként…`, `&Kilépés`; előttük egy elválasztó |
+| `mnuFormatWordWrap` | menüpont | `&Sortörés`; CheckOnClick: `True`; Checked: `True` |
+| `mnuFormatFont`, `mnuFormatColor` | menüpont | `&Betűtípus…`, `Betű&szín…` |
+| `txtContent` | TextBox | Multiline: `True`; ScrollBars: `Both`; Dock: `Fill`; AcceptsTab: `True`; MaxLength: `0` (nincs korlát) |
+| `dlgOpen`, `dlgSave` | OpenFileDialog, SaveFileDialog | Filter: lásd a dobozt; a `dlgSave` DefaultExt értéke `txt` |
+| `dlgFont`, `dlgColor` | FontDialog, ColorDialog | |
+
+> **Új elem: MenuStrip**
+>
+> - A MenuStripet (*Toolbox → Menus & Toolbars*) az ablakra húzva felül megjelenik egy üres menüsor. A `Type Here` helyre kattintva írod be a menüpontokat, lefelé és jobbra haladva. Egyetlen `-` jel elválasztó vonalat ad.
+> - Minden menüpont külön objektum: van neve, `Click` eseménye és `Enabled` tulajdonsága, mint a gombnak. A nevét **te add meg**, mert az ékezetes feliratból a Visual Studio csúnya nevet készítene. A menü útja legyen benne: `mnuFileOpen`.
+> - Az `&` jel utáni betűt **Alt**tal együtt lehet elérni (2.4). A `ShortcutKeys` gyorsbillentyű akkor is működik, ha a menü nincs nyitva.
+> - A `CheckOnClick` menüpont kattintásra magától be- és kikapcsolja a pipát, az állapota a `Checked`.
+> - Szokás: a felirat végén `…` jelzi, hogy a menüpont párbeszédablakot nyit, és nem csinál azonnal semmit.
+
+> **Új elem: kész párbeszédablakok**
+>
+> - A *Toolbox → Dialogs* csoportban vannak, és a Timerhez hasonlóan az ablak alatti sávba kerülnek. A `ShowDialog(this)` jeleníti meg őket, és megadja, hogyan zárták be:
+>
+> ```csharp
+> if (dlgOpen.ShowDialog(this) == DialogResult.OK)
+> {
+>     using StreamReader reader = new(dlgOpen.FileName);   // teljes útvonal
+>     // …
+> }
+> ```
+>
+> - A párbeszédablak **nem nyit meg és nem ment semmit**, csak egy fájlnevet (`FileName`), színt (`Color`) vagy betűtípust (`Font`) ad vissza. A többi a te dolgod.
+> - Mindig vizsgáld meg, hogy `OK`-val zárták-e be. Ha a felhasználó a *Mégse* gombot nyomta meg, ne történjen semmi.
+> - A `Filter` adja meg, milyen fájlok látszódjanak: felirat és minta felváltva, `|` jellel elválasztva: `Szövegfájlok (*.txt)|*.txt|Minden fájl (*.*)|*.*`
+> - A SaveFileDialog magától rákérdez, ha már létező fájlt írnál felül.
+
+> **Új elem: változott-e a szöveg?**
+>
+> A TextBox `Modified` tulajdonsága `true` lesz, amint a felhasználó beleír. Visszaállítani neked kell: megnyitás és mentés után `txtContent.Modified = false;`. A változásakor a `ModifiedChanged` esemény fut le.
+
+**Működés:**
+
+1. A `currentFile` mező tárolja a megnyitott fájl teljes útját; amíg nincs fájl, `null`. A címsor: `levél.txt – Jegyzettömb` (csak a fájlnév: `Path.GetFileName`), fájl nélkül `Névtelen – Jegyzettömb`. Ha van mentetlen változás, `*` kerül elé.
+2. **Megnyitás**: a teljes fájl tartalma (`ReadToEnd()`) a TextBoxba kerül.
+3. **Mentés**: ha már van fájl, kérdés nélkül oda ment. Ha nincs, ugyanaz történik, mint a *Mentés másként* menüpontnál.
+4. **Mentés másként**: megkérdezi a helyet és a nevet, és oda ment. Innentől ez a megnyitott fájl.
+5. **Új**: üres szöveg, nincs megnyitott fájl.
+6. Az *Új*, a *Megnyitás* és a bezárás előtt, ha van mentetlen változás: `Mented a változásokat?`, *Igen*, *Nem* és *Mégse* gombbal. A *Mégse* után minden marad, ahogy volt, az ablak sem záródik be (`FormClosing`, `e.Cancel = true;`).
+7. **Sortörés**: a TextBox `WordWrap` tulajdonsága kövesse a pipát. **Betűtípus**, **Betűszín**: a párbeszédablak az éppen beállított értékkel nyíljon meg; a változás az egész szövegre érvényes, és a fájlba nem kerül bele.
+
+A 6. pontot egyetlen metódusban írd meg, ami `bool` értékkel válaszol: folytatódhat-e a művelet. Ne feledkezz meg arról az esetről, amikor a felhasználó az *Igen* után a mentő ablakban gondolja meg magát: ilyenkor a szöveg nincs elmentve, tehát a művelet **nem** folytatódhat. Ezért a mentő metódusod is adja vissza, sikerült-e.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod, beírod: `alma` | `*Névtelen – Jegyzettömb` |
+| Bezárnád az X-szel, a kérdésre *Mégse* | nyitva marad, a szöveg megvan |
+| Bezárnád, a kérdésre *Igen*, a mentő ablakban *Mégse* | nyitva marad, a szöveg megvan |
+| Ctrl+S, a név `proba` | `proba.txt – Jegyzettömb`, a csillag eltűnt |
+| Beleírsz, majd újra Ctrl+S | kérdés nélkül ment |
+| Beleírsz, *Új*, a kérdésre *Nem* | üres szöveg, `Névtelen – Jegyzettömb`; a fájlban a régi szöveg van |
+| Mentés után azonnal bezárod | nem kérdez semmit |
+| Kikapcsolod a sortörést, és hosszú sort írsz | a sor nem törik, vízszintes görgetősáv jelenik meg |
+
+**Továbbfejlesztési lehetőségek:**
+
+- *Szerkesztés* menü: Visszavonás, Kivágás, Másolás, Beillesztés. A TextBoxnak kész metódusai vannak hozzájuk: `Undo()`, `Cut()`, `Copy()`, `Paste()`.
+- Állapotsor a karakterek, a szavak és a sorok számával.
+- A Linuxon készült fájlokban a sorok végén csak `\n` áll, és a TextBox ezeket egyetlen sorban mutatná. Megnyitáskor alakítsd át a szöveget: `text.ReplaceLineEndings()`.
+- A program emlékezzen az utoljára beállított betűtípusra. Hová érdemes menteni? (4.5)
+
+---
+
+## 8.2 Képnézegető
+
+**Cél:** a felhasználó kiválaszt egy mappát, a program pedig megmutatja a benne lévő képeket: egyesével lapozva, vagy vetítésként, maguktól váltakozva.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_image_viewer.svg -->
+```text
+┌─ Képnézegető ────────────────────────────────────────────────────────┐
+│                                                                      │
+│                                                                      │
+│                          (az aktuális kép)                           │  ← PictureBox, Dock = Fill
+│                                                                      │
+│                                                                      │
+├──────────────────────────────────────────────────────────────────────┤
+│ (Mappa…)  (Előző)(Következő)  (Megállít) [3 ▲▼] mp/kép  «2 / 12: …»  │  ← Panel, Dock = Bottom
+└──────────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmImageViewer` | Form | Text: `Képnézegető`; MinimumSize: kódból |
+| `picImage` | PictureBox | Dock: `Fill`; SizeMode: `Zoom`; BackColor: `Black` |
+| `pnlControls` | Panel | Dock: `Bottom`; Height: `48`; ezen van a többi |
+| `btnOpenFolder` | Button | Text: `Mappa…` |
+| `btnPrevious`, `btnNext`, `btnPlay` | Button | Text: `Előző`, `Következő`, `Vetítés`; Enabled: `False` |
+| `nudSeconds` | NumericUpDown | Minimum: `1`, Maximum: `10`, Value: `3` |
+| `lblStatus` | Label | Text: `Válassz mappát!` |
+| `dlgFolder` | FolderBrowserDialog | |
+| `tmrSlideshow` | Timer | az Intervalt kódból kapja |
+
+> **Új elem: mappa kiválasztása, a mappa fájljai**
+>
+> - A FolderBrowserDialog a kiválasztott mappa útját a `SelectedPath` tulajdonságban adja vissza.
+> - A mappa fájljai: `Directory.GetFiles(path)`, teljes útvonalakkal. Az almappákat nem nézi. A fájl kiterjesztése `Path.GetExtension(file)`, ponttal együtt: `.jpg`. A kis- és nagybetű ne számítson, mert sok fényképezőgép `.JPG` nevet ad.
+
+> **Új elem: a képet fel is kell szabadítani**
+>
+> - Egy fénykép kicsomagolva több tíz megabájt a memóriában, és amíg használod, a fájlja is foglalt. Ha új képet mutatsz, a régit szabadítsd fel a `Dispose()` metódussal. **Előbb** cseréld le a PictureBoxban, és csak **utána** szabadítsd fel, különben a PictureBox egy már nem létező képet próbálna kirajzolni:
+>
+> ```csharp
+> Image? old = picImage.Image;
+> picImage.Image = image;       // az új kép, vagy null
+> old?.Dispose();               // ha volt régi kép
+> ```
+>
+> - Az `Image.FromFile` kivételt dob, ha a fájl sérült, vagy a neve ellenére nem kép. Itt a fájlokat nem te válogattad, ezért ez bármikor előfordulhat: kezeld `try`–`catch` szerkezettel.
+
+**Működés:**
+
+1. *Mappa…*: a kiválasztott mappából egy listába kerülnek a képek (`.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`), név szerint rendezve, és megjelenik az első. Ha nincs a mappában kép: `Nincs kép a mappában.`, és a lapozógombok nem kattinthatók.
+2. *Előző*, *Következő*: lapozás. Az utolsó kép után az első jön, az első előtt az utolsó. A képek sorszámát egy mező tárolja, és egyetlen `ShowImage(int index)` metódus mutatja meg a képet. A körbefordulás a maradékos osztással (`%`) egy sorban megoldható; vigyázz, hogy az index ne lehessen negatív.
+3. Az állapot: `2 / 12: hegyek.jpg`. Ha a kép nem nyitható meg: `2 / 12: hegyek.jpg nem nyitható meg`, és a PictureBox üres; lapozni ilyenkor is lehet tovább.
+4. *Vetítés*: a képek maguktól váltakoznak, a NumericUpDownban megadott időközönként. A gomb felirata közben `Megállít`. Az idő vetítés közben is átállítható.
+5. Új mappa választásakor a vetítés álljon le.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Kiválasztasz egy mappát, amiben képek is vannak, meg más fájlok is | csak a képek számítanak, az első látszik |
+| Az elsőnél *Előző* | az utolsó kép |
+| Átnevezel egy szövegfájlt `rossz.jpg`-re, és odalapozol | `… rossz.jpg nem nyitható meg`, a program fut tovább |
+| *Vetítés*, 1 mp | másodpercenként új kép, az utolsó után elölről |
+| Üres mappát választasz vetítés közben | a vetítés leáll, `Nincs kép a mappában.` |
+| Mappaválasztásnál *Mégse* | marad az előző mappa képe |
+| Átméretezed az ablakot | a kép vele nő, az arányai nem torzulnak |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A telefonnal készült, álló képek néha fekve jelennek meg. Egy *Forgat* gomb segít: `picImage.Image.RotateFlip(RotateFlipType.Rotate90FlipNone);`, utána `picImage.Invalidate();`.
+- Teljes képernyős vetítés: a Form `FormBorderStyle` értéke `None`, a `WindowState` `Maximized`, a gombok Panelje nem látszik. Az **Esc** állítson vissza mindent.
+- Véletlen sorrend (7.5).
+
+---
+
+## 8.3 Büfé
+
+**Cél:** az iskolai büfé termékei és eladásai egy listában. Az új termék és a módosítás **külön ablakban** történik, amit te készítesz.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_buffet.svg -->
+```text
+┌─ Büfé ─────────────────────────────────────────────────────────────────┐
+│                                                                        │
+│ ┌────────────────┬─────────┬──────────────┬──────────────┐             │
+│ │ Termék         │ Ár (Ft) │ Eladott (db) │ Bevétel (Ft) │(Új termék…) │
+│ ├────────────────┼─────────┼──────────────┼──────────────┤( Módosít…  )│
+│ │ sajtos pogácsa │     250 │          142 │       35 500 │(   Töröl   )│
+│ │ kakaós csiga   │     450 │           86 │       38 700 │             │
+│ │ ...            │     ... │          ... │          ... │(  Diagram  )│  ← a 8.4-ben kerül ide
+│ └────────────────┴─────────┴──────────────┴──────────────┘             │
+│ «10 termék, összes bevétel: 332 890 Ft»                                │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+A másik ablak, amit az *Új termék…* és a *Módosít…* gomb nyit meg:
+
+<!-- pdf-svg-begin: img/wf_product.svg -->
+```text
+┌─ Termék módosítása ──────────────────┐
+│                                      │
+│  Termék neve:  [termék neve       ]  │
+│  Ár (Ft):      [250 ▲▼]              │
+│  Eladott (db): [142 ▲▼]              │
+│                                      │
+│                (   OK   ) ( Mégse )  │
+│                                      │
+└──────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők, `FrmBuffet`:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `lvwProducts` | ListView | View: `Details`; FullRowSelect: `True`; MultiSelect: `False`; négy oszlop, lásd a dobozt |
+| `btnNew`, `btnEdit`, `btnDelete` | Button | Text: `Új termék…`, `Módosít…`, `Töröl`; az utóbbi kettő Enabled értéke `False` |
+| `lblTotal` | Label | Text: üres |
+
+**Vezérlők, `FrmProduct`:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmProduct` | Form | FormBorderStyle: `FixedDialog`; MaximizeBox, MinimizeBox, ShowInTaskbar: `False`; StartPosition: `CenterParent`; AcceptButton: `btnOk`; CancelButton: `btnCancel` |
+| `txtName` | TextBox | |
+| `nudPrice` | NumericUpDown | Minimum: `1`, Maximum: `10000`, Value: `100` |
+| `nudQuantity` | NumericUpDown | Minimum: `0`, Maximum: `100000` |
+| `btnOk` | Button | Text: `OK` |
+| `btnCancel` | Button | Text: `Mégse`; DialogResult: `Cancel` |
+
+**Adatfájl:** `buffet_sales.csv` (UTF-8, fejléccel, `,` elválasztóval): `name,price,quantity`, 10 termék.
+
+> **Új elem: ListView**
+>
+> - A ListView `Details` nézetben több oszlopos lista. Egyszerűbb a DataGridView-nál: csak mutat, a cellái nem szerkeszthetők, és magától nem is rendez. Az oszlopait a jobb felső sarkában lévő nyíl *Edit Columns…* pontjában adod meg: Name `colName`, Text `Termék`, a számoknál TextAlign `Right`.
+> - Egy sor egy `ListViewItem`: az első oszlop a felirata, a többi a `SubItems` gyűjteménybe kerül. A `Tag` itt is a hozzá tartozó objektum (6.2):
+>
+> ```csharp
+> ListViewItem item = new(product.Name);
+> item.SubItems.Add($"{product.Price:N0}");
+> item.Tag = product;
+> lvwProducts.Items.Add(item);
+> ```
+>
+> - A kijelölt sor: `lvwProducts.SelectedItems[0]`. Előbb nézd meg, hogy van-e egyáltalán kijelölt (`SelectedItems.Count`).
+
+> **Új elem: saját párbeszédablak**
+>
+> - Új Form: *Solution Explorer*, jobb kattintás a projekten, *Add → Form (Windows Forms)…*. Ugyanúgy osztály, mint az első: létrehozod, és megnyitod.
+>
+> ```csharp
+> using FrmProduct dialog = new(product);            // a konstruktorban kapja meg az adatokat
+> if (dialog.ShowDialog(this) == DialogResult.OK)
+> {
+>     product.Price = dialog.Price;                  // tulajdonságokon át adja vissza
+> }
+> ```
+>
+> - A `ShowDialog` **megállítja** a metódusodat, amíg az ablakot be nem zárják, és addig a főablak sem használható.
+> - Az ablak akkor záródik be, amikor a `DialogResult` tulajdonsága értéket kap. A *Mégse* gombnak ezt a designerben állítod be, eseménykezelő nem is kell hozzá, és az **Esc** is ezt nyomja meg (CancelButton).
+> - Az *OK* gombnál **ne** állítsd be a designerben, mert akkor hibás adattal is bezáródna. Az eseménykezelője előbb ellenőriz, és csak jó adatnál írja: `this.DialogResult = DialogResult.OK;`
+> - A két ablak **ne nyúljon bele** egymás vezérlőibe. A párbeszédablak csak olvasható tulajdonságokat ad kifelé: `public int Price => (int)nudPrice.Value;`. A termék nevéhez válassz például `ItemName` nevet, mert `ProductName` nevű tulajdonsága minden Formnak van.
+
+**Működés:**
+
+1. Írj egy `Product` osztályt (`Name`, `Price`, `Quantity`), és benne egy számolt tulajdonságot: `public int Revenue => Price * Quantity;`. Induláskor betöltöd a fájlt, a lista és az összesítés megjelenik.
+2. A *Módosít…* és a *Töröl* csak akkor kattintható, ha van kijelölt sor.
+3. *Új termék…*: a `FrmProduct` üresen, `Új termék` címmel nyílik meg. *OK*-ra a termék a lista végére kerül.
+4. *Módosít…*: ugyanaz az ablak `Termék módosítása` címmel, a kijelölt termék adataival kitöltve. A konstruktor paramétere `Product?` típusú: ha `null`, új termékről van szó.
+5. *OK*, ha a név üres, vagy vessző van benne: `A termék neve nem lehet üres, és nem lehet benne vessző!`, és az ablak nyitva marad.
+6. *Töröl*: rákérdez: `Biztosan törlöd: perec?`
+7. Bezáráskor a lista visszaíródik a fájlba.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | 10 sor, `10 termék, összes bevétel: 332 890 Ft` |
+| `sajtos pogácsa`, *Módosít…*, 142 helyett 150, **Enter** | a bevétele `37 500`, összesen `334 890 Ft` |
+| `kakaós csiga`, *Módosít…*, átírod a nevét, **Esc** | nem változik semmi |
+| *Új termék…*, üres névvel *OK* | hibaüzenet, utána az ablak nyitva marad |
+| *Új termék…*: `banán`, 100 Ft, 12 db | a lista végén, `1 200` Ft bevétellel |
+| `banán`, *Töröl*, *Igen* | eltűnik, a két gomb újra szürke |
+| Amíg a párbeszédablak nyitva van, a főablakra kattintasz | nem lehet, a Windows hangjelzéssel figyelmeztet |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Dupla kattintás a soron (`DoubleClick`) ugyanazt csinálja, mint a *Módosít…* gomb.
+- Ugyanazt a nevet ne lehessen kétszer felvenni. Hol ellenőriznéd: a párbeszédablakban vagy a főablakban? Melyik tudja, milyen termékek vannak már?
+- Módosítás után maradjon kijelölve a módosított sor.
+
+---
+
+## 8.4 Oszlopdiagram
+
+**Cél:** a Büfé programja (8.3) kap egy *Diagram* gombot. A megnyíló ablakban oszlopdiagram mutatja az eladott darabszámokat, amit te rajzolsz. Az ablak nyitva maradhat a főablak mellett, és minden módosítást azonnal követ.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_chart.svg -->
+```text
+┌─ Diagram ────────────────────────────────────────────────┐
+│                    Eladott darabszám                     │
+│  160 ┤                                            157    │
+│  140 ┤  142                                       ███    │
+│  120 ┤  ███                            118        ███    │
+│  100 ┤  ███                            ███        ███    │  ← PictureBox, Dock = Fill
+│   80 ┤  ███     86                     ███        ███    │
+│   60 ┤  ███     ███             64     ███        ███    │
+│   40 ┤  ███     ███     47      ███    ███        ███    │
+│   20 ┤  ███     ███     ███     ███    ███        ███    │
+│    0 ┴──███─────███─────███─────███────███── ... ─███──  │
+│        sajtos  kakaós  túrós   perec  szend-     ásvány- │
+│       pogácsa   csiga  batyu          vics       víz     │
+└──────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `btnChart` | Button | a `FrmBuffet` ablakon; Text: `Diagram` |
+| `FrmChart` | Form | új Form a projektben; Text: `Diagram`; kb. 720 × 400 pixel; MinimumSize: kódból |
+| `picChart` | PictureBox | a `FrmChart` ablakon; Dock: `Fill`; BackColor: `White` |
+
+> **Új elem: rajzolás a `Paint` eseményben**
+>
+> - A vezérlő tartalmát a Windows **bármikor újrarajzoltathatja**: átméretezéskor, vagy ha eltakarták és újra előkerül. Ilyenkor fut le a `Paint` esemény. Amit máshol (például egy gomb Clickjében) rajzolnál, az az első ilyen alkalommal eltűnne. Ezért csak itt rajzolj, és mindig a teljes képet.
+> - Ha megváltozott az adat, ne a rajzoló metódust hívd meg, hanem kérj újrarajzolást: `picChart.Invalidate();`. Átméretezéskor (`Resize`) ugyanez kell.
+> - A rajzoláshoz való `Graphics` objektumot az esemény paramétere adja:
+>
+> ```csharp
+> private void PicChart_Paint(object? sender, PaintEventArgs e)
+> {
+>     Graphics g = e.Graphics;
+>     g.FillRectangle(Brushes.SteelBlue, 60, 100, 40, 200);    // x, y, szélesség, magasság
+>     g.DrawLine(Pens.LightGray, 50, 300, 400, 300);           // két pont között
+>     g.DrawString("alma", this.Font, Brushes.Black, 62, 305);
+> }
+> ```
+>
+> - A (0; 0) pont a **bal felső** sarok, és az `y` lefelé nő. Az oszlop viszont alulról fölfelé nő, ezért a teteje: `bottom - barHeight`, ahol a `bottom` a vízszintes tengely helye.
+> - Középre igazított szöveg: a `DrawString` utolsó paramétere egy `StringFormat`, amelynek az `Alignment` értéke `StringAlignment.Center`. Az `x` ilyenkor a szöveg közepe. Ha pont helyett egy `RectangleF` területet adsz meg, a hosszú szöveg abban több sorba törik.
+
+> **Új elem: `Show`, amikor a főablak is használható marad**
+>
+> - A `Show(this)` a `ShowDialog`-gal ellentétben **nem vár**: megnyitja az ablakot, és a metódusod fut tovább. A `this` miatt a diagram mindig a főablak előtt marad, és vele együtt záródik be.
+> - Mivel a felhasználó bármikor bezárhatja, a főablak egy mezőben tárolja, és használat előtt megnézi, él-e még:
+>
+> ```csharp
+> private FrmChart? chart;
+> // …
+> if (chart is null || chart.IsDisposed)
+> {
+>     chart = new FrmChart();
+>     chart.Show(this);
+> }
+> ```
+
+**Működés:**
+
+1. A `FrmChart` **nem tud a büféről**: egy `ShowData(string title, List<string> labels, List<int> values)` metódussal kapja meg a címet, a feliratokat és a számokat. Eltárolja őket mezőkben, és újrarajzolást kér. (A 8.5-ben ezért használhatod majd változtatás nélkül.)
+2. A rajzolás lépései:
+   1. Jelöld ki a rajzterületet: felül a címnek, alul a feliratoknak, balra a tengely számainak hagyj helyet. A méretet mindig a `picChart.ClientSize` adja, így az ablakkal együtt nő.
+   2. Keresd meg a legnagyobb értéket, és kerekítsd fel a lépésköz többszörösére: ez a függőleges tengely teteje. A lépésköz az 1, 2, 5, 10, 20, 50, 100, … közül az a legkisebb, amelyikkel legfeljebb 8 beosztás kell.
+   3. Rajzold meg a vízszintes segédvonalakat a számokkal, halványan.
+   4. Oszd el a szélességet az elemek között egyenlően. Egy oszlop a rá jutó hely 70%-a legyen, így marad köztük hézag. A magassága: `érték / (float)maximum * a rajzterület magassága`.
+   5. Az oszlop fölé kerüljön az értéke, alá a felirata.
+3. *Diagram* gomb: ha nincs nyitva diagramablak, megnyit egyet; ha van, azt hozza előre (`Activate()`), és nem nyit másikat.
+4. Ha a Büfében termék változik, kerül be vagy törlődik, a nyitott diagram azonnal frissül.
+5. Ha nincs egyetlen adat sem, csak a cím látszódjon, és ne legyen kivétel.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| *Diagram* | 10 oszlop, a tengely 0-tól 160-ig, húszasával; a legmagasabb az `ásványvíz` (157) |
+| Még egyszer *Diagram* | nem nyílik második ablak |
+| Nyitott diagram mellett a `sajtos pogácsa` eladását 400-ra állítod | az oszlop rögtön megnő, a tengely 400-ig tart, ötvenesével |
+| Átméretezed a diagram ablakát | a diagram kitölti, a feliratok mérete nem változik |
+| Kis méretre teszed (tálcára), majd vissza | a rajz megvan |
+| Bezárod a diagramot, és törölsz egy terméket | nincs hiba |
+| Újra *Diagram* | új ablak, 9 oszlop |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A főablakban lehessen választani: a darabszámot vagy a bevételt mutassa a diagram.
+- Csökkenő sorrend: így rögtön látszik, miből fogy a legtöbb.
+- *Mentés képként…*: `picChart.DrawToBitmap(…)` egy `Bitmap` objektumba rajzolja a diagramot, amit a `Save` metódusa fájlba ír.
+
+> **Háttér: hol van a Chart vezérlő?**
+>
+> A régebbi leírásokban szerepel egy kész *Chart* vezérlő a Toolbox Data csoportjában. Ez a .NET Framework része volt, a mai .NET-ben nincs benne. Munkában ilyenkor külön telepíthető csomagot használnak. Egy oszlopdiagramhoz azonban elég ennyi rajzolás, és közben kiderül, mi van egy kész diagram mögött.
+
+---
+
+## 8.5 Betűstatisztika
+
+**Cél:** önálló, összefoglaló feladat. A program megnyit egy szövegfájlt, megszámolja, melyik betűből hány van benne, listában mutatja csökkenő sorrendben, és diagramot is rajzol.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_letters.svg -->
+```text
+┌─ Betűstatisztika ────────────────────────────────────────────┐
+│ Fájl                                                         │  ← Megnyitás… (Ctrl+O), Kilépés
+├──────────────────────────────────────────────────────────────┤
+│ ┌──────────────────────────────┐ ┌───────┬────────┬────────┐ │
+│ │ A betűk gyakorisága          │ │ Betű  │  Darab │  Arány │ │
+│ │                              │ ├───────┼────────┼────────┤ │
+│ │ A magyar szövegekben az e a  │ │ a     │     56 │  11,1% │ │
+│ │ leggyakoribb betű, utána az  │ │ e     │     51 │  10,1% │ │
+│ │ a és a t következik. ...     │ │ s     │     32 │   6,3% │ │
+│ │                              │ │ ...   │    ... │    ... │ │
+│ │                              │ └───────┴────────┴────────┘ │
+│ │                              │ (          Diagram        ) │
+│ └──────────────────────────────┘                             │
+│ «sample_text.txt: 633 karakter, 505 betű, 33 féle»           │
+└──────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmLetterStatistics` | Form | Text: `Betűstatisztika` |
+| `mnuMain` | MenuStrip | `mnuFile`: `mnuFileOpen` (`Ctrl+O`), `mnuFileExit` |
+| `txtText` | TextBox | Multiline, ReadOnly: `True`; ScrollBars: `Vertical` |
+| `lvwLetters` | ListView | oszlopok: `Betű`, `Darab`, `Arány`; a többi, mint a 8.3-ban |
+| `btnChart` | Button | Text: `Diagram`; Enabled: `False` |
+| `lblStatus` | Label | Text: `Nyiss meg egy szövegfájlt!` |
+| `dlgOpen` | OpenFileDialog | Filter, mint a 8.1-ben |
+
+**Adatfájl:** `sample_text.txt` (UTF-8). Bármilyen más szövegfájllal is működnie kell.
+
+> **Új elem: meglévő Form átvétele másik projektből**
+>
+> A diagramot nem kell újraírnod. *Solution Explorer*, jobb kattintás a projekten, *Add → Existing Item…*, és válaszd ki a 8.4-ből a `FrmChart.cs`, a `FrmChart.Designer.cs` és a `FrmChart.resx` fájlt. A Visual Studio **másolatot** készít róluk. Utána mindkét `.cs` fájlban írd át a `namespace` nevét az új projektére.
+
+> **Új elem: lista rendezése**
+>
+> A `List<T>` `Sort` metódusának megadhatod, mi alapján hasonlítson össze két elemet. Ha `b` és `a` fel van cserélve, csökkenő lesz a sorrend:
+>
+> ```csharp
+> letters.Sort((a, b) => b.Count.CompareTo(a.Count));
+> ```
+
+**Működés:**
+
+1. Megnyitáskor a szöveg megjelenik a TextBoxban, a lista és az állapot frissül. A sorvégeket egységesítsd: `text.ReplaceLineEndings()`, különben ugyanaz a fájl más karakterszámot adhat.
+2. Csak a betűk számítanak (`char.IsLetter`), a kis- és nagybetű egynek (`ToLower()`). Az `a` és az `á` két külön betű.
+3. A számoláshoz szótárat használj: a kulcs a betű. A lista csökkenő sorrendben mutatja a betűket, darabszámmal és az összes betűhöz viszonyított aránnyal, egy tizedesre (`P1` formátum).
+4. *Diagram*: a **15 leggyakoribb** betű oszlopdiagramja a `FrmChart` ablakban. A címe: `A leggyakoribb betűk (15)`.
+5. Ha a szövegben egyetlen betű sincs, a lista üres, a *Diagram* gomb nem kattintható, és nincs hiba.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Megnyitod a `sample_text.txt` fájlt | `633 karakter, 505 betű, 33 féle` |
+| A lista eleje | a: 56 (11,1%), e: 51 (10,1%), s: 32 (6,3%), g: 31 (6,1%) |
+| A lista vége | a `q`, a `w`, az `x` és az `ő` egyszer fordul elő |
+| *Diagram* | 15 oszlop, a tengely 0-tól 60-ig, tízesével |
+| Megnyitsz egy üres fájlt | `0 karakter, 0 betű, 0 féle`, a *Diagram* gomb szürke |
+| A megnyitó ablakban *Mégse* | marad az előző szöveg és lista |
+
+Az azonos darabszámú betűk (például a `t`, a `k` és az `i`) sorrendje nálad más lehet.
+
+**Továbbfejlesztési lehetőségek:**
+
+- A szöveg azt állítja, hogy a leggyakoribb betű az e, ebben a rövid szövegben mégis az a vezet. Nyiss meg minél hosszabb magyar szöveget, és nézd meg, mikor fordul meg a sorrend.
+- Nyelvfelismerés: hasonlítsd össze egy magyar és egy angol szöveg betűit. Melyik betűk árulják el, melyik milyen nyelvű?
+- Az azonos darabszámú betűk ábécérendben kövessék egymást.
+- Szóstatisztika: betűk helyett szavakat számolj. A szöveget a szóközöknél és az írásjeleknél kell feldarabolni.

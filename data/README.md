@@ -1,4 +1,4 @@
-# Adatfájlok a 04–07. fejezethez
+# Adatfájlok a 04–08. fejezethez
 
 Mind UTF-8, a CSV-k fejléccel és `,` elválasztóval (a `quiz_questions.csv` `;`-vel). A tizedesjel pont (`CultureInfo.InvariantCulture`). A nevek és az árfolyamok kitalált, generált adatok; az országok, a fővárosok és az olvasmányok valódiak. Az országok területe és lakossága kerekített, tájékoztató érték (2022 és 2026 közötti hivatalos számokból); a két földrészen fekvő országok (például Oroszország, Törökország) nincsenek a listában.
 
@@ -14,3 +14,5 @@ Mind UTF-8, a CSV-k fejléccel és `,` elválasztóval (a `quiz_questions.csv` `
 | `countries.csv` | 6.5 Európa országai | 45 ország, 27 EU-tag; tizedestört a területnél (`0.49`, Vatikán), `true`/`false` oszlop, szóközös és kötőjeles nevek |
 | `smiley_open.png`, `smiley_wink.png` | 7.2 Smiley | két saját rajzolású, átlátszó hátterű kép, 200 × 200 pixel |
 | `quiz_questions.csv` | 7.5 Kvíz | 20 kérdés; az elválasztó **pontosvessző**, a második oszlop a jó válasz |
+| `buffet_sales.csv` | 8.3 Büfé, 8.4 Oszlopdiagram | 10 termék kitalált árral és darabszámmal; szóközös nevek; a legnagyobb darabszám 157, így a tengely 160-ig tart |
+| `sample_text.txt` | 8.5 Betűstatisztika | rövid magyar szöveg, 505 betű, 33 féle; van benne egyszer előforduló betű (`q`, `w`, `x`, `ő`) és holtverseny is |

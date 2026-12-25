@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 258" width="590" height="258" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#14506b"/></marker></defs>
+<rect x="0.75" y="0.75" width="588.5" height="256.5" rx="7" fill="#ffffff" stroke="#1b2330" stroke-width="1.5"/>
+<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H582.25 a7 7 0 0 1 7 7 V30 H0.75 z" fill="#f3f5f8"/>
+<path d="M0.75 30 H589.25" stroke="#1b2330" stroke-width="1"/>
+<text x="14" y="20" font-size="13" font-weight="600" fill="#1b2330">Büfé</text>
+<path d="M564 11 l8 8 M572 11 l-8 8" stroke="#5d6878" stroke-width="1.4"/>
+<rect x="538" y="11" width="8" height="8" fill="none" stroke="#5d6878" stroke-width="1.3"/>
+<path d="M512 19 h8" stroke="#5d6878" stroke-width="1.4"/>
+<g transform="translate(2.0 8.0)">
+<rect x="20" y="44" width="422" height="150" fill="#e9ecf1" stroke="#8c97a6" stroke-width="1"/>
+<rect x="20" y="44" width="422" height="22" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1"/>
+<rect x="20" y="66" width="422" height="22" fill="#e6f0f4" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="20" y="88" width="422" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="20" y="110" width="422" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="20" y="132" width="422" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="27.0" y="59.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Termék</text>
+<text x="27.0" y="81.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">sajtos pogácsa</text>
+<text x="27.0" y="103.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">kakaós csiga</text>
+<text x="27.0" y="125.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">túrós batyu</text>
+<text x="27.0" y="147.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">…</text>
+<path d="M170 44 V154" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="177.0" y="59.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Ár (Ft)</text>
+<text x="239.0" y="81.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">250</text>
+<text x="239.0" y="103.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">450</text>
+<text x="239.0" y="125.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">480</text>
+<text x="239.0" y="147.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">…</text>
+<path d="M246 44 V154" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="253.0" y="59.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Eladott (db)</text>
+<text x="335.0" y="81.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">142</text>
+<text x="335.0" y="103.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">86</text>
+<text x="335.0" y="125.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">47</text>
+<text x="335.0" y="147.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">…</text>
+<path d="M342 44 V154" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="349.0" y="59.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Bevétel (Ft)</text>
+<text x="435.0" y="81.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">35 500</text>
+<text x="435.0" y="103.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">38 700</text>
+<text x="435.0" y="125.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">22 560</text>
+<text x="435.0" y="147.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">…</text>
+<rect x="456" y="44" width="110" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="511.0" y="62.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Új termék…</text>
+<rect x="456" y="80" width="110" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="511.0" y="98.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Módosít…</text>
+<rect x="456" y="116" width="110" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="511.0" y="134.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Töröl</text>
+<rect x="456" y="166" width="110" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="511.0" y="184.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Diagram</text>
+<text x="456.0" y="213.0" font-size="11.5" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">a 8.4-ben kerül ide</text>
+<rect x="20" y="206" width="300" height="22" rx="3" fill="#e6f0f4" stroke="#14506b" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="28.0" y="221.7" font-size="13" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">10 termék, összes bevétel: 332 890 Ft</text>
+</g>
+</svg>

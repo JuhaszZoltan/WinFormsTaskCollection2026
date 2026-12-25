@@ -4,6 +4,19 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 
 ## [Unreleased]
 
+### Hozzáadva
+
+- 04 kitekintés: a programmal szállított és a felhasználói adatfájl (4.5 magyarázat, 4.6 Teendőlista); a 04. fejezet adatfájljainak útja átállítható saját projektben.
+- 06 Táblázat: DataGridView (6.1–6.5) – lektorálásra vár
+  - 6.1 Tanulók településenként, 6.2 Tanulói adatlap, 6.3 Tanulók adatainak kezelése (oszlopok és sorok, kijelölés, `Tag`, DateTimePicker, visszaírás fájlba).
+  - 6.4 Fakultáció (szerkesztés a cellában, `CellValidating`), 6.5 Európa országai (adatkötés, `DataSource`, `DataError`).
+- 07 Idő, csúszka, kép: Timer, TrackBar, PictureBox (7.1–7.5) – lektorálásra vár
+  - 7.1 Színkeverő, 7.2 Smiley, 7.3 Stopper (`Stopwatch`), 7.4 Ugráló gomb (ProgressBar, két Timer), 7.5 Kvíz.
+- 08 Menü, párbeszédablak, több Form (8.1–8.5) – lektorálásra vár
+  - 8.1 Jegyzettömb (MenuStrip, kész párbeszédablakok), 8.2 Képnézegető (FolderBrowserDialog, `Dispose`), 8.3 Büfé (ListView, saját párbeszédablak), 8.4 Oszlopdiagram (`Paint`, `Show`), 8.5 Betűstatisztika.
+- 2.0: új előtagok: `col` a DataGridView oszlopainak, `dlg` a párbeszédablakoknak.
+- `data`: a 4.6 és a 06–08. fejezet adatfájljai. `tools/wfsvg.py`: táblázat, dátumválasztó, csúszka, folyamatjelző, menü és oszlopdiagram rajza.
+
 ## [0.5.1] – 2026-12-24
 
 ### Hozzáadva
