@@ -3558,6 +3558,8 @@ Ezekhez a **párbeszédablak** a kulcs: egy ablak, ami kérdez valamit, és amí
 
 A 6. pontot egyetlen metódusban írd meg, ami `bool` értékkel válaszol: folytatódhat-e a művelet. Ne feledkezz meg arról az esetről, amikor a felhasználó az *Igen* után a mentő ablakban gondolja meg magát: ilyenkor a szöveg nincs elmentve, tehát a művelet **nem** folytatódhat. Ezért a mentő metódusod is adja vissza, sikerült-e.
 
+A mentés más okból sem mindig sikerül: a fájl írásvédett, kihúzták a pendrive-ot, vagy egy másik program éppen fogja. Ilyenkor a `StreamWriter` kivételt dob, és a program a szöveggel együtt állna le. Kapd el (`try`–`catch`), írd ki: `Nem sikerült menteni: …`, és a metódus itt is `false` értékkel térjen vissza.
+
 **Ellenőrizd:**
 
 | Mit csinálsz? | Mi az elvárt eredmény? |
@@ -3569,6 +3571,8 @@ A 6. pontot egyetlen metódusban írd meg, ami `bool` értékkel válaszol: foly
 | Beleírsz, majd újra Ctrl+S | kérdés nélkül ment |
 | Beleírsz, *Új*, a kérdésre *Nem* | üres szöveg, `Névtelen – Jegyzettömb`; a fájlban a régi szöveg van |
 | Mentés után azonnal bezárod | nem kérdez semmit |
+| A `proba.txt` fájlt a Fájlkezelőben írásvédetté teszed (*Tulajdonságok → Csak olvasható*), beleírsz, Ctrl+S | hibaüzenet, a csillag marad, a program fut tovább |
+| Ugyanekkor bezárnád, a kérdésre *Igen* | hibaüzenet, az ablak nyitva marad |
 | Kikapcsolod a sortörést, és hosszú sort írsz | a sor nem törik, vízszintes görgetősáv jelenik meg |
 
 **Továbbfejlesztési lehetőségek:**
@@ -3576,6 +3580,7 @@ A 6. pontot egyetlen metódusban írd meg, ami `bool` értékkel válaszol: foly
 - *Szerkesztés* menü: Visszavonás, Kivágás, Másolás, Beillesztés. A TextBoxnak kész metódusai vannak hozzájuk: `Undo()`, `Cut()`, `Copy()`, `Paste()`.
 - Állapotsor a karakterek, a szavak és a sorok számával.
 - A Linuxon készült fájlokban a sorok végén csak `\n` áll, és a TextBox ezeket egyetlen sorban mutatná. Megnyitáskor alakítsd át a szöveget: `text.ReplaceLineEndings()`.
+- A `StreamReader` UTF-8 kódolást vár. Egy régi, más kódolású szövegfájlban az ékezetes betűk helyén `�` jelenik meg, és ha így mented el, a betűk végleg elvesznek. Figyelmeztesd a felhasználót, ha a beolvasott szövegben ilyen jel van (`'\uFFFD'`)!
 - A program emlékezzen az utoljára beállított betűtípusra. Hová érdemes menteni? (4.5)
 
 ---
@@ -3605,8 +3610,8 @@ A 6. pontot egyetlen metódusban írd meg, ami `bool` értékkel válaszol: foly
 | Példanév | Típus | Beállítás |
 |---|---|---|
 | `FrmImageViewer` | Form | Text: `Képnézegető`; MinimumSize: kódból |
+| `pnlControls` | Panel | Dock: `Bottom`; Height: `48`; ezen van a többi. Ezt tedd fel előbb, mert a dokkolásnál a sorrend számít (5.2) |
 | `picImage` | PictureBox | Dock: `Fill`; SizeMode: `Zoom`; BackColor: `Black` |
-| `pnlControls` | Panel | Dock: `Bottom`; Height: `48`; ezen van a többi |
 | `btnOpenFolder` | Button | Text: `Mappa…` |
 | `btnPrevious`, `btnNext`, `btnPlay` | Button | Text: `Előző`, `Következő`, `Vetítés`; Enabled: `False` |
 | `nudSeconds` | NumericUpDown | Minimum: `1`, Maximum: `10`, Value: `3` |
