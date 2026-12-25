@@ -4295,7 +4295,7 @@ A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: eg
 |---|---|---|
 | `btnAdopt` | Button | Text: `Gazdához került`; Enabled: `False` |
 | `pnlNewTreatment` | Panel | ezen van a következő három |
-| `txtDescription` | TextBox | PlaceholderText: `új kezelés` |
+| `txtDescription` | TextBox | PlaceholderText: `új kezelés`; MaxLength: `100` (a 9.4 adatbázisában ennyi fér az oszlopba) |
 | `nudCost` | NumericUpDown | Minimum: `0`; Maximum: `500000`; Increment: `500`; ThousandsSeparator: `True` |
 | `btnAddTreatment` | Button | Text: `Rögzít`; Enabled: `False` |
 
@@ -4415,8 +4415,12 @@ A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: eg
 >     }
 >     catch (MySqlException ex)
 >     {
->         SetConnected(false);
->         lblStatus.Text = "Nincs kapcsolat az adatbázissal.";
+>         if (ex.ErrorCode is MySqlErrorCode.UnableToConnectToHost
+>             or MySqlErrorCode.UnknownDatabase or MySqlErrorCode.AccessDenied)
+>         {
+>             SetConnected(false);
+>             lblStatus.Text = "Nincs kapcsolat az adatbázissal.";
+>         }
 >         MessageBox.Show(ErrorMessage(ex), "Állatmenhely", MessageBoxButtons.OK, MessageBoxIcon.Error);
 >     }
 > }
@@ -4425,7 +4429,8 @@ A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: eg
 > ```
 >
 > - Az `Action` típusú paraméter **egy metódus**: olyan, aminek nincs paramétere, és nem ad vissza értéket. A `UseDatabase(ShowAnimals)` a `ShowAnimals` metódust adja át, zárójel nélkül, tehát itt még nem hívja meg. Majd a `work();` sor hívja.
-> - A hiba okát a kivétel `ErrorCode` tulajdonsága mondja meg. A felhasználónak ne az angol hibaüzenetet mutasd, hanem azt, hogy mit tehet:
+> - A hiba okát a kivétel `ErrorCode` tulajdonsága mondja meg. Nem minden hiba jelent megszakadt kapcsolatot: ha például egy szöveg hosszabb, mint amennyi az oszlopba fér, csak az az egy művelet nem sikerült, és tovább lehet dolgozni.
+> - A felhasználónak ne az angol hibaüzenetet mutasd, hanem azt, hogy mit tehet:
 >
 > ```csharp
 > private static string ErrorMessage(MySqlException ex) => ex.ErrorCode switch
@@ -4455,6 +4460,7 @@ A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: eg
 | Leállítod a MySQL-t, és elindítod a programot | az ablak megjelenik, hibaüzenet, *Újra* gomb. A kapcsolódás néhány másodpercig is eltarthat |
 | Elindítod a MySQL-t, *Újra* | `16 állat`, minden működik |
 | A program futása közben állítod le, és kijelölsz egy állatot | hibaüzenet, a program fut tovább |
+| Kiveszed a `txtDescription` MaxLength beállítását, és 150 betűs kezelést rögzítesz | `Adatbázishiba: …`, de a keresés és a gombok továbbra is használhatók. Ha a kiszolgáló nem szigorú beállítással fut, nincs hiba, csak 100 betű marad a névből. Ezért kell a MaxLength |
 | A kapcsolati szövegben `Database=shelter2` | `Nincs shelter nevű adatbázis. …` |
 | A kapcsolati szövegben `Password=abc` | `A kiszolgáló nem fogadta el a felhasználónevet vagy a jelszót.` |
 
