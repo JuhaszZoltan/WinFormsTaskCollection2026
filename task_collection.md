@@ -1119,7 +1119,10 @@ A 20 számgombot **nem kell elnevezni**: a kód sosem hivatkozik rájuk egyenké
 > ```csharp
 > private void NumberButton_Click(object? sender, EventArgs e)
 > {
->     if (sender is not Button clickedButton) return;   // ha nem gomb küldte, nincs teendő
+>     if (sender is not Button clickedButton)
+>     {
+>         return;                                       // ha nem gomb küldte, nincs teendő
+>     }
 >
 >     int guess = int.Parse(clickedButton.Text);        // a felirat itt biztosan szám
 >     clickedButton.Enabled = false;                    // erre nem lehet többet tippelni
@@ -1274,7 +1277,10 @@ Ebben a fejezetben a felhasználó nem gépel, hanem **választ**: bepipál, kiv
 >
 > ```csharp
 > FontStyle style = FontStyle.Regular;               // normál, semmi extra
-> if (chkBold.Checked) style = style | FontStyle.Bold; // + félkövér
+> if (chkBold.Checked)
+> {
+>     style = style | FontStyle.Bold;                // + félkövér
+> }
 > // … ugyanígy a többi …
 > lblSample.Font = new Font(lblSample.Font, style);  // betűtípus és méret marad, a stílus új
 > ```
@@ -1346,8 +1352,14 @@ Fontos: a RadioButtonokat a GroupBoxra húzd rá, ne mellé! Ha jól csináltad,
 >
 > ```csharp
 > double rate;
-> if (rdbVat27.Checked) rate = 0.27;
-> else if (rdbVat18.Checked) rate = 0.18;
+> if (rdbVat27.Checked)
+> {
+>     rate = 0.27;
+> }
+> else if (rdbVat18.Checked)
+> {
+>     rate = 0.18;
+> }
 > // …
 > ```
 >
@@ -1507,10 +1519,13 @@ Próbáld ki azt is, hogy a terep váltása nem veszi ki a pöttyöt a sportágb
 >
 > ```csharp
 > chkLemon.Enabled = rdbTea.Checked;               // csak teánál aktív
-> if (!rdbTea.Checked) chkLemon.Checked = false;   // ha nem tea, a pipát is levesszük
+> if (!rdbTea.Checked)
+> {
+>     chkLemon.Checked = false;                    // ha nem tea, a pipát is levesszük
+> }
 > ```
 >
-> Figyeld meg: a második sor **kódból** veszi ki a pipát. A `Checked` tulajdonságot nemcsak olvasni, hanem írni is lehet.
+> Figyeld meg: az elágazás **kódból** veszi ki a pipát. A `Checked` tulajdonságot nemcsak olvasni, hanem írni is lehet.
 >
 > Az árakat érdemes konstansként (`const`) a Form osztály elejére írni. Így ha változik az ár, csak egy helyen kell átírni:
 >
@@ -1594,7 +1609,10 @@ Próbáld ki azt is, hogy a terep váltása nem veszi ki a pöttyöt a sportágb
 > - Az `Items.Contains(…)` megmondja, benne van-e már egy elem a listában:
 >
 > ```csharp
-> if (!lstNumbers.Items.Contains(number)) lstNumbers.Items.Add(number);
+> if (!lstNumbers.Items.Contains(number))
+> {
+>     lstNumbers.Items.Add(number);
+> }
 > ```
 >
 > **Figyelj!** A `Sorted` **szövegként** rendez, ezért a `9` a `10` után kerülne (mert a `"9"` első karaktere nagyobb, mint az `"1"`). Megoldás: a számokat két számjegyre igazítva tedd a listába, így `"09"` < `"10"`:
@@ -1748,7 +1766,7 @@ Eddig a programjaid mindent elfelejtettek, amikor bezártad őket. Ebben a fejez
 
 Hozz létre a projektben egy `data` nevű mappát (jobb klikk a projekten a **Solution Explorer**ben → *Add → New Folder*), és másolj bele mindent, amit a feladat használ: az adatfájlokat **és a feladat leírását is**.
 
-A fájl elérési útját **egy helyen**, a Form osztály elején add meg, a projekt mappájához viszonyítva (relatívan):
+A fájl útvonalát **egy helyen**, a Form osztály elején add meg, a projekt mappájához viszonyítva (relatívan):
 
 ```csharp
 private const string FileName = "..\\..\\..\\data\\students.txt";
@@ -1810,7 +1828,10 @@ Figyelj: ez az út akkor helyes, ha a programot a Visual Studióból indítod (D
 >
 > private void FrmClassList_Load(object? sender, EventArgs e)
 > {
->     if (!File.Exists(FileName)) return;          // ha nincs fájl, üres listával indul
+>     if (!File.Exists(FileName))
+>     {
+>         return;                                  // ha nincs fájl, üres listával indul
+>     }
 >     using StreamReader reader = new(FileName);
 >     while (!reader.EndOfStream)
 >     {
@@ -1819,7 +1840,7 @@ Figyelj: ez az út akkor helyes, ha a programot a Visual Studióból indítod (D
 > }
 > ```
 >
-> A fájl elérési útját egy **konstansban** tárold a Form osztályban, hogy egy helyen legyen: `private const string FileName = "..\\..\\..\\data\\students.txt";`
+> A fájl útvonalát egy **konstansban** tárold a Form osztályban, hogy egy helyen legyen: `private const string FileName = "..\\..\\..\\data\\students.txt";`
 
 **Működés:**
 
@@ -1963,7 +1984,10 @@ USD,amerikai dollár,371.80,358.40
 > - A válasz összehasonlításánál ne számítson a kis- és nagybetű, és a véletlen szóköz sem:
 >
 > ```csharp
-> if (current is null) return;   // még nincs feltett kérdés
+> if (current is null)
+> {
+>     return;   // még nincs feltett kérdés
+> }
 >
 > bool correct = string.Equals(txtAnswer.Text.Trim(), current.Capital, StringComparison.CurrentCultureIgnoreCase);
 > ```
@@ -2632,7 +2656,10 @@ id,name,birth_date,class,zip,city,street
 > - A ComboBoxba minden település csak egyszer kerüljön be:
 >
 > ```csharp
-> if (!cmbCity.Items.Contains(student.City)) cmbCity.Items.Add(student.City);
+> if (!cmbCity.Items.Contains(student.City))
+> {
+>     cmbCity.Items.Add(student.City);
+> }
 > ```
 
 **Működés:**
@@ -2902,7 +2929,10 @@ id,name,birth_date,class,zip,city,street
 > ```csharp
 > private void DgvBySubject_CellValidating(object? sender, DataGridViewCellValidatingEventArgs e)
 > {
->     if (e.ColumnIndex != colGrade.Index) return;   // a másik oszloppal nincs dolgunk
+>     if (e.ColumnIndex != colGrade.Index)
+>     {
+>         return;   // a másik oszloppal nincs dolgunk
+>     }
 >     if (!int.TryParse(e.FormattedValue?.ToString(), out int grade) || grade < 1 || grade > 5)
 >     {
 >         e.Cancel = true;

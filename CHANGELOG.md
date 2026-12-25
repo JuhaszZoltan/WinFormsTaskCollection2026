@@ -17,6 +17,10 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 - 2.0: új előtagok: `col` a DataGridView oszlopainak, `dlg` a párbeszédablakoknak.
 - `data`: a 4.6 és a 06–08. fejezet adatfájljai. `tools/wfsvg.py`: táblázat, dátumválasztó, csúszka, folyamatjelző, menü és oszlopdiagram rajza.
 
+### Módosítva
+
+- 2–4. fejezet: a kódmintákban az egysoros elágazások is kapcsos zárójelet kaptak; „elérési út” helyett „útvonal”.
+
 ## [0.5.1] – 2026-12-24
 
 ### Hozzáadva
