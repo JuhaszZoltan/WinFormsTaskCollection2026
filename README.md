@@ -2,7 +2,7 @@
 
 Fejezetekre bontott feladatgyűjtemény grafikus felhasználói felület (GUI, graphical user interface) készítéséhez Windows Formsszal, .NET 10-ben és modern C#-pal (C# 14). Kezdőknek szól, akik a konzolos (CLI) C#-programozás alapjait már ismerik.
 
-**Verzió:** [0.5.1](https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.5.1) (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
+**Verzió:** [0.9](https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.9) (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
 
 Legfrissebb verzió: <https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/latest>. Itt tölthető le a kész PDF, és külön zipben a feladatok adatfájljai.
 
@@ -55,14 +55,14 @@ Kell hozzá: Python 3 és Pillow, [pandoc](https://pandoc.org/), Node.js és [Pl
 sh tools/build.sh
 ```
 
-Az eredmény a `task_collection.pdf`, amit a `.gitignore` kihagy a repóból. A kiadás fájljait (a PDF-et és a `data` mappa zipjét) a `sh tools/release.sh 0.5.1` parancs teszi a `release` mappába.
+Az eredmény a `task_collection.pdf`, amit a `.gitignore` kihagy a repóból. A kiadás fájljait (a PDF-et és a `data` mappa zipjét) a `sh tools/release.sh 0.9.0` parancs teszi a `release` mappába.
 
 ## Verziószámozás
 
 A verziószám a [Semantic Versioning](https://semver.org/lang/hu/) szerkezetét követi (MAJOR.MINOR.PATCH), egy feladatgyűjteményre alkalmazva:
 
-- **MAJOR:** az 1.0 akkor jelenik meg, amikor mind a nyolc fejezet elkészült és lektorált. Utána akkor nő, ha a gyűjtemény felépítése alapjaiban változik (például a fejezetek sorrendje vagy beosztása).
-- **MINOR:** új fejezet vagy új feladat, illetve olyan átrendezés, amely megváltoztatja a feladatok számozását (a diákok repói és a dolgozatok a feladatszámokra hivatkoznak).
+- **MAJOR:** az 1.0 akkor jelenik meg, amikor minden fejezet elkészült és lektorált. Utána akkor nő, ha a gyűjtemény felépítése alapjaiban változik (például a fejezetek sorrendje vagy beosztása).
+- **MINOR:** az 1.0-ig az elkészült fejezetek száma (a 0.9 kilenc fejezetet jelent). Az 1.0 után új fejezetnél vagy új feladatnál nő, és olyan átrendezésnél, amely megváltoztatja a feladatok számozását (a diákok repói és a dolgozatok a feladatszámokra hivatkoznak).
 - **PATCH:** javítás, pontosítás, tördelés, illetve a meglévő feladatok módszerének igazítása, új feladat és átszámozás nélkül.
 
 A változások részletei a [CHANGELOG.md](CHANGELOG.md) fájlban vannak.

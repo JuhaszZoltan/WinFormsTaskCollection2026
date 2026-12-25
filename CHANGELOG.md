@@ -4,6 +4,10 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 
 ## [Unreleased]
 
+## [0.9] – 2026-12-25
+
+Kilenc fejezet. A 4.6 és a 06–09. fejezet feladatai mintaprogramokkal kipróbálva Windowson, 150%-os nagyítású kijelzőn, a 9.4 a XAMPP adatbázis-kiszolgálójával is.
+
 ### Hozzáadva
 
 - 04 kitekintés: a programmal szállított és a felhasználói adatfájl (4.5 magyarázat, 4.6 Teendőlista); a 04. fejezet adatfájljainak útja átállítható saját projektben.
@@ -23,6 +27,7 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 
 - Az *Előfeltétel* sorokban elöl a C# konzolos jegyzet megfelelő feladata áll, mellette a Microsoft Learn leírása.
 - 2–4. fejezet: a kódmintákban az egysoros elágazások is kapcsos zárójelet kaptak; „elérési út” helyett „útvonal”.
+- README: a verziószám második tagja az elkészült fejezetek száma.
 
 ## [0.5.1] – 2026-12-24
 
@@ -101,7 +106,8 @@ Az első publikus változat.
 - `tools/`: SVG-generátor és PDF-építő szkriptek.
 - `LICENSE`: CC BY-NC-SA 4.0.
 
-[Unreleased]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/compare/v0.9...HEAD
+[0.9]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/compare/v0.5.1...v0.9
 [0.5.1]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.5.1
 [0.5]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.5
 [0.4.1]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.4.1

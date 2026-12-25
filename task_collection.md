@@ -3471,12 +3471,12 @@ C#-ban int a = 7, b = 2 mellett mennyi a / b?;3;3,5;4;1
 **Működés:**
 
 1. Írj egy `Question` osztályt: a kérdés szövege, a jó válasz és a négy válasz tömbje. A konstruktora egy fájlsorból dolgozik. Induláskor töltsd be az összes kérdést.
-2. *Új játék*: a kérdések összekeverednek, a pontszám és az összes idő nulla, megjelenik az első kérdés. A játék végéig az *Új játék* gomb nem kattintható.
+2. *Új játék*: a kérdések összekeverednek, a pontszám és az idő nulla, jön az első kérdés. A gomb a játék végéig szürke.
 3. Új kérdésnél: a gombok visszakapják az eredeti színüket és az új válaszokat, a sáv tele van, a `Stopwatch` nulláról indul, a Panel engedélyezett, és elindul a `tmrQuestion`.
-4. A `tmrQuestion` Tickje a hátralévő időt mutatja: 20 000 mínusz a Stopwatch `ElapsedMilliseconds` értéke. Ha elfogyott, a kérdés lezárul, pont nem jár érte.
+4. A `tmrQuestion` Tickje a hátralévő időt mutatja: 20 000 – `ElapsedMilliseconds`. Ha elfogyott, a kérdés pont nélkül lezárul.
 5. Válasznál: ha jó, nő a pontszám; ha rossz, a megnyomott gomb piros lesz (`Color.LightCoral`). Utána a kérdés lezárul.
 6. **Lezárás**, akár válasz miatt, akár az idő miatt, egyetlen metódusban: megáll a Timer és a Stopwatch, a mért idő hozzáadódik az összeshez, a Panel letiltódik, a jó válasz gombja zöld (`Color.LightGreen`), és elindul a `tmrPause`.
-7. A tizedik kérdés után üzenetablak: `10 kérdésből 8 jó válasz, 47,3 mp alatt.` Ebben az időben csak a gondolkodás van benne, a szünetek nem.
+7. A tizedik kérdés után üzenetablak: `10 kérdésből 8 jó válasz, 47,3 mp alatt.` A szünetek ideje nem számít bele.
 
 **Ellenőrizd:**
 
