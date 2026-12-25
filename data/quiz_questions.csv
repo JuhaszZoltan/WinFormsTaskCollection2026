@@ -1,0 +1,21 @@
+question;correct;wrong1;wrong2;wrong3
+Hány bitből áll egy bájt?;8;4;10;16
+Hogyan írjuk a 255-öt tizenhatos számrendszerben?;FF;F0;AA;100
+Hogyan írjuk a 13-at kettes számrendszerben?;1101;1011;1110;1001
+Melyik szolgáltatás alakítja a tartományneveket IP-címmé?;DNS;DHCP;FTP;SMTP
+Melyik a HTTPS alapértelmezett portja?;443;80;22;21
+Melyik HTTP-állapotkód jelenti azt, hogy a keresett oldal nem található?;404;200;301;500
+Melyik C#-típusban tárolsz igaz vagy hamis értéket?;bool;int;char;string
+C#-ban int a = 7, b = 2 mellett mennyi a / b?;3;3,5;4;1
+Mit ír ki a Console.WriteLine("1" + 2) utasítás?;12;3;1 2;1 + 2
+Melyik billentyűkombináció vonja vissza az utolsó műveletet?;Ctrl+Z;Ctrl+S;Ctrl+X;Ctrl+C
+Ki írta a Himnusz szövegét?;Kölcsey Ferenc;Vörösmarty Mihály;Petőfi Sándor;Arany János
+Melyik évben volt az a mohácsi csata, amelyben II. Lajos is elesett?;1526;1456;1514;1541
+Melyik évben ért véget a második világháború?;1945;1918;1939;1956
+Melyik Magyarország legmagasabb hegycsúcsa?;Kékes;Galya-tető;Csóványos;Írott-kő
+Melyik folyó nem érinti Magyarországot?;Visztula;Duna;Tisza;Dráva
+Melyik város Ausztrália fővárosa?;Canberra;Sydney;Melbourne;Perth
+Melyik a Naprendszer legnagyobb bolygója?;Jupiter;Szaturnusz;Neptunusz;Föld
+Mi a víz kémiai képlete?;H2O;CO2;NaCl;O2
+Hány percből áll egy nap?;1440;1240;1400;2400
+Ki festette a Mona Lisát?;Leonardo da Vinci;Michelangelo;Raffaello;Rembrandt

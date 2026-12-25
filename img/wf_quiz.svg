@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 514 323" width="514" height="323" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#14506b"/></marker></defs>
+<rect x="0.75" y="0.75" width="512.5" height="321.5" rx="7" fill="#ffffff" stroke="#1b2330" stroke-width="1.5"/>
+<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H506.25 a7 7 0 0 1 7 7 V30 H0.75 z" fill="#f3f5f8"/>
+<path d="M0.75 30 H513.25" stroke="#1b2330" stroke-width="1"/>
+<text x="14" y="20" font-size="13" font-weight="600" fill="#1b2330">Kvíz</text>
+<path d="M488 11 l8 8 M496 11 l-8 8" stroke="#5d6878" stroke-width="1.4"/>
+<rect x="462" y="11" width="8" height="8" fill="none" stroke="#5d6878" stroke-width="1.3"/>
+<path d="M436 19 h8" stroke="#5d6878" stroke-width="1.4"/>
+<g transform="translate(2.0 11.0)">
+<rect x="20" y="44" width="130" height="22" rx="3" fill="#e6f0f4" stroke="#14506b" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="28.0" y="59.7" font-size="13" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">3. kérdés / 10</text>
+<rect x="380" y="41" width="110" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="435.0" y="59.5" font-size="13" fill="#5d6878" text-anchor="middle" font-weight="500">Új játék</text>
+<rect x="20" y="82" width="470" height="16" rx="2" fill="#e9ecf1" stroke="#8c97a6" stroke-width="1"/>
+<rect x="21" y="83" width="290.2" height="14" rx="1" fill="#14506b"/>
+<rect x="20" y="112" width="470" height="44" rx="3" fill="#e6f0f4" stroke="#14506b" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="28.0" y="139.4" font-size="15" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">Melyik város Ausztrália fővárosa?</text>
+<rect x="20" y="172" width="230" height="36" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="135.0" y="194.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Sydney</text>
+<rect x="260" y="172" width="230" height="36" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="375.0" y="194.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Canberra</text>
+<rect x="20" y="216" width="230" height="36" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="135.0" y="238.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Perth</text>
+<rect x="260" y="216" width="230" height="36" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="375.0" y="238.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Melbourne</text>
+<rect x="20" y="268" width="130" height="22" rx="3" fill="#e6f0f4" stroke="#14506b" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="28.0" y="283.7" font-size="13" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">Pontszám: 2</text>
+</g>
+</svg>

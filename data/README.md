@@ -1,6 +1,6 @@
-# Adatfájlok a 04–06. fejezethez
+# Adatfájlok a 04–07. fejezethez
 
-Mind UTF-8, a CSV-k fejléccel és `,` elválasztóval. A tizedesjel pont (`CultureInfo.InvariantCulture`). A nevek és az árfolyamok kitalált, generált adatok; az országok, a fővárosok és az olvasmányok valódiak. Az országok területe és lakossága kerekített, tájékoztató érték (2022 és 2026 közötti hivatalos számokból); a két földrészen fekvő országok (például Oroszország, Törökország) nincsenek a listában.
+Mind UTF-8, a CSV-k fejléccel és `,` elválasztóval (a `quiz_questions.csv` `;`-vel). A tizedesjel pont (`CultureInfo.InvariantCulture`). A nevek és az árfolyamok kitalált, generált adatok; az országok, a fővárosok és az olvasmányok valódiak. Az országok területe és lakossága kerekített, tájékoztató érték (2022 és 2026 közötti hivatalos számokból); a két földrészen fekvő országok (például Oroszország, Törökország) nincsenek a listában.
 
 | Fájl | Feladat | Mit tesztel? |
 |---|---|---|
@@ -12,3 +12,5 @@ Mind UTF-8, a CSV-k fejléccel és `,` elválasztóval. A tizedesjel pont (`Cult
 | `student_records.csv` | 6.1 Tanulók településenként, 6.2 Tanulói adatlap, 6.3 Tanulók adatainak kezelése | 36 kitalált tanuló; az azonosító `0`-val kezdődik (szövegként kell kezelni; valódi oktatási azonosító nem kezdődik nullával); 9 település, köztük ékezetes kezdőbetűs (`Érd`, `Őrbottyán`) és olyan is, ahol egyetlen tanuló lakik; Budapesten és Gödön több irányítószám |
 | `electives.csv` | 6.4 Fakultáció | 25 jelentkezés, 14 tanuló (a `student_records.csv`-ből), 5 tantárgy; egy tanulónak 1–3 tantárgya van |
 | `countries.csv` | 6.5 Európa országai | 45 ország, 27 EU-tag; tizedestört a területnél (`0.49`, Vatikán), `true`/`false` oszlop, szóközös és kötőjeles nevek |
+| `smiley_open.png`, `smiley_wink.png` | 7.2 Smiley | két saját rajzolású, átlátszó hátterű kép, 200 × 200 pixel |
+| `quiz_questions.csv` | 7.5 Kvíz | 20 kérdés; az elválasztó **pontosvessző**, a második oszlop a jó válasz |

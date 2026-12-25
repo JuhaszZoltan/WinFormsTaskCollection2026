@@ -166,6 +166,24 @@ class W:
         bx = x + w - 21
         self.a(f'<rect x="{bx}" y="{y0+6}" width="13" height="12" rx="1.5" fill="none" stroke="{MUTED}" stroke-width="1.2"/>')
         self.a(f'<path d="M{bx} {y0+10} h13 M{bx+4} {y0+4} v4 M{bx+9} {y0+4} v4" stroke="{MUTED}" stroke-width="1.2"/>')
+    def track(self, x, y, w, pos, ticks=11):          # TrackBar (csúszka); pos: 0..1
+        self.used(x, y, w, 34); y = self.Y(y)
+        self.a(f'<rect x="{x + 6}" y="{y + 9}" width="{w - 12}" height="4" rx="2" fill="{RO}" stroke="{LINE}" stroke-width="1"/>')
+        for i in range(ticks):
+            tx = x + 10 + (w - 20) * i / (ticks - 1)
+            self.a(f'<line x1="{tx:.1f}" y1="{y + 25}" x2="{tx:.1f}" y2="{y + 30}" stroke="{LINE}" stroke-width="1"/>')
+        px = x + 10 + (w - 20) * pos
+        self.a(f'<path d="M{px - 5:.1f} {y + 2} h10 v13 l-5 6 l-5 -6 z" fill="{ACC}"/>')
+    def progress(self, x, y, w, pos, h=16):           # ProgressBar; pos: 0..1
+        self.used(x, y, w, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{RO}" stroke="{LINE}" stroke-width="1"/>')
+        self.a(f'<rect x="{x + 1}" y="{y + 1}" width="{(w - 2) * pos:.1f}" height="{h - 2}" rx="1" fill="{ACC}"/>')
+    def smiley(self, x, y, d):                        # PictureBox a nyitott szemű smiley-val
+        self.used(x, y, d, d); y = self.Y(y); r = d / 2; k = d / 200
+        self.a(f'<rect x="{x}" y="{y}" width="{d}" height="{d}" fill="none" stroke="{LINE}" stroke-width="1" stroke-dasharray="4 3"/>')
+        self.a(f'<circle cx="{x + r}" cy="{y + r}" r="{r - 3}" fill="#ffcc33" stroke="#c88c00" stroke-width="2"/>')
+        for ex in (70, 130): self.a(f'<ellipse cx="{x + ex * k:.1f}" cy="{y + 79 * k:.1f}" rx="{12 * k:.1f}" ry="{17 * k:.1f}" fill="#3c2d14"/>')
+        self.a(f'<path d="M{x + 56 * k:.1f} {y + 124 * k:.1f} Q{x + r:.1f} {y + 176 * k:.1f} {x + 144 * k:.1f} {y + 124 * k:.1f}" fill="none" stroke="#3c2d14" stroke-width="3" stroke-linecap="round"/>')
     def side(self, y, s, to=None, elbow=False):   # megjegyzés az ablak jobb oldalán; to: a vezérlő pontja, ahová a nyíl mutat
         self.sides.append((y, s, to, elbow))       # elbow: a nyíl vízszintesen indul, majd függőlegesen ér célba
     def foot(self, x, s, to=None):    # megjegyzés az ablak alatt; to: a nyíl célpontja
@@ -565,6 +583,42 @@ def countries():
              ["Ausztria", "Bécs", "83 878", "9 155 000", True], ["Belarusz", "Minszk", "207 600", "9 156 000", False],
              ["Belgium", "Brüsszel", "30 528", "11 764 000", True], ["…", "…", "…", "…", "…"]], ch - 46 - 26, right=(2, 3), checks=(4,))
     w.status(0, ch - 26, cw, 26, "45 ország, összesen 605 024 764 lakos")
+    return w
+@fig
+def color_mixer():
+    w = W("Színkeverő")
+    for i, (cap, v, val) in enumerate([("Piros:", 30 / 255, "30"), ("Zöld:", 144 / 255, "144"), ("Kék:", 1, "255"), ("Méret:", 70 / 150, "120 px")]):
+        y = 14 + i * 42
+        w.label(20, y, cap); w.track(74, y, 250, v); w.dyn(338, y, 62, val)
+    w.colorbox(430, 14, 120, 120, "#1e90ff"); w.dyn(430, 142, 120, "#1E90FF")
+    return w
+@fig
+def smiley():
+    w = W("Smiley")
+    w.label(20, 14, "A smiley neve:"); w.textbox(120, 12, 180, "név")
+    w.panel(20, 50, 400, 210); w.smiley(170, 105, 100)
+    w.note(34, 70, "Panel: ezen belül ugrál")
+    return w
+@fig
+def stopwatch():
+    w = W("Stopper")
+    w.dyn(20, 12, 320, "00:07.3", h=50, size=26)
+    w.button(20, 76, 100, "Megállít"); w.button(130, 76, 100, "Részidő"); w.button(240, 76, 100, "Nulláz")
+    w.listbox(20, 118, 320, 84, ["2. részidő: 00:05.8", "1. részidő: 00:02.4"])
+    return w
+@fig
+def jumping_button():
+    w = W("Ugráló gomb – találat: 3, hátravan: 21 mp")
+    w.label(20, 14, "Sebesség:"); w.track(92, 14, 220, 3 / 9, ticks=10); w.button(330, 14, 110, "Új játék", disabled=True)
+    w.progress(20, 58, 420, 0.7); w.panel(20, 86, 420, 190); w.button(268, 178, 80, "Kapj el!")
+    return w
+@fig
+def quiz():
+    w = W("Kvíz")
+    w.dyn(20, 14, 130, "3. kérdés / 10"); w.button(380, 11, 110, "Új játék", disabled=True)
+    w.progress(20, 52, 470, 0.62); w.dyn(20, 82, 470, "Melyik város Ausztrália fővárosa?", h=44, size=15)
+    for i, t in enumerate(["Sydney", "Canberra", "Perth", "Melbourne"]): w.button(20 + (i % 2) * 240, 142 + (i // 2) * 44, 230, t, h=36)
+    w.dyn(20, 238, 130, "Pontszám: 2")
     return w
 
 if __name__ == "__main__":

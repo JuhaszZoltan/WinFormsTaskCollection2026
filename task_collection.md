@@ -62,7 +62,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 | 04 | Adat fájlból: Load, FormClosing, class, List | lektorálásra vár |
 | 05 | Átméretezhető ablak: Anchor, Dock, TableLayoutPanel | lektorálásra vár |
 | 06 | Táblázat: DataGridView | lektorálásra vár |
-| 07 | Idő, csúszka, kép: Timer, TrackBar, PictureBox | tervezett |
+| 07 | Idő, csúszka, kép: Timer, TrackBar, PictureBox | lektorálásra vár |
 | 08 | Menü, párbeszédablak, több Form | tervezett |
 | Extra A | Játékok | tervezett |
 
@@ -2173,7 +2173,7 @@ biciklit megpumpálni
 >     Path.Combine(AppContext.BaseDirectory, "data", "default_tasks.txt");
 > ```
 >
-> Miért **`static readonly`**, és miért nem `const`? A `const` értékét már fordításkor ismerni kell (csak literál lehet, például `"tasks.txt"`). Az `AppContext.BaseDirectory` értéke viszont csak futáskor derül ki. A `static readonly` mező a program indulásakor egyszer kap értéket, utána nem változtatható: ugyanazt a célt szolgálja, mint a `const`.
+> Miért **`static readonly`**, és miért nem `const`? A `const` értékét már fordításkor ismerni kell (ilyen a literál, például `"tasks.txt"`). Az `AppContext.BaseDirectory` értéke viszont csak futáskor derül ki. A `static readonly` mező futáskor kap értéket, egyszer, legkésőbb az osztály első használatakor, utána nem változtatható: ugyanazt a célt szolgálja, mint a `const`.
 
 > **Új elem: a felhasználói adatmappa**
 >
@@ -2216,6 +2216,7 @@ biciklit megpumpálni
 | Megnyitod a projekt `data\default_tasks.txt` fájlját | változatlan, 3 sor |
 | Megnézed a `bin\Debug\net10.0-windows\data` mappát | ott a `default_tasks.txt` másolata |
 | Kijelölöd a `matek házi: 23/4`-et, *Kész*, majd újraindítod | már nincs a listában |
+| Minden teendőt késznek jelölsz, bezárod, újraindítod | üres lista, `0 teendő`: a felhasználói fájl létezik, csak üres, ezért nem az alaplista jön vissza |
 | Törlöd a `%LocalAppData%\TodoGUI\tasks.txt`-t, és elindítod | újra a 3 alapteendő |
 | Parancssorban, a projekt mappájából: `dotnet run` | a program ugyanígy működik (a régi `..\..\..\` úttal itt nem találná a fájlt) |
 | Release módban fordítod és indítod | ugyanígy működik |
@@ -2909,7 +2910,7 @@ id,name,birth_date,class,zip,city,street
 > }
 > ```
 >
-> - Amíg a cella hibás, a felhasználó más mezőbe sem tud lépni, és az ablakot sem tudja bezárni. Ezért mindig írd ki, mi a baj, és hogyan lehet visszalépni.
+> - Amíg a cella hibás, a felhasználó más mezőbe sem tud lépni, és az ablakot sem tudja bezárni. Ezért mindig írd ki, mi a baj, és hogyan lehet visszalépni. Itt az állapotsor jobb, mint az üzenetablak: minden kilépési kísérletnél felugrana.
 > - Az oszlop alapból nem tudja, hogy számok vannak benne: szerkesztés után a cella értéke **szöveg** lenne (`"4"`), a többié szám, és ekkor a fejlécre kattintva a rendezés hibával leáll. Add meg az oszlop típusát a konstruktorban, az `InitializeComponent();` után:
 >
 > ```csharp
@@ -2921,7 +2922,7 @@ id,name,birth_date,class,zip,city,street
 1. Írj egy `Elective` osztályt (`Name`, `Subject`, `Grade`). Induláskor töltsd be a fájlt egy listába, és töltsd fel a három ComboBoxot (minden érték csak egyszer).
 2. Bal oldalt a kiválasztott tantárgy jelentkezői láthatók az osztályzatukkal, jobb oldalt a kiválasztott tanuló tantárgyai. Mindkét táblázat ugyanabból a listából dolgozik.
 3. A bal oldali táblázatban az osztályzat átírható. Csak 1 és 5 közötti egész szám fogadható el. Sikeres módosításkor a listában lévő objektum is változik (a sor `Tag`-jéből tudod, melyik), a fájl mentődik, és **frissül a jobb oldali táblázat** is. Az állapot: `Hegedűs Ilona, matematika: 3`.
-4. *Rögzít*: ha a név vagy a tantárgy üres, vagy a tanuló erre a tantárgyra már jelentkezett, hibaüzenet. Különben az új jelentkezés bekerül a listába és a fájlba, az új név vagy tantárgy a ComboBoxokba is, és mindkét táblázat frissül. A már kiválasztott tantárgy és tanuló kiválasztva marad.
+4. *Rögzít*: ha a név vagy a tantárgy üres, ha vessző van bennük (mint a 6.3-ban: szétesne tőle a CSV-sor, és a program a következő induláskor kivétellel állna le), vagy ha a tanuló erre a tantárgyra már jelentkezett, hibaüzenet. Különben az új jelentkezés bekerül a listába és a fájlba, az új név vagy tantárgy a ComboBoxokba is, és mindkét táblázat frissül. A már kiválasztott tantárgy és tanuló kiválasztva marad.
 
 **Ellenőrizd:**
 
@@ -2936,7 +2937,8 @@ id,name,birth_date,class,zip,city,street
 | `3`, Enter | jobb oldalt a matematika is `3`, a fájlban `Hegedűs Ilona,matematika,3` |
 | Rákattintasz a bal oldali *Osztályzat* fejlécre | rendez, nincs hibaüzenet |
 | Rögzíted: `Vadas Csongor`, `kémia`, 4 | a tantárgyak között ott a `kémia`, a tanulók között `Vadas Csongor` |
-| Ugyanezt még egyszer | `Vadas Csongor már jelentkezett erre: kémia.` |
+| Rögzítenéd: `Kiss, Béla`, `kémia`, 3 | `A névben és a tantárgyban nem lehet vessző!`, a fájl nem változik |
+| Az előző jelentkezést (`Vadas Csongor`, `kémia`) még egyszer | `Vadas Csongor már jelentkezett erre: kémia.` |
 
 **Továbbfejlesztési lehetőségek:**
 
@@ -2982,7 +2984,7 @@ id,name,birth_date,class,zip,city,street
 | `dgvCountries` | DataGridView | Dock: `Fill`; **oszlopot ne adj hozzá**; ReadOnly: `False`, a többi, mint a 6.1-ben |
 | `lblSummary` | Label | Dock: `Bottom`; AutoSize: `False`; Height: `26`; BorderStyle: `FixedSingle` |
 
-**Adatfájl:** `countries.csv` (UTF-8, fejléccel, `,` elválasztóval), 45 ország. Oszlopok: `name`, `capital`, `area` (km², tizedesponttal), `population`, `eu_member` (`true` vagy `false`).
+**Adatfájl:** `countries.csv` (UTF-8, fejléccel, `,` elválasztóval), 45 ország. Oszlopok: `name`, `capital`, `area` (km², tizedesponttal), `population`, `eu_member` (`true` vagy `false`). Az Ázsiába is átnyúló országok (például Oroszország és Törökország) nincsenek benne, az EU-tag Ciprus igen.
 
 > **Új elem: adatkötés a `DataSource` tulajdonsággal**
 >
@@ -3032,3 +3034,430 @@ id,name,birth_date,class,zip,city,street
 - Negatív lakosságot most elfogad a program. Javítsd a 6.4-ben tanult `CellValidating` eseménnyel.
 - Legyen új oszlop a népsűrűséggel (fő/km²). Nem kell hozzá új adat: írj a `Country` osztályba egy csak olvasható tulajdonságot: `public double Density => Population / Area;`. A táblázat ebből is oszlopot készít.
 - Rendezés: egy ComboBoxban válassza ki a felhasználó, mi szerint rendezzen a program (név, terület, lakosság). A listát rendezd (`List<T>.Sort`), aztán add újra a táblázatnak.
+
+---
+
+# 07 – Idő, csúszka, kép: Timer, TrackBar, PictureBox
+
+| | |
+|---|---|
+| **Témakör** | érték beállítása csúszkával: TrackBar; kép megjelenítése: PictureBox; ismétlődő művelet: Timer; időmérés: Stopwatch; hátralévő idő: ProgressBar |
+| **Előfeltétel** | CLI-ben: [szövegfájl olvasása](https://learn.microsoft.com/troubleshoot/developer/visualstudio/csharp/language-compilers/read-write-text-file) (`StreamReader`), [osztály](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/classes) (`class`, konstruktor, tulajdonságok), [lista](https://learn.microsoft.com/dotnet/csharp/tour-of-csharp/tutorials/list-collection) (`List<T>`), [véletlenszám](https://learn.microsoft.com/dotnet/fundamentals/runtime-libraries/system-random) (`Random`), [időtartam](https://learn.microsoft.com/dotnet/api/system.timespan) (`TimeSpan`) |
+| **Becsült idő** | kb. 8 tanóra |
+
+Eddig minden akkor történt, amikor a felhasználó csinált valamit: kattintott, gépelt, kiválasztott. Ebben a fejezetben a programod **magától is** csinál valamit: másodpercenként frissít egy kijelzést, arrébb tesz egy gombot, vagy lezár egy kérdést, mert letelt az idő.
+
+Ehhez nem kell ciklus. Egy `while (true)` az eseménykezelőben lefagyasztaná az ablakot: amíg a metódusod fut, a program nem rajzol, és a kattintásokra sem válaszol. A **Timer** ehelyett megadott időközönként eseményt küld, te pedig egy rövid eseménykezelőben megteszed a következő lépést.
+
+---
+
+## 7.1 Színkeverő
+
+**Cél:** három csúszkával kevered ki a színt pirosból, zöldből és kékből, a negyedikkel a színminta méretét állítod. A szín kódja is megjelenik, úgy, ahogy egy weblap stíluslapjába beírnád.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_color_mixer.svg -->
+```text
+┌─ Színkeverő ─────────────────────────────────────────────────────┐
+│                                                                  │
+│  Piros:  ──▼─────────────────────  «30»        ┌──────────────┐  │
+│  Zöld:   ────────────▼───────────  «144»       │              │  │  ← Panel, a háttere a kevert szín
+│  Kék:    ───────────────────────▼  «255»       │              │  │
+│  Méret:  ───────────▼────────────  «120 px»    └──────────────┘  │
+│                                                «#1E90FF»         │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmColorMixer` | Form | Text: `Színkeverő` |
+| `trkRed`, `trkGreen`, `trkBlue` | TrackBar | Minimum: `0`, Maximum: `255`, TickFrequency és LargeChange: `16`; Value: `30`, `144`, `255` |
+| `trkSize` | TrackBar | Minimum: `50`, Maximum: `200`, TickFrequency és LargeChange: `10`; Value: `120` |
+| `lblRed`, `lblGreen`, `lblBlue`, `lblSize` | Label | a csúszkák mellett, az aktuális érték |
+| `pnlColor` | Panel | Size: `120; 120`; BorderStyle: `FixedSingle`; jobbra és lefelé legyen hely 200 pixelig |
+| `lblCode` | Label | a színminta legnagyobb mérete alatt |
+
+> **Új elem: TrackBar**
+>
+> - A TrackBar egy csúszka: a felhasználó a `Minimum` és a `Maximum` közötti egész számot állít be vele, ez a `Value`. A Maximumot állítsd be előbb, mert a Value nem lehet nagyobb nála.
+> - Egérrel húzható, de billentyűzettel is kezelhető: a nyilak a `SmallChange`, a PageUp és a PageDown a `LargeChange` értékével mozdítja. A `TickFrequency` a skála beosztása.
+> - Az eseménye a **`ValueChanged`**: minden elmozdításkor lefut, húzás közben folyamatosan, és akkor is, ha kódból állítod át az értéket.
+> - Mind a négy csúszka ugyanazt a frissítést kéri, ezért elég egyetlen metódus, ami az **összes** csúszkából kiolvassa az értéket, és mindent újra beállít. Így nem kell azzal foglalkoznod, melyik mozdult el.
+> - A színkód tizenhatos számrendszerben írja le a három összetevőt, mindegyiket két jeggyel. Az `X2` formátum éppen ezt csinálja:
+>
+> ```csharp
+> int value = 30;
+> string hex = $"{value:X2}";     // "1E"
+> ```
+
+**Működés:**
+
+1. Írj egy `ShowColor` metódust: a három csúszkából `Color.FromArgb(…)` színt készít, és ez lesz a Panel háttere. Kiírja a csúszkák értékét, a méretet (`120 px`) és a színkódot (`#1E90FF`).
+2. A méretcsúszka a Panel méretét állítja: `pnlColor.Size = new Size(…, …);`, a szélesség és a magasság mindig egyenlő.
+3. A metódust mind a négy csúszka `ValueChanged` eseménye hívja meg. Hívd meg a konstruktorban is, hogy induláskor már jó értékek látszódjanak.
+
+**Ellenőrizd:**
+
+| Piros | Zöld | Kék | Elvárt szín | Elvárt kód |
+|---|---|---|---|---|
+| 30 | 144 | 255 | kék (induláskor) | `#1E90FF` |
+| 255 | 165 | 0 | narancssárga | `#FFA500` |
+| 0 | 0 | 0 | fekete | `#000000` |
+| 255 | 255 | 255 | fehér | `#FFFFFF` |
+
+Próbáld ki a méretcsúszka két végét is: 50-nél és 200-nál se lógjon a színminta másik vezérlőre.
+
+**Továbbfejlesztési lehetőségek:**
+
+- *Másol* gomb: a színkód a vágólapra kerül (`Clipboard.SetText(lblCode.Text);`).
+- *Véletlen szín* gomb. Figyeld meg, hogy elég a csúszkák értékét átállítani: a többi magától frissül.
+- A felhasználó a kódot is beírhassa egy TextBoxba, és a csúszkák álljanak be hozzá. A `Convert.ToInt32("1E", 16)` a tizenhatos számrendszerből alakít át.
+
+---
+
+## 7.2 Smiley
+
+**Cél:** egy smiley, ami kacsint, ha ráviszed az egeret, és elugrik, ha rákattintasz. Nevet is adhatsz neki.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_smiley.svg -->
+```text
+┌─ Smiley ─────────────────────────────────────┐
+│                                              │
+│  A smiley neve: [név                  ]      │
+│  ┌────────────────────────────────────────┐  │
+│  │                                        │  │  ← Panel: ezen belül ugrál
+│  │                .-""""-.                │  │
+│  │               /  o  o  \               │  │  ← PictureBox
+│  │               \  \__/  /               │  │
+│  │                '-....-'                │  │
+│  │                                        │  │
+│  └────────────────────────────────────────┘  │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmSmiley` | Form | Text: `Smiley` |
+| `txtName` | TextBox | |
+| `pnlField` | Panel | kb. 420 × 310 pixel; BorderStyle: `FixedSingle` |
+| `picSmiley` | PictureBox | a Panelen; Size: `100; 100`; SizeMode: `Zoom` |
+
+**Adatfájl:** `smiley_open.png` és `smiley_wink.png`, átlátszó hátterű képek. Másold őket a projekt `data` mappájába.
+
+> **Új elem: PictureBox**
+>
+> - A PictureBox képet mutat, ez az `Image` tulajdonsága. A képet fájlból is betöltheted:
+>
+> ```csharp
+> private readonly Image openImage = Image.FromFile(OpenFileName);
+> ```
+>
+> - A két képet **egyszer** töltsd be, mezőbe, induláskor. Utána csak a `picSmiley.Image` értékét cseréled a kettő között. Ha minden egérmozdulatnál a fájlból olvasnád, az lassú és pazarló lenne.
+> - A `SizeMode` mondja meg, hogyan fér el a kép: a `Zoom` a vezérlő méretére kicsinyíti vagy nagyítja, és az arányait megtartja. Az alapértelmezett `Normal` a bal felső sarokból kiindulva levágja, ami nem fér ki.
+> - Az egéreseményei ugyanazok, mint a gombnak (1.2): `MouseEnter`, `MouseLeave`, `Click`.
+> - Ha a kép nincs a megadott helyen, az `Image.FromFile` kivételt dob. Amíg a program fut, a képfájl foglalt: nem lehet törölni vagy átnevezni.
+
+> **Új elem: vezérlő mozgatása**
+>
+> A vezérlő helye a `Location`: a bal felső sarkának távolsága annak a **bal felső sarkától, amin van** (itt a Panelétől). Új helyet így adsz neki:
+>
+> ```csharp
+> picSmiley.Location = new Point(x, y);
+> ```
+>
+> Hogy ne lógjon ki, `x` legfeljebb a Panel belső szélessége (`pnlField.ClientSize.Width`) mínusz a kép szélessége lehet, `y` ugyanígy a magassággal.
+
+**Működés:**
+
+1. Induláskor a smiley szeme nyitva van.
+2. Ha az egér **ráér**, kacsint. Ha **elhagyja**, újra kinyitja a szemét.
+3. **Kattintásra** véletlen helyre ugrik a Panelen belül, és sosem lóg ki belőle.
+4. Ha a TextBoxban van név, a háttere világoszöld, és a címsor `Smiley: Berci`. Ha üres, vagy csak szóköz van benne, a háttere fehér, a címsor `Smiley`.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Ráviszed az egeret a smiley-ra, aztán elviszed róla | kacsint, majd kinyitja a szemét |
+| Rákattintasz | elugrik, és kinyitja a szemét, mert az egér már nem rajta van |
+| Legalább húszszor rákattintasz | egyszer sem lóg ki a Panelből |
+| A névhez beírod: `Berci` | világoszöld háttér, `Smiley: Berci` |
+| Kitörlöd a nevet | fehér háttér, `Smiley` |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Rajzolj egy harmadik képet (például meglepett arcot), és jelenjen meg arra az időre, amíg az egérgomb le van nyomva (`MouseDown`, `MouseUp`).
+- A Form `KeyDown` eseményével a nyilakkal is lehessen mozgatni a smiley-t. Előbb állítsd a Form `KeyPreview` tulajdonságát `True`-ra. Ügyelj rá, hogy a Panel szélén megálljon.
+
+---
+
+## 7.3 Stopper
+
+**Cél:** egy stopper indítással, megállítással, nullázással és részidőkkel. Kiderül, mi a különbség aközött, hogy a program **mikor frissíti** a kijelzőt, és hogy **mennyi idő telt el**.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_stopwatch.svg -->
+```text
+┌─ Stopper ────────────────────────────┐
+│                                      │
+│              «00:07.3»               │
+│                                      │
+│  (Megállít)  (Részidő)   (Nulláz)    │
+│  ┌────────────────────────────────┐  │
+│  │ 2. részidő: 00:05.8            │  │  ← a legutóbbi van legfelül
+│  │ 1. részidő: 00:02.4            │  │
+│  │                                │  │
+│  └────────────────────────────────┘  │
+│                                      │
+└──────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmStopwatch` | Form | Text: `Stopper` |
+| `lblTime` | Label | Text: `00:00.0`; nagy betű (pl. 28 pt); AutoSize: `False`; TextAlign: `MiddleCenter` |
+| `btnStartStop` | Button | Text: `Indít` |
+| `btnLap` | Button | Text: `Részidő`; Enabled: `False` |
+| `btnReset` | Button | Text: `Nulláz` |
+| `lstLaps` | ListBox | |
+| `tmrRefresh` | Timer | Interval: `100` |
+
+> **Új elem: Timer**
+>
+> - A Timer (*Toolbox → Components*) nem látszik az ablakon, ezért a designerben az ablak **alatti** sávba kerül. Ott kattints rá, ha a tulajdonságait állítanád.
+> - Az `Interval` ezredmásodpercben adja meg, milyen gyakran fusson le a **`Tick`** eseménye. Az 1000 egy másodperc. A 0 hibát okoz.
+> - A `Start()` és a `Stop()` ugyanaz, mint az `Enabled` tulajdonság `true` és `false` értéke. Alapból áll.
+> - A Tick ugyanolyan esemény, mint a Click: akkor fut le, amikor a program éppen nem csinál mást. Ezért legyen **rövid**, és ne várakozz benne (`Thread.Sleep`), mert addig az egész ablak áll.
+
+> **Új elem: időmérés Stopwatch-csal**
+>
+> A Timer nem óra. Ha a program éppen foglalt, a közben esedékes Tickek **elvesznek**, és egyébként is csak nagyjából tartják az időközt (kb. 55 ezredmásodperces pontossággal). Ha a Tickeket számolnád, a stoppered késne. Az eltelt időt a `Stopwatch` méri pontosan, a Timer csak a kijelzőt frissíti:
+>
+> ```csharp
+> private readonly Stopwatch stopwatch = new();   // a fájl elejére: using System.Diagnostics;
+>
+> private void TmrRefresh_Tick(object? sender, EventArgs e)
+> {
+>     lblTime.Text = stopwatch.Elapsed.ToString("mm\\:ss\\.f");
+> }
+> ```
+>
+> A `Start()` folytatja a mérést, a `Stop()` megállítja, a `Reset()` megállítja és nullázza, a `Restart()` nullázza és elindítja. Az `IsRunning` mutatja, hogy jár-e. Az `Elapsed` típusa `TimeSpan`; a formátumban a kettőspont és a pont elé `\\` kell.
+
+**Működés:**
+
+1. *Indít*: a stopper elindul, a gomb felirata `Megállít` lesz. Újabb kattintásra megáll, a felirat újra `Indít`. Ha megint elindítod, onnan **folytatja**, ahol megállt.
+2. *Részidő*: az addig eltelt idő bekerül a lista **elejére**: `lstLaps.Items.Insert(0, …)`. Csak akkor kattintható, amikor a stopper jár.
+3. *Nulláz*: megállítja a stoppert, a kijelző `00:00.0`, a lista kiürül.
+4. Amíg a stopper áll, a Timer se járjon. A gombok állapotát és a kijelzőt egyetlen metódus állítsa be a `stopwatch.IsRunning` alapján.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod, és a telefonod stopperével együtt méred az 1 percet | a kettő egyezik |
+| Megállítod, vársz 5 másodpercet, újra elindítod | onnan folytatja, ahol megállt, az 5 másodperc nincs benne |
+| Két részidő, majd *Megállít* | a 2. részidő van felül, a *Részidő* gomb szürke |
+| *Nulláz*, miközben jár | megáll, `00:00.0`, üres lista, a felirat `Indít` |
+
+Próbáld ki azt is, mi történne, ha a Tickeket számolnád: egy `int ticks` mezőt növelj a Tickben, és írd ki a címsorba a tizedrészét. Pár perc alatt látszik az eltérés.
+
+**Továbbfejlesztési lehetőségek:**
+
+- A részidő mellett az is jelenjen meg, mennyi telt el az előző részidő óta.
+- Visszaszámláló: a felhasználó NumericUpDown-ban megadja a perceket, a kijelző visszafelé számol, a végén üzenetablak jelzi, hogy lejárt.
+- Egy óra fölött a kijelző újra nulláról indulna, mert a formátumban nincs óra. Oldd meg!
+
+---
+
+## 7.4 Ugráló gomb
+
+**Cél:** játék. A gomb véletlen helyekre ugrik, és 30 másodperced van, hogy minél többször elkapd. A sebességet csúszkával állítod.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_jumping_button.svg -->
+```text
+┌─ Ugráló gomb – találat: 3, hátravan: 21 mp ──────┐
+│                                                  │
+│  Sebesség: ─────▼───────────      (  Új játék  ) │
+│  [██████████████████████████████░░░░░░░░░░░░░░]  │  ← ProgressBar: a hátralévő idő
+│  ┌────────────────────────────────────────────┐  │
+│  │                                            │  │
+│  │                                            │  │
+│  │                         (Kapj el!)         │  │
+│  │                                            │  │
+│  └────────────────────────────────────────────┘  │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmJumpingButton` | Form | Text: `Ugráló gomb` |
+| `trkSpeed` | TrackBar | Minimum: `1`, Maximum: `10`, Value: `4` |
+| `btnStart` | Button | Text: `Új játék` |
+| `prgTimeLeft` | ProgressBar | Maximum: `30`, Value: `30` |
+| `pnlField` | Panel | kb. 520 × 320 pixel; BorderStyle: `FixedSingle` |
+| `btnTarget` | Button | a Panelen; Text: `Kapj el!`; Enabled: `False`; TabStop: `False` |
+| `tmrJump` | Timer | ezzel ugrik a gomb; az Intervalt kódból kapja |
+| `tmrGame` | Timer | Interval: `1000`; ezzel fogy az idő |
+
+> **Új elem: ProgressBar, és két Timer egyszerre**
+>
+> - A ProgressBar egy sáv, ami a `Value` arányában van kitöltve a `Minimum` és a `Maximum` között. A felhasználó nem tudja átállítani. Ha a Value kilépne a két határ közül, kivételt kapsz.
+> - Egy ablakon több Timer is járhat, mindegyik a saját tempójában. Itt az egyik a gombot mozgatja, a másik másodpercenként csökkenti a hátralévő időt. (Egy játékban a másodpercenkénti számolás elég pontos. Ha pontos idő kell, ott a Stopwatch, 7.3.)
+> - Az `Interval` futás közben is átállítható, a változás azonnal érvényes.
+
+> **Vigyázz: előbb állítsd le a Timert, aztán nyiss üzenetablakot!**
+>
+> A MessageBox megállítja a metódusodat, de a Timerek közben **tovább járnak**. Ha a végén előbb jön az üzenet és csak utána a `Stop()`, a következő Tick is a játék végét látja, és újabb üzenetablakot nyit, majd megint egyet. Ezért a `Stop()` mindig az üzenetablak elé kerüljön.
+
+**Működés:**
+
+1. *Új játék*: a találatok száma 0, a hátralévő idő 30 másodperc, elindul a két Timer. A `btnTarget` kattintható lesz, az *Új játék* gomb pedig a játék végéig nem.
+2. A gomb minden `tmrJump`-Tickre véletlen helyre ugrik a Panelen belül (mint a smiley a 7.2-ben).
+3. A csúszka 1-es állásában másodpercenként egyet ugrik, a 10-esben tízet. Az ugrások közötti idő: `1100 - trkSpeed.Value * 100` ezredmásodperc. Játék közben is átállítható.
+4. Minden találat egy pont, és a gomb azonnal elugrik. A találathoz a gomb **`MouseDown`** eseményét használd, ne a Clicket. (Egy gomb Clickje a szóköz lenyomására is lefut: aki egyszer elkapta a gombot, utána a szóközt nyomkodva gyűjthetné a pontokat.)
+5. A címsorban mindig látszódjon az állás: `Ugráló gomb – találat: 3, hátravan: 21 mp`.
+6. Ha lejárt az idő, mindkét Timer megáll, a gombok visszaállnak, és üzenetablak jelenik meg: `Lejárt az idő! Találatok száma: 3`.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Indítás előtt a *Kapj el!* gombra kattintasz | nem kattintható |
+| Elkapod a gombot | `találat: 1`, és a gomb azonnal máshol van |
+| Utána többször megnyomod a szóközt | a találatok száma nem változik |
+| Játék közben 1-esre, majd 10-esre állítod a csúszkát | a gomb lelassul, majd felgyorsul |
+| Kivárod a 30 másodpercet | **egyetlen** üzenetablak, a gomb nem ugrál tovább |
+| Új játék | 0 találat, 30 másodperc, tele van a sáv |
+
+Teszteléskor ne várd végig mindig a 30 másodpercet: állítsd át egy időre 5-re. (Ha a 30 egy konstansban van, ezt egy helyen kell átírnod.)
+
+**Továbbfejlesztési lehetőségek:**
+
+- Minden találat után legyen a gomb egy kicsit kisebb.
+- A Panelre kattintás mellélövés: egy pont levonás.
+- Rekordlista fájlban, névvel, a sebességgel együtt.
+
+---
+
+## 7.5 Kvíz
+
+**Cél:** kvízjáték fájlból vett kérdésekkel. Tíz kérdés, mindegyikre 20 másodperc, négy válaszlehetőség. A jó válasz zöld lesz, a rossz piros, a végén pedig megjelenik a pontszám és az összes gondolkodási idő.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_quiz.svg -->
+```text
+┌─ Kvíz ───────────────────────────────────────────────┐
+│                                                      │
+│  «3. kérdés / 10»                     (  Új játék  ) │
+│  [████████████████████████████████░░░░░░░░░░░░░░░░]  │  ← a kérdésre hátralévő idő
+│                                                      │
+│          «Melyik város Ausztrália fővárosa?»         │
+│                                                      │
+│  (       Sydney         )  (       Canberra       )  │  ← négy gomb egy Panelen
+│  (       Perth          )  (       Melbourne      )  │
+│                                                      │
+│  «Pontszám: 2»                                       │
+│                                                      │
+└──────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmQuiz` | Form | Text: `Kvíz` |
+| `lblProgress` | Label | Text: `Nyomd meg az Új játék gombot!` |
+| `btnStart` | Button | Text: `Új játék` |
+| `prgTimeLeft` | ProgressBar | Maximum: `20000` |
+| `lblQuestion` | Label | AutoSize: `False`, két sor is férjen bele; TextAlign: `MiddleCenter` |
+| `pnlAnswers` | Panel | Enabled: `False` |
+| `btnAnswer1` … `btnAnswer4` | Button | a `pnlAnswers` Panelen |
+| `lblPoints` | Label | Text: `Pontszám: 0` |
+| `tmrQuestion` | Timer | Interval: `100`; a hátralévő időt frissíti |
+| `tmrPause` | Timer | Interval: `1500`; ennyi ideig látszik a jó válasz |
+
+**Adatfájl:** `quiz_questions.csv` (UTF-8, fejléccel), 20 kérdés. Az elválasztó itt **pontosvessző**, mert a kérdésekben és a válaszokban vessző is van. A második oszlop mindig a jó válasz.
+
+```text
+question;correct;wrong1;wrong2;wrong3
+Hány bitből áll egy bájt?;8;4;10;16
+C#-ban int a = 7, b = 2 mellett mennyi a / b?;3;3,5;4;1
+…
+```
+
+> **Új elem: keverés, gombok tömbben**
+>
+> - Egy tömb elemeit a `Random.Shared.Shuffle(…)` véletlen sorrendbe teszi. Ha a kérdéseket megkevered, és mindig a soron következőt kérdezed, egy játékban egyik sem fordul elő kétszer:
+>
+> ```csharp
+> round = questions.ToArray();       // a lista elemei egy új tömbben
+> Random.Shared.Shuffle(round);
+> ```
+>
+> - A fájlban a jó válasz mindig az első, ezért a négy választ is keverd meg, mielőtt a gombokra kerülnek.
+> - A négy gombot tedd egy tömbbe a konstruktorban, az `InitializeComponent();` után: `answerButtons = [btnAnswer1, btnAnswer2, btnAnswer3, btnAnswer4];`. Így a feliratokat, a színeket és a feliratkozást is ciklussal állíthatod be.
+> - A gomb színezése után az eredeti kinézetet a `button.UseVisualStyleBackColor = true;` adja vissza.
+
+> **Új elem: várakozás Timerrel**
+>
+> Válasz után a játékosnak másfél másodpercig látnia kell a színeket, csak azután jön a következő kérdés. A `Thread.Sleep(1500)` lefagyasztaná az ablakot, és a színek ki sem rajzolódnának. Indíts inkább egy külön Timert. A Timer **ismétel**, ezért ha csak egyszer kell, a Tick első sora állítsa le:
+>
+> ```csharp
+> private void TmrPause_Tick(object? sender, EventArgs e)
+> {
+>     tmrPause.Stop();
+>     // … a következő kérdés, vagy a játék vége …
+> }
+> ```
+
+**Működés:**
+
+1. Írj egy `Question` osztályt: a kérdés szövege, a jó válasz és a négy válasz tömbje. A konstruktora egy fájlsorból dolgozik. Induláskor töltsd be az összes kérdést.
+2. *Új játék*: a kérdések összekeverednek, a pontszám és az összes idő nulla, megjelenik az első kérdés. A játék végéig az *Új játék* gomb nem kattintható.
+3. Új kérdésnél: a gombok visszakapják az eredeti színüket és az új válaszokat, a sáv tele van, a `Stopwatch` nulláról indul, a Panel engedélyezett, és elindul a `tmrQuestion`.
+4. A `tmrQuestion` Tickje a hátralévő időt mutatja: 20 000 mínusz a Stopwatch `ElapsedMilliseconds` értéke. Ha elfogyott, a kérdés lezárul, pont nem jár érte.
+5. Válasznál: ha jó, nő a pontszám; ha rossz, a megnyomott gomb piros lesz (`Color.LightCoral`). Utána a kérdés lezárul.
+6. **Lezárás**, akár válasz miatt, akár az idő miatt, egyetlen metódusban: megáll a Timer és a Stopwatch, a mért idő hozzáadódik az összeshez, a Panel letiltódik, a jó válasz gombja zöld (`Color.LightGreen`), és elindul a `tmrPause`.
+7. A tizedik kérdés után üzenetablak: `10 kérdésből 8 jó válasz, 47,3 mp alatt.` Ebben az időben csak a gondolkodás van benne, a szünetek nem.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Jó választ adsz | zöld gomb, `Pontszám: 1`, másfél másodperc múlva új kérdés, színek nélkül |
+| Rossz választ adsz | a tiéd piros, a jó zöld, a pontszám nem nő |
+| A szünetben rákattintasz egy másik válaszra | nem történik semmi |
+| 20 másodpercig nem válaszolsz | a jó válasz zöld lesz, és jön a következő kérdés |
+| Végigjátszod a tíz kérdést | mind különböző; a végén egy üzenetablak |
+| Új játék | más sorrend, nulláról indul a pontszám és az idő |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Gyorsasági pont: a jó válasz annál többet ér, minél több idő volt hátra.
+- *Felező* gomb: játékonként egyszer két rossz választ letilt.
+- A játék végén egy ListBoxban jelenjenek meg az elrontott kérdések a jó válasszal.
+- Írj saját kérdéseket abból a tantárgyból, amelyikből dolgozatra készülsz!
