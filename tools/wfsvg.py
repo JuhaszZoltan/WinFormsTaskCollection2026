@@ -140,6 +140,32 @@ class W:
         cy = y
         for r in rows[:-1]:
             cy += r; self.a(f'<path d="M{x} {cy} H{x+W_}"{d}/>')
+    def table(self, x, y, cols, head, rows, h, right=(), checks=(), selected=None, row_h=22):
+        """DataGridView: fejléc + sorok; right: jobbra igazított, checks: jelölőnégyzetes oszlopok indexe"""
+        W_ = sum(cols); self.used(x, y, W_, h); y = self.Y(y)
+        self.a(f'<rect x="{x}" y="{y}" width="{W_}" height="{h}" fill="{RO}" stroke="{LINE}" stroke-width="1"/>')
+        self.a(f'<rect x="{x}" y="{y}" width="{W_}" height="{row_h}" fill="{SOFT}" stroke="{LINE}" stroke-width="1"/>')
+        for r, row in enumerate(rows):
+            ry = y + row_h * (r + 1)
+            self.a(f'<rect x="{x}" y="{ry}" width="{W_}" height="{row_h}" fill="{ACC_SOFT if r == selected else WHITE}" stroke="{LINE}" stroke-width="0.7"/>')
+        cx = x
+        for c, cw in enumerate(cols):
+            if c: self.a(f'<path d="M{cx} {y} V{y + row_h * (len(rows) + 1)}" stroke="{LINE}" stroke-width="0.7"/>')
+            for r, row in enumerate([head] + list(rows)):
+                ty = y + row_h * r + 15.5; cell = row[c]
+                if r and c in checks and cell != "…":
+                    bx, by = cx + cw / 2 - 6, y + row_h * r + 5
+                    self.a(f'<rect x="{bx}" y="{by}" width="12" height="12" rx="2" fill="{WHITE}" stroke="{INK}" stroke-width="1.1"/>')
+                    if cell: self.a(f'<path d="M{bx+2.5} {by+6.5} l2.8 2.8 l4.6 -5.5" fill="none" stroke="{ACC}" stroke-width="1.9"/>')
+                elif r and c in right: self.text(cx + cw - 7, ty, cell, size=12.5, anchor="end")
+                else: self.text(cx + 7, ty, cell, size=12.5, weight=600 if r == 0 else 400)
+            cx += cw
+    def date(self, x, y, w, s, disabled=False):          # DateTimePicker
+        y0 = self.Y(y)
+        self.textbox(x, y, w, s, readonly=disabled)
+        bx = x + w - 21
+        self.a(f'<rect x="{bx}" y="{y0+6}" width="13" height="12" rx="1.5" fill="none" stroke="{MUTED}" stroke-width="1.2"/>')
+        self.a(f'<path d="M{bx} {y0+10} h13 M{bx+4} {y0+4} v4 M{bx+9} {y0+4} v4" stroke="{MUTED}" stroke-width="1.2"/>')
     def side(self, y, s, to=None, elbow=False):   # megjegyzés az ablak jobb oldalán; to: a vezérlő pontja, ahová a nyíl mutat
         self.sides.append((y, s, to, elbow))       # elbow: a nyíl vízszintesen indul, majd függőlegesen ér célba
     def foot(self, x, s, to=None):    # megjegyzés az ablak alatt; to: a nyíl célpontja
@@ -470,6 +496,65 @@ def tableform():
     w.side(pad + 108 + rows[3] + 23, "5. sor: AutoSize")
     w.foot(pad + c0 / 2, "1. oszlop: AutoSize")
     w.foot(pad + c0 + c1 / 2, "2. oszlop: Percent 100%")
+    return w
+
+# ---------- 06. fejezet ----------
+_PUPILS = [["Nemes Kinga", "07248945687"], ["Cseke Dalma", "07337590148"], ["Deák Nóra", "04423224617"], ["…", "…"]]
+@fig
+def students_by_city():
+    w = W("Tanulók településenként")
+    w.label(20, 16, "Település:"); w.combo(100, 12, 180, "település")
+    w.table(20, 52, [210, 170], ["Név", "Azonosító"], _PUPILS, 132)
+    w.dyn(20, 198, 160, "Vác: 4 tanuló")
+    return w
+def _card(w, edit):
+    w.label(20, 16, "Település:"); w.combo(100, 12, 170, "település")
+    w.table(20, 52, [140, 116], ["Név", "Azonosító"], _PUPILS, 176 if edit else 132, selected=0)
+    w.group(300, 16, 336, 232 if edit else 212, "Tanuló adatai")
+    rows = [("Azonosító:", [(150, "azonosító", True)]), ("Név:", [(210, "név", not edit)]), ("Született:", None),
+            ("Osztály:", [(70, "osztály", not edit)]), ("Irsz., település:", [(54, "irsz.", not edit), (150, "település", not edit)]),
+            ("Utca, házszám:", [(210, "utca, házszám", not edit)])]
+    step = 30 if edit else 32
+    for i, (cap, fields) in enumerate(rows):
+        y = 30 + i * step
+        w.label(314, y + 4, cap); x = 414
+        if fields is None: w.date(x, y, 210, "dátum", disabled=not edit); continue
+        for fw, role, ro in fields: w.textbox(x, y, fw, role, readonly=ro); x += fw + 6
+    if edit:
+        w.check(314, 214, "az azonosító is változik"); w.button(486, 210, 138, "Módosítás mentése")
+    w.dyn(20, 236 if edit else 206, 250, "Nemes Kinga adatai elmentve." if edit else "Nemes Kinga adatai")
+    return w
+@fig
+def student_card():
+    return _card(W("Tanulói adatlap"), False)
+@fig
+def student_editor():
+    return _card(W("Tanulók adatainak kezelése"), True)
+@fig
+def electives():
+    w = W("Fakultáció")
+    w.group(16, 12, 300, 196, "Tantárgy szerint"); w.combo(28, 26, 276, "tantárgy")
+    w.table(28, 60, [186, 90], ["Tanuló", "Osztályzat"], [["Hegedűs Ilona", "2"], ["Halmos Miklós", "4"], ["Nemes Kinga", "5"]], 134)
+    w.group(330, 12, 300, 196, "Tanuló szerint"); w.combo(342, 26, 276, "tanuló")
+    w.table(342, 60, [186, 90], ["Tantárgy", "Osztályzat"], [["matematika", "2"], ["történelem", "3"], ["informatika", "5"]], 134)
+    w.group(16, 226, 614, 48, "Új jelentkezés")
+    w.label(28, 240, "Név:"); w.textbox(62, 238, 150, "név")
+    w.label(224, 240, "Tantárgy:"); w.combo(288, 238, 120, "tantárgy")
+    w.label(420, 240, "Osztályzat:"); w.numeric(494, 238, 44, "5"); w.button(550, 236, 70, "Rögzít")
+    w.dyn(16, 286, 400, "Hegedűs Ilona, matematika: 3")
+    w.note(28, 172, "az Osztályzat oszlop szerkeszthető"); w.note(342, 172, "csak olvasható")
+    return w
+@fig
+def countries():
+    cw, ch = 620, 270
+    w = W("Európa országai", client=(cw, ch))
+    w.strip(0, 0, cw, 46)
+    w.label(12, 13, "Keresés:"); w.textbox(74, 11, 290, "ország vagy főváros részlete"); w.check(380, 14, "csak EU-tagok"); w.button(cw - 102, 9, 90, "Keres")
+    w.table(0, 46, [150, 140, 125, 135, 70], ["Ország", "Főváros", "Terület (km²)", "Lakosság (fő)", "EU-tag"],
+            [["Albánia", "Tirana", "28 748", "2 794 000", False], ["Andorra", "Andorra la Vella", "468", "80 000", False],
+             ["Ausztria", "Bécs", "83 878", "9 155 000", True], ["Belarusz", "Minszk", "207 600", "9 156 000", False],
+             ["Belgium", "Brüsszel", "30 528", "11 764 000", True], ["…", "…", "…", "…", "…"]], ch - 46 - 26, right=(2, 3), checks=(4,))
+    w.status(0, ch - 26, cw, 26, "45 ország, összesen 605 024 764 lakos")
     return w
 
 if __name__ == "__main__":

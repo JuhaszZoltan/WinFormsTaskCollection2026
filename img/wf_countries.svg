@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 300" width="620" height="300" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#14506b"/></marker></defs>
+<rect x="0.75" y="0.75" width="618.5" height="298.5" rx="7" fill="#ffffff" stroke="#1b2330" stroke-width="1.5"/>
+<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H612.25 a7 7 0 0 1 7 7 V30 H0.75 z" fill="#f3f5f8"/>
+<path d="M0.75 30 H619.25" stroke="#1b2330" stroke-width="1"/>
+<text x="14" y="20" font-size="13" font-weight="600" fill="#1b2330">Európa országai</text>
+<path d="M594 11 l8 8 M602 11 l-8 8" stroke="#5d6878" stroke-width="1.4"/>
+<rect x="568" y="11" width="8" height="8" fill="none" stroke="#5d6878" stroke-width="1.3"/>
+<path d="M542 19 h8" stroke="#5d6878" stroke-width="1.4"/>
+<clipPath id="cl"><rect x="0.75" y="30" width="618.5" height="269.25" rx="0"/></clipPath>
+<g clip-path="url(#cl)">
+<g transform="translate(0.0 0.0)">
+<rect x="0" y="30" width="620" height="46" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1"/>
+<text x="12.0" y="58.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Keresés:</text>
+<rect x="74" y="41" width="290" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="81.0" y="57.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">ország vagy főváros részlete</text>
+<rect x="380" y="46" width="13" height="13" rx="2" fill="#ffffff" stroke="#1b2330" stroke-width="1.2"/>
+<text x="401.0" y="57.5" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">csak EU-tagok</text>
+<rect x="518" y="39" width="90" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="563.0" y="57.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Keres</text>
+<rect x="0" y="76" width="620" height="198" fill="#e9ecf1" stroke="#8c97a6" stroke-width="1"/>
+<rect x="0" y="76" width="620" height="22" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1"/>
+<rect x="0" y="98" width="620" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="0" y="120" width="620" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="0" y="142" width="620" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="0" y="164" width="620" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="0" y="186" width="620" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="0" y="208" width="620" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="7.0" y="91.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Ország</text>
+<text x="7.0" y="113.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Albánia</text>
+<text x="7.0" y="135.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Andorra</text>
+<text x="7.0" y="157.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Ausztria</text>
+<text x="7.0" y="179.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Belarusz</text>
+<text x="7.0" y="201.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Belgium</text>
+<text x="7.0" y="223.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">…</text>
+<path d="M150 76 V230" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="157.0" y="91.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Főváros</text>
+<text x="157.0" y="113.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Tirana</text>
+<text x="157.0" y="135.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Andorra la Vella</text>
+<text x="157.0" y="157.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Bécs</text>
+<text x="157.0" y="179.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Minszk</text>
+<text x="157.0" y="201.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Brüsszel</text>
+<text x="157.0" y="223.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">…</text>
+<path d="M290 76 V230" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="297.0" y="91.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Terület (km²)</text>
+<text x="408.0" y="113.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">28 748</text>
+<text x="408.0" y="135.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">468</text>
+<text x="408.0" y="157.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">83 878</text>
+<text x="408.0" y="179.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">207 600</text>
+<text x="408.0" y="201.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">30 528</text>
+<text x="408.0" y="223.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">…</text>
+<path d="M415 76 V230" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="422.0" y="91.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Lakosság (fő)</text>
+<text x="543.0" y="113.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">2 794 000</text>
+<text x="543.0" y="135.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">80 000</text>
+<text x="543.0" y="157.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">9 155 000</text>
+<text x="543.0" y="179.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">9 156 000</text>
+<text x="543.0" y="201.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">11 764 000</text>
+<text x="543.0" y="223.5" font-size="12.5" fill="#1b2330" text-anchor="end" font-weight="400">…</text>
+<path d="M550 76 V230" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="557.0" y="91.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">EU-tag</text>
+<rect x="579.0" y="103" width="12" height="12" rx="2" fill="#ffffff" stroke="#1b2330" stroke-width="1.1"/>
+<rect x="579.0" y="125" width="12" height="12" rx="2" fill="#ffffff" stroke="#1b2330" stroke-width="1.1"/>
+<rect x="579.0" y="147" width="12" height="12" rx="2" fill="#ffffff" stroke="#1b2330" stroke-width="1.1"/>
+<path d="M581.5 153.5 l2.8 2.8 l4.6 -5.5" fill="none" stroke="#14506b" stroke-width="1.9"/>
+<rect x="579.0" y="169" width="12" height="12" rx="2" fill="#ffffff" stroke="#1b2330" stroke-width="1.1"/>
+<rect x="579.0" y="191" width="12" height="12" rx="2" fill="#ffffff" stroke="#1b2330" stroke-width="1.1"/>
+<path d="M581.5 197.5 l2.8 2.8 l4.6 -5.5" fill="none" stroke="#14506b" stroke-width="1.9"/>
+<text x="557.0" y="223.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">…</text>
+<rect x="0" y="274" width="620" height="26" fill="#e6f0f4" stroke="#8c97a6" stroke-width="1"/>
+<text x="8.0" y="291.5" font-size="13" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">45 ország, összesen 605 024 764 lakos</text>
+</g>
+</g>
+<rect x="0.75" y="0.75" width="618.5" height="298.5" rx="7" fill="none" stroke="#1b2330" stroke-width="1.5"/>
+</svg>

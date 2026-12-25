@@ -61,7 +61,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 | 03 | Választás: CheckBox, RadioButton, GroupBox, ComboBox | másodvéleményre vár |
 | 04 | Adat fájlból: Load, FormClosing, class, List | lektorálásra vár |
 | 05 | Átméretezhető ablak: Anchor, Dock, TableLayoutPanel | lektorálásra vár |
-| 06 | Táblázat: DataGridView | tervezett |
+| 06 | Táblázat: DataGridView | lektorálásra vár |
 | 07 | Idő, csúszka, kép: Timer, TrackBar, PictureBox | tervezett |
 | 08 | Menü, párbeszédablak, több Form | tervezett |
 | Extra A | Játékok | tervezett |
@@ -500,6 +500,7 @@ A név két részből áll: **előtag** (kisbetűvel, a vezérlő típusa) + **a
 | CheckBox | `chk` | `chkBold` |
 | ComboBox | `cmb` | `cmbCurrency` |
 | DataGridView | `dgv` | `dgvStudents` |
+| DataGridView oszlopa | `col` | `colName` |
 | DateTimePicker | `dtp` | `dtpBirthDate` |
 | Form | `Frm` | `FrmMain`¹ |
 | GroupBox | `grp` | `grpDrinks` |
@@ -2373,3 +2374,493 @@ A TableLayoutPanel oszlopai és sorai:
 - A bejelentés kerüljön fájlba is: a `data\reports.csv` végére írj egy új sort (`new StreamWriter(FileName, append: true)`). A leírásban lehet sortörés és vessző is: ezeket cseréld szóközre és pontosvesszőre (`Replace`), különben szétesik a CSV.
 - Kerüljön a *Küldés* mellé egy *Törlés* gomb is. Egy cellába csak egy vezérlő fér: tegyél az utolsó sor 2. cellájába egy **FlowLayoutPanel**t (a vezérlőket egymás mellé sorolja), `FlowDirection = RightToLeft` beállítással, és abba a két gombot.
 - A Form `MaximumSize` tulajdonságával a legnagyobb méretet is korlátozhatod. Próbáld ki, mit csinál ilyenkor a teljes képernyő gomb.
+
+---
+
+# 06 – Táblázat: DataGridView
+
+| | |
+|---|---|
+| **Témakör** | adatok táblázatban: DataGridView, oszlopok és sorok, sor kiválasztása, adatok módosítása űrlapon és közvetlenül a cellában, adatkötés (data binding); dátum bevitele: DateTimePicker |
+| **Előfeltétel** | CLI-ben: [szövegfájl olvasása és írása](https://learn.microsoft.com/troubleshoot/developer/visualstudio/csharp/language-compilers/read-write-text-file) (`StreamReader`, `StreamWriter`), [osztály](https://learn.microsoft.com/dotnet/csharp/fundamentals/types/classes) (`class`, konstruktor, tulajdonságok, metódus), [lista](https://learn.microsoft.com/dotnet/csharp/tour-of-csharp/tutorials/list-collection) (`List<T>`), [bejárás](https://learn.microsoft.com/dotnet/csharp/fundamentals/statements/iteration) (`foreach`), [dátum](https://learn.microsoft.com/dotnet/standard/base-types/parsing-datetime) (`DateTime`, `ParseExact`), [mintaillesztés](https://learn.microsoft.com/dotnet/csharp/fundamentals/functional/pattern-matching) (`is`) |
+| **Becsült idő** | kb. 10 tanóra |
+
+A ListBox egy sorban egyetlen szöveget mutat. Ha egy elemnek több adata van (név, osztály, lakcím), azokat táblázatban érdemes megjeleníteni. Erre való a **DataGridView**: oszlopai és sorai vannak, a fejlécére kattintva rendez, és a cellái akár szerkeszthetők is.
+
+A fejezet végig ugyanarra a három gondolatra épül:
+
+- **Az adat a listában van, a táblázat csak mutatja.** A programod adatait továbbra is egy `List<T>` tárolja, a táblázat ennek egy nézete. Ha valami változik, előbb a listában módosítod, aztán frissíted a táblázatot.
+- **Egy sor egy objektum, egy oszlop egy tulajdonság.** A `Student` osztály egy példánya egy sor, a `Name` tulajdonsága a *Név* oszlop.
+- **Nem kell mindig minden adatot mutatni.** A táblázatban a legfontosabb egy-két oszlop van, a többi a kiválasztott sor adatlapján.
+
+---
+
+## 6.1 Tanulók településenként
+
+**Cél:** egy iskola tanulóinak adatai egy fájlban vannak. A felhasználó kiválaszt egy települést, a program pedig táblázatban mutatja az ott lakó tanulókat.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_students_by_city.svg -->
+```text
+┌─ Tanulók településenként ────────────────────────┐
+│                                                  │
+│  Település:  [település            ▼]            │
+│                                                  │
+│  ┌──────────────────────┬──────────────────────┐ │
+│  │ Név                  │ Azonosító            │ │
+│  ├──────────────────────┼──────────────────────┤ │
+│  │ Nemes Kinga          │ 07248945687          │ │
+│  │ Cseke Dalma          │ 07337590148          │ │
+│  │ ...                  │ ...                  │ │
+│  └──────────────────────┴──────────────────────┘ │
+│  «Vác: 4 tanuló»                                 │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmStudentList` | Form | Text: `Tanulók településenként` |
+| `cmbCity` | ComboBox | DropDownStyle: `DropDownList`; **Sorted: `True`**; Items: üres |
+| `dgvStudents` | DataGridView | két oszlop és a beállítások: lásd az *Új elem* dobozt |
+| `lblCount` | Label | Text: `Válassz települést!` |
+
+**Adatfájl:** `student_records.csv` (UTF-8, fejléccel, `,` elválasztóval), 36 tanuló. Másold a projekt `data` mappájába, mint a 04. fejezetben.
+
+```text
+id,name,birth_date,class,zip,city,street
+07889977595,Deák Lőrinc,2010-06-23,11A,2131,Göd,Szőlő utca 94.
+07248945687,Nemes Kinga,2008-11-08,12A,2600,Vác,Vasút sor 51.
+…
+```
+
+> **Új elem: DataGridView, oszlopok a designerben**
+>
+> - A DataGridView a *Toolbox* **Data** csoportjában van. Az ablakra húzva üres, szürke téglalap: előbb **oszlopokat** kell adni hozzá. Kattints a jobb felső sarkában lévő kis nyílra, és válaszd az **Edit Columns…** pontot, ott pedig az **Add…** gombot.
+> - Egy oszlopnak két neve van: a **Name** a kódbeli neve (`colName`, `colId`; az előtag `col`), a **Header text** pedig az, amit a felhasználó a fejlécben lát (`Név`, `Azonosító`).
+> - A DataGridView alapból szerkeszthető: van egy üres sora az új adatnak, a cellákba bele lehet írni. Ha a táblázat csak mutatja az adatokat, ezt a hét tulajdonságot állítsd be:
+>
+> | Tulajdonság | Érték | Mit jelent? |
+> |---|---|---|
+> | `AllowUserToAddRows` | `False` | nincs üres sor a táblázat alján |
+> | `AllowUserToDeleteRows` | `False` | a Delete billentyű nem töröl sort |
+> | `ReadOnly` | `True` | a cellákba nem lehet írni |
+> | `SelectionMode` | `FullRowSelect` | kattintásra a teljes sor jelölődik ki |
+> | `MultiSelect` | `False` | egyszerre csak egy sor jelölhető ki |
+> | `RowHeadersVisible` | `False` | nincs szürke sáv a sorok elején |
+> | `AutoSizeColumnsMode` | `Fill` | az oszlopok kitöltik a táblázat szélességét |
+
+> **Új elem: sorok kódból**
+>
+> - Egy új sor: `dgvStudents.Rows.Add(student.Name, student.Id);`. Annyi értéket adsz meg, ahány oszlop van, az oszlopok sorrendjében.
+> - Minden sor törlése (az oszlopok megmaradnak): `dgvStudents.Rows.Clear();`
+> - A sorok száma: `dgvStudents.Rows.Count`. Ha az `AllowUserToAddRows` értéke `True`, az üres sort is beleszámolja.
+> - A ComboBoxba minden település csak egyszer kerüljön be:
+>
+> ```csharp
+> if (!cmbCity.Items.Contains(student.City)) cmbCity.Items.Add(student.City);
+> ```
+
+**Működés:**
+
+1. Írj egy `Student` osztályt a fájl hét adatával (az osztály betűjele legyen `ClassName`, mert a `class` foglalt szó), és egy konstruktort, ami egy fájlsorból hozza létre az objektumot, mint a 4.2-ben. A születési dátum típusa `DateTime`: `DateTime.ParseExact(parts[2], "yyyy-MM-dd", CultureInfo.InvariantCulture)`. Az azonosító és az irányítószám maradjon `string`: nem számolunk velük, és számként az azonosító elején lévő nulla elveszne.
+2. Induláskor (`Load`) töltsd be a fájlt egy `List<Student>` mezőbe, és töltsd fel a ComboBoxot a településekkel. A táblázat még üres.
+3. Ha a felhasználó települést választ (`SelectedIndexChanged`), a táblázat kiürül, és csak az ott lakó tanulók kerülnek bele.
+4. A `lblCount` mutassa a települést és a darabszámot: `Vác: 4 tanuló`.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | üres táblázat két fejléccel, `Válassz települést!` |
+| Lenyitod a ComboBoxot | 9 település ABC-sorrendben, az első `Budapest`, az utolsó `Vác`, egyik sem szerepel kétszer |
+| `Budapest` | 13 sor, `Budapest: 13 tanuló` |
+| `Vác`, utána `Őrbottyán` | előbb 4, aztán 1 sor (Nemes Sarolta); a váciak eltűnnek |
+| Az `Őrbottyán`-i tanuló azonosítója | `06829582532`, az elején a nullával |
+| `Vác`, majd rákattintasz a *Név* fejlécre | a sorok név szerint rendeződnek, másodszorra fordítva |
+| Duplán kattintasz egy cellára, és gépelsz | nem történik semmi |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A ComboBox első eleme legyen `(minden település)`, ami minden tanulót megmutat. (Tipp: a zárójel a rendezett listában a betűk elé kerül.)
+- Legyen harmadik oszlop is a születési dátummal. A `Rows.Add`-nak a `DateTime` értéket add át, ne szöveget: így a fejlécre kattintva dátum szerint rendez. A megjelenítést az oszlop `DefaultCellStyle.Format` tulajdonsága adja (`d`: rövid dátum).
+
+---
+
+## 6.2 Tanulói adatlap
+
+**Cél:** a 6.1 továbbfejlesztése. Ha a felhasználó kiválaszt egy tanulót a táblázatban, a jobb oldalon megjelenik az összes adata.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_student_card.svg -->
+```text
+┌─ Tanulói adatlap ──────────────────────────────────────────────────────┐
+│                                                                        │
+│  Település: [település     ▼]    ┌ Tanuló adatai ───────────────────┐  │
+│                                  │ Azonosító:      [azonosító     ] │  │
+│  ┌──────────────┬─────────────┐  │ Név:            [név           ] │  │
+│  │ Név          │ Azonosító   │  │ Született:      [dátum        ▼] │  │  ← DateTimePicker
+│  ├──────────────┼─────────────┤  │ Osztály:        [osztály]        │  │
+│  │ Nemes Kinga  │ 07248945687 │  │ Irsz.,település:[irsz.][város  ] │  │
+│  │ Cseke Dalma  │ 07337590148 │  │ Utca, házszám:  [utca, házszám ] │  │
+│  │ ...          │ ...         │  └──────────────────────────────────┘  │
+│  └──────────────┴─────────────┘                                        │  ← a mezők csak olvashatók
+│  «Nemes Kinga adatai»                                                  │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:** a 6.1 vezérlői (a darabszám helyén az állapotot jelző `lblStatus`), és egy GroupBoxban az adatlap mezői:
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `grpDetails` | GroupBox | Text: `Tanuló adatai` |
+| `txtId`, `txtName`, `txtClass`, `txtZip`, `txtCity`, `txtStreet` | TextBox | ReadOnly: `True` |
+| `dtpBirthDate` | DateTimePicker | Format: `Short`; Enabled: `False` |
+| `lblStatus` | Label | Text: `Válassz települést!` |
+
+**Adatfájl:** `student_records.csv`, mint a 6.1-ben.
+
+> **Új elem: a kiválasztott sor és a hozzá tartozó objektum**
+>
+> - Ha a kijelölés megváltozik (egérrel vagy a nyílbillentyűkkel), a **`SelectionChanged`** esemény fut le. A kijelölt sor a `dgvStudents.SelectedRows[0]`, de csak akkor, ha a `SelectedRows.Count` nem nulla.
+> - Melyik tanulóé a kijelölt sor? A sor sorszáma nem jó, mert a fejlécre kattintva a táblázat átrendeződik, a lista viszont nem. Ezért a sorhoz hozzákapcsoljuk magát az objektumot: minden sornak van egy **`Tag`** (címke) tulajdonsága, amibe bármit eltehetsz.
+>
+> ```csharp
+> int index = dgvStudents.Rows.Add(student.Name, student.Id);   // az új sor indexe
+> dgvStudents.Rows[index].Tag = student;
+> ```
+>
+> - A kiválasztáskor a `Tag`-ből kapod vissza az objektumot. A `Tag` típusa `object?`, ezért mintaillesztéssel (`is`) ellenőrzöd, hogy tényleg `Student` van-e benne:
+>
+> ```csharp
+> if (dgvStudents.SelectedRows.Count > 0 && dgvStudents.SelectedRows[0].Tag is Student student)
+> {
+>     ShowDetails(student);
+> }
+> else
+> {
+>     ClearDetails();
+> }
+> ```
+>
+> - **Vigyázz:** az első sor hozzáadásakor a táblázat rögtön ki is jelöli azt a sort, és lefut a `SelectionChanged`, még mielőtt a `Tag` értéket kapna. A sor tehát kijelöltnek látszik, az adatlap viszont üres. Ezért a feltöltés végén töröld a kijelölést: `dgvStudents.ClearSelection();`
+
+> **Új elem: DateTimePicker**
+>
+> - Dátum bevitelére való: legördülő naptára van, ezért hibás dátumot nem lehet beírni. Az értéke a `Value`, a típusa `DateTime`: `dtpBirthDate.Value = student.BirthDate;`
+> - Üres nem lehet, alapból a mai nap van benne. Csak olvasható beállítása sincs, ezért itt letiltjuk (`Enabled = False`).
+
+**Működés:**
+
+1. A betöltés és a település szerinti szűrés ugyanaz, mint a 6.1-ben, de minden sor `Tag`-jébe tedd bele a tanulót.
+2. Egy sorra kattintva (vagy a nyilakkal rálépve) a tanuló minden adata megjelenik az adatlapon, a `lblStatus` pedig kiírja: `Nemes Kinga adatai`.
+3. Új település választásakor nincs kijelölt sor, az adatlap üres, és az állapot: `4 tanuló. Kattints valamelyikre!`
+4. Az adatlap kitöltése és törlése külön metódusban legyen (`ShowDetails`, `ClearDetails`), mert a 6.3-ban is kellenek.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| `Vác` | 4 sor, egyik sincs kijelölve, az adatlap üres |
+| Rákattintasz: Nemes Kinga | `07248945687`, `2008. 11. 08.`, `12A`, `2600 Vác`, `Vasút sor 51.` |
+| Lefelé nyíl | a következő tanuló adatai jelennek meg |
+| Rákattintasz a *Név* fejlécre, aztán az első sorra | Cseke Dalma adatai (a rendezett táblázat első sora, nem a listáé) |
+| `Érd` | az adatlap kiürül |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Az adatlapon látsszon a tanuló életkora is. (Figyelj arra, volt-e már idén születésnapja.)
+- Egy keresőmezőbe írt névrészletre a program az összes település tanulói között keressen (`Contains`, mint az 5.2-ben).
+
+---
+
+## 6.3 Tanulók adatainak kezelése
+
+**Cél:** a 6.2 adatlapja szerkeszthető lesz: a módosított adat bekerül a listába, a táblázatba és a fájlba is.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_student_editor.svg -->
+```text
+┌─ Tanulók adatainak kezelése ───────────────────────────────────────────┐
+│                                                                        │
+│  Település: [település     ▼]    ┌ Tanuló adatai ───────────────────┐  │
+│                                  │ Azonosító:      [azonosító     ] │  │  ← alapból csak olvasható
+│  ┌──────────────┬─────────────┐  │ Név:            [név           ] │  │
+│  │ Név          │ Azonosító   │  │ Született:      [dátum        ▼] │  │
+│  ├──────────────┼─────────────┤  │ Osztály:        [osztály]        │  │
+│  │ Nemes Kinga  │ 07248945687 │  │ Irsz.,település:[irsz.][város  ] │  │
+│  │ Cseke Dalma  │ 07337590148 │  │ Utca, házszám:  [utca, házszám ] │  │
+│  │ ...          │ ...         │  │ [ ] az azonosító is változik     │  │
+│  └──────────────┴─────────────┘  │       (Módosítás mentése)        │  │
+│                                  └──────────────────────────────────┘  │
+│  «Nemes Kinga adatai elmentve.»                                        │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:** a 6.2 vezérlői, ezekkel a változásokkal:
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `txtName`, `txtClass`, `txtZip`, `txtCity`, `txtStreet` | TextBox | ReadOnly: `False` |
+| `txtId` | TextBox | ReadOnly: `True` |
+| `dtpBirthDate` | DateTimePicker | Enabled: `True` |
+| `chkChangeId` | CheckBox | Text: `az azonosító is változik` |
+| `btnSave` | Button | Text: `Módosítás mentése`; Enabled: `False` |
+
+**Adatfájl:** `student_records.csv`, mint a 6.1-ben. A program ebbe ír vissza, ezért mielőtt kipróbálod, commitolj: így a *Git Changes* ablakban látod, mit írt át, és egy kattintással vissza is vonhatod.
+
+> **Új elem: az objektum módosítása a listában**
+>
+> - A szerkesztett tanulót egy mezőben jegyezd meg: `private Student? current;`. A `SelectionChanged` állítja be, a mentés ebből dolgozik.
+> - Az osztály **referencia típus**: a `current` nem másolat, hanem ugyanaz az objektum, ami a `students` listában van. Ha a `current.Name` értékét módosítod, a listában is módosult; nem kell kivenni és újra betenni:
+>
+> ```csharp
+> current.Name = txtName.Text.Trim();
+> ```
+>
+> - A táblázat erről nem tud, ezért mentés után újra fel kell töltened.
+
+> **Új elem: csak számjegyek**
+>
+> - Az azonosító szöveg, de csak számjegyekből állhat. A sima `long.TryParse` nem elég, mert a `-7337590148` is szám, és pont 11 karakter. A `NumberStyles.None` azt jelenti: semmi más nem lehet benne, csak számjegy.
+>
+> ```csharp
+> private static bool IsDigitsOnly(string text) =>
+>     long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _);
+> ```
+
+**Működés:**
+
+1. Az azonosító csak akkor írható, ha a felhasználó bepipálja az *az azonosító is változik* jelölőt. Más sor választásakor a pipa kikapcsol.
+2. A *Módosítás mentése* gomb csak akkor aktív, ha van kiválasztott tanuló.
+3. Mentés előtt ellenőrizd az adatokat, és az összes hibát egyetlen üzenetben sorold fel (mint az 5.3-ban):
+   - az azonosító nem 11 számjegy: `Az azonosító 11 számjegy legyen!`;
+   - az azonosító egy **másik** tanulóé: `Ez az azonosító már foglalt: Cseke Dalma.`;
+   - üres a név vagy a település: `Add meg a nevet!`, `Add meg a települést!`;
+   - az irányítószám nem 4 számjegy: `Az irányítószám 4 számjegy legyen!`;
+   - vessző van valamelyik adatban: `Az adatokban nem lehet vessző!` (szétesne tőle a CSV-sor).
+4. Ha nincs hiba: írd be a mezők tartalmát a `current` objektumba, és írd ki a teljes listát a fájlba, fejléccel, ugyanabban a formában, ahogy beolvastad (a dátum `yyyy-MM-dd`). Az objektumból fájlsort készítő metódus a `Student` osztályba való: `public string ToCsv()`.
+5. Mentés után frissüljön a települések listája is (lehet, hogy új település jött, vagy egy régiből elköltözött az utolsó tanuló), a ComboBox álljon a mentett tanuló településére, és a tanuló maradjon kijelölve. Az állapot: `Nemes Kinga adatai elmentve.`
+
+   Vigyázz: a ComboBox átállítása új kijelölést okoz, ettől a `current` is megváltozik. A mentett tanulót előbb tedd el egy lokális változóba.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | a mentés gomb tiltva |
+| `Vác`, Nemes Kinga, a név legyen `Nemes-Halász Kinga`, mentés | a táblázatban az új név, a sor kijelölve marad, `Nemes-Halász Kinga adatai elmentve.` |
+| Megnyitod a `data\student_records.csv`-t | 37 sor, a tanuló sora ugyanott van, csak a neve más: `07248945687,Nemes-Halász Kinga,2008-11-08,…` |
+| A települést átírod: `Pécs`, az irányítószámot: `7621`, mentés | a ComboBoxban `Pécs`, a táblázatban egyetlen tanuló |
+| Visszaírod: `Vác`, `2600`, mentés | Vácon újra 4 tanuló, a `Pécs` eltűnt a listából |
+| Bepipálod a jelölőt, azonosító: `123`, név: szóköz, irányítószám: `26a0`, utca: `Fő utca 3., 2. emelet`, mentés | egy üzenet négy hibával; a listában és a fájlban semmi nem változott |
+| Azonosító: `07337590148`, minden más adat jó | `Ez az azonosító már foglalt: Cseke Dalma.` |
+| Azonosító: `-7337590148` | `Az azonosító 11 számjegy legyen!` |
+| Változtatás nélkül mentesz | nincs hiba (a saját azonosítója nem számít foglaltnak), a fájl tartalma ugyanaz |
+
+**Továbbfejlesztési lehetőségek:**
+
+- *Új tanuló* és *Tanuló törlése* gomb. A törlés előtt kérdezzen rá a program (Igen/Nem).
+- Ha a felhasználó módosított valamit, de mentés nélkül másik sorra kattint, a program figyelmeztesse. (Hasonlítsd össze a mezőket a `current` adataival.)
+- Az osztály formáját is ellenőrizd: egy szám 9 és 12 között, utána egy nagybetű.
+
+---
+
+## 6.4 Fakultáció
+
+**Cél:** a tanulók tantárgyakat választanak, és mindegyikből van egy osztályzatuk. Ugyanazt a listát két táblázat mutatja: az egyik tantárgy, a másik tanuló szerint szűrve. Az osztályzat közvetlenül a táblázat cellájában módosítható.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_electives.svg -->
+```text
+┌─ Fakultáció ─────────────────────────────────────────────────────────┐
+│                                                                      │
+│ ┌ Tantárgy szerint ──────────────┐ ┌ Tanuló szerint ───────────────┐ │
+│ │ [tantárgy                   ▼] │ │ [tanuló                    ▼] │ │
+│ │ ┌─────────────────┬──────────┐ │ │ ┌────────────────┬──────────┐ │ │
+│ │ │ Tanuló          │Osztályzat│ │ │ │ Tantárgy       │Osztályzat│ │ │
+│ │ ├─────────────────┼──────────┤ │ │ ├────────────────┼──────────┤ │ │
+│ │ │ Hegedűs Ilona   │ 2        │ │ │ │ matematika     │ 2        │ │ │  ← csak a bal oldali osztályzat szerkeszthető
+│ │ │ Halmos Miklós   │ 4        │ │ │ │ történelem     │ 3        │ │ │
+│ │ │ ...             │ ...      │ │ │ │ ...            │ ...      │ │ │
+│ │ └─────────────────┴──────────┘ │ │ └────────────────┴──────────┘ │ │
+│ └────────────────────────────────┘ └───────────────────────────────┘ │
+│ ┌ Új jelentkezés ──────────────────────────────────────────────────┐ │
+│ │ Név: [név       ]  Tantárgy: [tantárgy ▼]  Osztályzat: [5 ▲▼]    │ │
+│ │                                                       (Rögzít)   │ │
+│ └──────────────────────────────────────────────────────────────────┘ │
+│ «állapot»                                                            │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmElectives` | Form | Text: `Fakultáció`; AcceptButton: `btnAdd` |
+| `cmbSubject`, `cmbStudent` | ComboBox | DropDownStyle: `DropDownList`; Sorted: `True` |
+| `dgvBySubject` | DataGridView | oszlopok: `colStudent` (`Tanuló`, **ReadOnly: `True`**), `colGrade` (`Osztályzat`); **ReadOnly: `False`**, SelectionMode: `CellSelect`, a többi, mint a 6.1-ben |
+| `dgvByStudent` | DataGridView | oszlopok: `colSubject` (`Tantárgy`), `colSubjectGrade` (`Osztályzat`); minden, mint a 6.1-ben |
+| `txtNewName` | TextBox | |
+| `cmbNewSubject` | ComboBox | Sorted: `True`; DropDownStyle: `DropDown` (új tantárgyat is be lehet írni) |
+| `nudNewGrade` | NumericUpDown | Minimum: `1`, Maximum: `5`, Value: `5` |
+| `btnAdd` | Button | Text: `Rögzít` |
+| `lblStatus` | Label | Text: üres |
+
+**Adatfájl:** `electives.csv` (UTF-8, fejléccel, `,` elválasztóval): `name,subject,grade`, 25 jelentkezés, 14 tanuló, 5 tantárgy.
+
+> **Új elem: szerkesztés a cellában**
+>
+> - Ha a táblázat `ReadOnly` értéke `False`, a cellába kattintva és gépelve (vagy F2-vel) átírható a tartalma. Az oszlopoknak külön is van `ReadOnly` tulajdonsága (*Edit Columns…*), így marad a név védett.
+> - A felhasználó az **Enter**rel, vagy egy másik helyre kattintva fejezi be a szerkesztést, az **Esc** visszaállítja a régi értéket. Két esemény kell hozzá:
+>   - **`CellValidating`**: a cella elhagyása előtt. Itt ellenőrizd a beírt szöveget (`e.FormattedValue`); ha hibás, az `e.Cancel = true;` nem engedi tovább a felhasználót.
+>   - **`CellEndEdit`**: a sikeres szerkesztés után. Itt írd be az új értéket az objektumba.
+>
+> ```csharp
+> private void DgvBySubject_CellValidating(object? sender, DataGridViewCellValidatingEventArgs e)
+> {
+>     if (e.ColumnIndex != colGrade.Index) return;   // a másik oszloppal nincs dolgunk
+>     if (!int.TryParse(e.FormattedValue?.ToString(), out int grade) || grade < 1 || grade > 5)
+>     {
+>         e.Cancel = true;
+>         lblStatus.Text = "Az osztályzat 1 és 5 közötti egész szám. (Esc: a régi érték marad.)";
+>     }
+> }
+> ```
+>
+> - Amíg a cella hibás, a felhasználó más mezőbe sem tud lépni, és az ablakot sem tudja bezárni. Ezért mindig írd ki, mi a baj, és hogyan lehet visszalépni.
+> - Az oszlop alapból nem tudja, hogy számok vannak benne: szerkesztés után a cella értéke **szöveg** lenne (`"4"`), a többié szám, és ekkor a fejlécre kattintva a rendezés hibával leáll. Add meg az oszlop típusát a konstruktorban, az `InitializeComponent();` után:
+>
+> ```csharp
+> colGrade.ValueType = typeof(int);
+> ```
+
+**Működés:**
+
+1. Írj egy `Elective` osztályt (`Name`, `Subject`, `Grade`). Induláskor töltsd be a fájlt egy listába, és töltsd fel a három ComboBoxot (minden érték csak egyszer).
+2. Bal oldalt a kiválasztott tantárgy jelentkezői láthatók az osztályzatukkal, jobb oldalt a kiválasztott tanuló tantárgyai. Mindkét táblázat ugyanabból a listából dolgozik.
+3. A bal oldali táblázatban az osztályzat átírható. Csak 1 és 5 közötti egész szám fogadható el. Sikeres módosításkor a listában lévő objektum is változik (a sor `Tag`-jéből tudod, melyik), a fájl mentődik, és **frissül a jobb oldali táblázat** is. Az állapot: `Hegedűs Ilona, matematika: 3`.
+4. *Rögzít*: ha a név vagy a tantárgy üres, vagy a tanuló erre a tantárgyra már jelentkezett, hibaüzenet. Különben az új jelentkezés bekerül a listába és a fájlba, az új név vagy tantárgy a ComboBoxokba is, és mindkét táblázat frissül. A már kiválasztott tantárgy és tanuló kiválasztva marad.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Tantárgy: `matematika` | 3 sor: Hegedűs Ilona 2, Halmos Miklós 4, Nemes Kinga 5 |
+| Tanuló: `Hegedűs Ilona` | 3 sor: matematika 2, történelem 3, informatika 5 |
+| Bal oldalt Ilona osztályzata: `7`, Enter | a cella szerkesztésben marad, megjelenik a hibaüzenet az állapotban |
+| Most egy másik mezőbe kattintasz, vagy az ablakot zárnád be | egyik sem megy |
+| Esc | újra `2` |
+| `x`, Enter | ugyanaz a hibaüzenet |
+| `3`, Enter | jobb oldalt a matematika is `3`, a fájlban `Hegedűs Ilona,matematika,3` |
+| Rákattintasz a bal oldali *Osztályzat* fejlécre | rendez, nincs hibaüzenet |
+| Rögzíted: `Vadas Csongor`, `kémia`, 4 | a tantárgyak között ott a `kémia`, a tanulók között `Vadas Csongor` |
+| Ugyanezt még egyszer | `Vadas Csongor már jelentkezett erre: kémia.` |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A jobb oldali táblázatban is lehessen osztályzatot módosítani, és frissüljön tőle a bal oldali.
+- Az oszlop típusa lehet `DataGridViewComboBoxColumn` is (*Edit Columns… → ColumnType*), 1-től 5-ig az elemeivel. Így a felhasználó csak jó értéket választhat, és nem kell ellenőrizni. Próbáld ki, melyik a kényelmesebb, ha sok jegyet kell beírni.
+- Mindkét táblázat alatt jelenjen meg az átlag.
+
+---
+
+## 6.5 Európa országai
+
+**Cél:** Európa országainak adatai táblázatban, kereséssel és szűréssel. A táblázatot most nem te töltöd fel soronként, hanem megkapja a listát, és mindent magától megjelenít.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_countries.svg -->
+```text
+┌─ Európa országai ────────────────────────────────────────────────────┐
+│                                                                      │
+│ Keresés: [ország vagy főváros részlete] [ ] csak EU-tagok   (Keres)  │  ← Panel, Dock = Top
+├────────────────┬──────────────┬──────────────┬──────────────┬────────┤
+│ Ország         │ Főváros      │ Terület (km²)│ Lakosság (fő)│ EU-tag │
+├────────────────┼──────────────┼──────────────┼──────────────┼────────┤
+│ Albánia        │ Tirana       │       28 748 │    2 794 000 │  [ ]   │
+│ Andorra        │ Andorra la … │          468 │       80 000 │  [ ]   │  ← DataGridView, Dock = Fill
+│ Ausztria       │ Bécs         │       83 878 │    9 155 000 │  [x]   │
+│ ...            │ ...          │          ... │          ... │  ...   │
+├────────────────┴──────────────┴──────────────┴──────────────┴────────┤
+│ «45 ország, összesen 605 024 764 lakos»                              │  ← Label, Dock = Bottom
+└──────────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:** az elrendezés ugyanaz, mint az 5.2-ben: Panel fent, állapotsor lent, közte a táblázat.
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmCountries` | Form | Text: `Európa országai`; AcceptButton: `btnSearch`; MinimumSize: kódból |
+| `pnlSearch` | Panel | Dock: `Top`; Height: `46` |
+| `txtSearch` | TextBox | a Panelen; PlaceholderText: `ország vagy főváros részlete`; Anchor: `Top, Left, Right` |
+| `chkEuOnly` | CheckBox | a Panelen; Text: `csak EU-tagok`; Anchor: `Top, Right` |
+| `btnSearch` | Button | a Panelen; Text: `Keres`; Anchor: `Top, Right` |
+| `dgvCountries` | DataGridView | Dock: `Fill`; **oszlopot ne adj hozzá**; ReadOnly: `False`, a többi, mint a 6.1-ben |
+| `lblSummary` | Label | Dock: `Bottom`; AutoSize: `False`; Height: `26`; BorderStyle: `FixedSingle` |
+
+**Adatfájl:** `countries.csv` (UTF-8, fejléccel, `,` elválasztóval), 45 ország. Oszlopok: `name`, `capital`, `area` (km², tizedesponttal), `population`, `eu_member` (`true` vagy `false`).
+
+> **Új elem: adatkötés a `DataSource` tulajdonsággal**
+>
+> - A táblázat egy teljes listát is megkaphat: `dgvCountries.DataSource = countries;`. Ilyenkor a `Country` osztály minden nyilvános **tulajdonságából** (property) magától oszlop lesz, minden objektumból sor. A `bool` típusú tulajdonság oszlopa jelölőnégyzet. (A sima mezőkből, `public string Name;`, nem lesz oszlop.)
+> - Az oszlop neve a tulajdonság neve lesz, a fejléce is az. A magyar fejlécet és a számformátumot az első `DataSource` után állítod be; ha később új listát adsz a táblázatnak, a beállítások megmaradnak:
+>
+> ```csharp
+> dgvCountries.Columns["Population"]!.HeaderText = "Lakosság (fő)";
+> dgvCountries.Columns["Population"]!.DefaultCellStyle.Format = "N0";
+> dgvCountries.Columns["Population"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+> ```
+>
+> - Az `N0` ezres tagolású egész számot jelent: `9 585 000`. A területnél a `#,0.##` formátum kell, mert a Vatikán területe `0,49` km².
+> - **Szűrésnél** ne a táblázat sorait töröld: gyűjtsd a megfelelő országokat egy új `List<Country>`-ba, és azt add a táblázatnak. Az objektumok ugyanazok maradnak, csak egy másik lista mutat rájuk.
+> - A sorhoz tartozó objektum a sor `DataBoundItem` tulajdonsága, `Tag` nem kell.
+> - A sima `List<T>`-hez kötött táblázat a fejlécre kattintva **nem rendez**.
+
+> **Új elem: szerkesztés adatkötéssel, `DataError`**
+>
+> - Adatkötésnél a cellába írt új érték magától bekerül az objektum tulajdonságába, nem kell hozzá `CellEndEdit`. Mentés bezáráskor, a listából, mint a 4.1-ben.
+> - Ha a beírt szöveg nem alakítható a tulajdonság típusára (például `sok` a lakosságnál), a **`DataError`** esemény fut le. Ha nem iratkozol fel rá, a felhasználó egy hosszú, angol nyelvű hibaablakot kap. Ezért kezeld, és írd ki érthetően, mi a baj.
+
+**Működés:**
+
+1. Írj egy `Country` osztályt (`Name`, `Capital`, `Area`: `double`, `Population`: `int`, `IsEuMember`: `bool`). A `true` és `false` szövegből a `bool.Parse` készít logikai értéket.
+2. Induláskor töltsd be a fájlt, és add a listát a táblázatnak. A fejlécek legyenek magyarul, a számok ezres tagolással, jobbra igazítva.
+3. *Keres* (vagy Enter): azok az országok látsszanak, amelyeknek a nevében **vagy** a fővárosában benne van a keresett részlet, kis- és nagybetűtől függetlenül. Ha a *csak EU-tagok* be van pipálva, ezek közül csak az EU-tagok. A pipa átkapcsolása rögtön frissíti a táblázatot.
+4. Az állapotsor mindig a **látható** országok számát és összlakosságát írja ki. (Az összeg tárolására `long` való.)
+5. A név, a főváros és a terület oszlopa csak olvasható, a lakosság és az EU-tagság módosítható. Módosítás után az állapotsor is frissül. Bezáráskor a **teljes** lista mentődik, nem csak a szűrt.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | 45 sor, `45 ország, összesen 605 024 764 lakos` |
+| Megkeresed Magyarország sorát | Budapest, `93 025`, `9 585 000`, bepipálva |
+| *csak EU-tagok* | `27 ország, összesen 452 244 000 lakos` |
+| A pipát kiveszed, keresés: `buk` | 1 találat (Románia, a fővárosa miatt) |
+| Keresés: `BUDA` | 1 találat (Magyarország) |
+| Keresés: `xyz` | üres táblázat, `0 ország, összesen 0 lakos` |
+| Kiüríted a keresőt, Magyarország lakossága: `sok`, Enter | érthető hibaüzenet az állapotsorban, Esc után a régi érték |
+| Magyarország lakossága: `9600000`, Enter | `9 600 000`, az összlakosság `605 039 764` |
+| Bepipálod a *csak EU-tagok*-at, bezárod, megnyitod a fájlt | mind a 45 ország benne van, Magyarországnál `9600000`, a Vatikánnál `0.49` (pont!) |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Negatív lakosságot most elfogad a program. Javítsd a 6.4-ben tanult `CellValidating` eseménnyel.
+- Legyen új oszlop a népsűrűséggel (fő/km²). Nem kell hozzá új adat: írj a `Country` osztályba egy csak olvasható tulajdonságot: `public double Density => Population / Area;`. A táblázat ebből is oszlopot készít.
+- Rendezés: egy ComboBoxban válassza ki a felhasználó, mi szerint rendezzen a program (név, terület, lakosság). A listát rendezd (`List<T>.Sort`), aztán add újra a táblázatnak.

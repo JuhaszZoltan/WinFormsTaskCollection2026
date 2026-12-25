@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 321" width="660" height="321" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#14506b"/></marker></defs>
+<rect x="0.75" y="0.75" width="658.5" height="319.5" rx="7" fill="#ffffff" stroke="#1b2330" stroke-width="1.5"/>
+<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H652.25 a7 7 0 0 1 7 7 V30 H0.75 z" fill="#f3f5f8"/>
+<path d="M0.75 30 H659.25" stroke="#1b2330" stroke-width="1"/>
+<text x="14" y="20" font-size="13" font-weight="600" fill="#1b2330">Tanulók adatainak kezelése</text>
+<path d="M634 11 l8 8 M642 11 l-8 8" stroke="#5d6878" stroke-width="1.4"/>
+<rect x="608" y="11" width="8" height="8" fill="none" stroke="#5d6878" stroke-width="1.3"/>
+<path d="M582 19 h8" stroke="#5d6878" stroke-width="1.4"/>
+<g transform="translate(2.0 11.0)">
+<text x="20.0" y="61.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Település:</text>
+<rect x="100" y="42" width="170" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="107.0" y="58.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">település</text>
+<line x1="250" y1="42" x2="250" y2="66" stroke="#8c97a6"/>
+<path d="M256 52 l4 5 l4 -5" fill="none" stroke="#5d6878" stroke-width="1.5"/>
+<rect x="20" y="82" width="256" height="176" fill="#e9ecf1" stroke="#8c97a6" stroke-width="1"/>
+<rect x="20" y="82" width="256" height="22" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1"/>
+<rect x="20" y="104" width="256" height="22" fill="#e6f0f4" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="20" y="126" width="256" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="20" y="148" width="256" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="20" y="170" width="256" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="27.0" y="97.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Név</text>
+<text x="27.0" y="119.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Nemes Kinga</text>
+<text x="27.0" y="141.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Cseke Dalma</text>
+<text x="27.0" y="163.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Deák Nóra</text>
+<text x="27.0" y="185.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">…</text>
+<path d="M160 82 V192" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="167.0" y="97.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Azonosító</text>
+<text x="167.0" y="119.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">07248945687</text>
+<text x="167.0" y="141.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">07337590148</text>
+<text x="167.0" y="163.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">04423224617</text>
+<text x="167.0" y="185.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">…</text>
+<path d="M308 46 H300 V278 H636 V46 H395.7" fill="none" stroke="#8c97a6" stroke-width="1"/>
+<text x="313.0" y="50.5" font-size="12" fill="#5d6878" text-anchor="start" font-weight="600">Tanuló adatai</text>
+<text x="314.0" y="79.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Azonosító:</text>
+<rect x="414" y="60" width="150" height="24" rx="2" fill="#e9ecf1" stroke="#8c97a6" stroke-width="1"/>
+<text x="421.0" y="76.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">azonosító</text>
+<text x="314.0" y="109.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Név:</text>
+<rect x="414" y="90" width="210" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="421.0" y="106.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">név</text>
+<text x="314.0" y="139.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Született:</text>
+<rect x="414" y="120" width="210" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="421.0" y="136.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">dátum</text>
+<rect x="603" y="126" width="13" height="12" rx="1.5" fill="none" stroke="#5d6878" stroke-width="1.2"/>
+<path d="M603 130 h13 M607 124 v4 M612 124 v4" stroke="#5d6878" stroke-width="1.2"/>
+<text x="314.0" y="169.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Osztály:</text>
+<rect x="414" y="150" width="70" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="421.0" y="166.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">osztály</text>
+<text x="314.0" y="199.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Irsz., település:</text>
+<rect x="414" y="180" width="54" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="421.0" y="196.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">irsz.</text>
+<rect x="474" y="180" width="150" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="481.0" y="196.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">település</text>
+<text x="314.0" y="229.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Utca, házszám:</text>
+<rect x="414" y="210" width="210" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="421.0" y="226.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">utca, házszám</text>
+<rect x="314" y="246" width="13" height="13" rx="2" fill="#ffffff" stroke="#1b2330" stroke-width="1.2"/>
+<text x="335.0" y="257.5" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">az azonosító is változik</text>
+<rect x="486" y="240" width="138" height="28" rx="4" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1.2"/>
+<text x="555.0" y="258.5" font-size="13" fill="#1b2330" text-anchor="middle" font-weight="500">Módosítás mentése</text>
+<rect x="20" y="266" width="250" height="22" rx="3" fill="#e6f0f4" stroke="#14506b" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="28.0" y="281.7" font-size="13" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">Nemes Kinga adatai elmentve.</text>
+</g>
+</svg>

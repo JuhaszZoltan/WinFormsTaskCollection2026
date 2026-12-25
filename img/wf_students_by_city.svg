@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 424 282" width="424" height="282" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#14506b"/></marker></defs>
+<rect x="0.75" y="0.75" width="422.5" height="280.5" rx="7" fill="#ffffff" stroke="#1b2330" stroke-width="1.5"/>
+<path d="M0.75 7.75 a7 7 0 0 1 7 -7 H416.25 a7 7 0 0 1 7 7 V30 H0.75 z" fill="#f3f5f8"/>
+<path d="M0.75 30 H423.25" stroke="#1b2330" stroke-width="1"/>
+<text x="14" y="20" font-size="13" font-weight="600" fill="#1b2330">Tanulók településenként</text>
+<path d="M398 11 l8 8 M406 11 l-8 8" stroke="#5d6878" stroke-width="1.4"/>
+<rect x="372" y="11" width="8" height="8" fill="none" stroke="#5d6878" stroke-width="1.3"/>
+<path d="M346 19 h8" stroke="#5d6878" stroke-width="1.4"/>
+<g transform="translate(2.0 10.0)">
+<text x="20.0" y="61.0" font-size="13" fill="#1b2330" text-anchor="start" font-weight="400">Település:</text>
+<rect x="100" y="42" width="180" height="24" rx="2" fill="#ffffff" stroke="#8c97a6" stroke-width="1"/>
+<text x="107.0" y="58.0" font-size="12" fill="#5d6878" text-anchor="start" font-weight="400" font-style="italic">település</text>
+<line x1="260" y1="42" x2="260" y2="66" stroke="#8c97a6"/>
+<path d="M266 52 l4 5 l4 -5" fill="none" stroke="#5d6878" stroke-width="1.5"/>
+<rect x="20" y="82" width="380" height="132" fill="#e9ecf1" stroke="#8c97a6" stroke-width="1"/>
+<rect x="20" y="82" width="380" height="22" fill="#f3f5f8" stroke="#8c97a6" stroke-width="1"/>
+<rect x="20" y="104" width="380" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="20" y="126" width="380" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="20" y="148" width="380" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<rect x="20" y="170" width="380" height="22" fill="#ffffff" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="27.0" y="97.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Név</text>
+<text x="27.0" y="119.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Nemes Kinga</text>
+<text x="27.0" y="141.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Cseke Dalma</text>
+<text x="27.0" y="163.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">Deák Nóra</text>
+<text x="27.0" y="185.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">…</text>
+<path d="M230 82 V192" stroke="#8c97a6" stroke-width="0.7"/>
+<text x="237.0" y="97.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="600">Azonosító</text>
+<text x="237.0" y="119.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">07248945687</text>
+<text x="237.0" y="141.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">07337590148</text>
+<text x="237.0" y="163.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">04423224617</text>
+<text x="237.0" y="185.5" font-size="12.5" fill="#1b2330" text-anchor="start" font-weight="400">…</text>
+<rect x="20" y="228" width="160" height="22" rx="3" fill="#e6f0f4" stroke="#14506b" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="28.0" y="243.7" font-size="13" fill="#14506b" text-anchor="start" font-weight="400" font-style="italic">Vác: 4 tanuló</text>
+</g>
+</svg>
