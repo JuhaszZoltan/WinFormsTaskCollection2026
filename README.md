@@ -16,6 +16,7 @@ Legfrissebb verzió: <https://github.com/JuhaszZoltan/WinFormsTaskCollection2026
 | 06 | Táblázat: DataGridView | lektorálásra vár |
 | 07 | Idő, csúszka, kép: Timer, TrackBar, PictureBox | lektorálásra vár |
 | 08 | Menü, párbeszédablak, több Form | lektorálásra vár |
+| 09 | Adatbázis ablakos programból | lektorálásra vár |
 
 A célokat és az alapelveket (Clean Code, elnevezési konvenciók, miért .NET 10 LTS, felkészítés az xUnit-tesztelésre) a [task_collection.md](task_collection.md) elején, „A gyűjteményről: célok és elvek” rész foglalja össze.
 
@@ -27,7 +28,7 @@ WinFormsTaskCollection2026/
 ├── img/
 │   ├── wf_*.svg              UI-vázlatok a PDF-hez (generált, ne szerkeszd kézzel)
 │   └── school_crest.png      iskolai címer a fedőlaphoz
-├── data/                     a 04–08. fejezet adatfájljai (UTF-8)
+├── data/                     a 04–09. fejezet adatfájljai (a szöveges fájlok UTF-8)
 │   └── README.md             melyik fájl melyik feladathoz kell, és mit tesztel
 ├── tools/
 │   ├── build.sh              a teljes PDF újraépítése egy lépésben

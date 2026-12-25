@@ -14,8 +14,10 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
   - 7.1 Színkeverő, 7.2 Smiley, 7.3 Stopper (`Stopwatch`), 7.4 Ugráló gomb (ProgressBar, két Timer), 7.5 Kvíz.
 - 08 Menü, párbeszédablak, több Form (8.1–8.5) – lektorálásra vár
   - 8.1 Jegyzettömb (MenuStrip, kész párbeszédablakok), 8.2 Képnézegető (FolderBrowserDialog, `Dispose`), 8.3 Büfé (ListView, saját párbeszédablak), 8.4 Oszlopdiagram (`Paint`, `Show`), 8.5 Betűstatisztika.
+- 09 Adatbázis ablakos programból (9.1–9.4) – lektorálásra vár
+  - 9.1 keresés és szűrés paraméteres lekérdezéssel, `NULL` kezelése, 9.2 kezelések és kép a kijelölt sorhoz, 9.3 módosítás és beszúrás (SQLite), 9.4 átállás MySQL-re, a kapcsolat hibáinak kezelése.
 - 2.0: új előtagok: `col` a DataGridView oszlopainak, `dlg` a párbeszédablakoknak.
-- `data`: a 4.6 és a 06–08. fejezet adatfájljai. `tools/wfsvg.py`: táblázat, dátumválasztó, csúszka, folyamatjelző, menü és oszlopdiagram rajza.
+- `data`: a 4.6 és a 06–09. fejezet adatfájljai. `tools/wfsvg.py`: táblázat, dátumválasztó, csúszka, folyamatjelző, menü és oszlopdiagram rajza.
 
 ### Módosítva
 

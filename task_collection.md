@@ -31,7 +31,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 
 **Hogyan épül fel?**
 
-- Minden feladat **egy-két új elemet** hoz, minden más már ismert. A fejezetek a vezérlők és a feladatok bonyolultsága szerint követik egymást: gomb és felirat → adatbevitel és lista → választás → fájl és osztály → átméretezhető ablak → táblázat → idő és kép → menü és több ablak.
+- Minden feladat **egy-két új elemet** hoz, minden más már ismert. A fejezetek a vezérlők és a feladatok bonyolultsága szerint követik egymást: gomb és felirat → adatbevitel és lista → választás → fájl és osztály → átméretezhető ablak → táblázat → idő és kép → menü és több ablak → adatbázis.
 - A cél a **gyors sikerélmény**: a feladatokban kevés a matematika, a hangsúly a felületen és a program működésén van.
 - A Windows Forms a konzolos (CLI) programozásra épül. Minden fejezet elején az **Előfeltétel** sor megmondja, melyik CLI-s tudást használja, Microsoft Learn-linkkel.
 - Mintamegoldás nincs. A leírás, a UI-vázlat és az **Ellenőrizd** táblázat együtt egyértelművé teszi, mikor jó a program.
@@ -64,6 +64,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 | 06 | Táblázat: DataGridView | lektorálásra vár |
 | 07 | Idő, csúszka, kép: Timer, TrackBar, PictureBox | lektorálásra vár |
 | 08 | Menü, párbeszédablak, több Form | lektorálásra vár |
+| 09 | Adatbázis ablakos programból | lektorálásra vár |
 | Extra A | Játékok | tervezett |
 
 ## Hogyan használd?
@@ -3998,3 +3999,474 @@ Az azonos darabszámú betűk (például a `t`, a `k` és az `i`) sorrendje nál
 - Nyelvfelismerés: hasonlítsd össze egy magyar és egy angol szöveg betűit. Melyik betűk árulják el, melyik milyen nyelvű?
 - Az azonos darabszámú betűk ábécérendben kövessék egymást.
 - Szóstatisztika: betűk helyett szavakat számolj. A szöveget a szóközöknél és az írásjeleknél kell feldarabolni.
+
+---
+
+# 09 – Adatbázis ablakos programból
+
+| | |
+|---|---|
+| **Témakör** | adatbázis tartalma DataGridView-ban; keresés és szűrés paraméteres lekérdezéssel; a kijelölt sor részletei: második tábla, kép; hiányzó érték (`NULL`); módosítás és beszúrás gombbal; SQLite fájl és MySQL kiszolgáló; a kapcsolat hibáinak kezelése |
+| **Előfeltétel** | a 6.2 és a 8.2 feladat; CLI-ben: adatbázis-kezelés programból ([C# konzolos jegyzet](https://github.com/JuhaszZoltan/CSharpConsole2026), 26. fejezet, vagy [Microsoft.Data.Sqlite](https://learn.microsoft.com/dotnet/standard/data/sqlite/)), [kivételkezelés](https://learn.microsoft.com/dotnet/csharp/fundamentals/exceptions/exception-handling) (`try`, `catch`); SQL-ben: `SELECT`, `INSERT`, `UPDATE`, idegen kulcs |
+| **Becsült idő** | kb. 8 tanóra |
+
+A 6. fejezet programjai induláskor beolvasták a teljes fájlt, bezáráskor pedig a teljes fájlt visszaírták. Ez néhány száz sorig jó. Egy adatbázisból viszont a program mindig csak azt a néhány sort kéri el, amit éppen mutat, és egy módosítás egyetlen sort ír át, azonnal.
+
+A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: egy állatmenhely nyilvántartásáról. Az első három lépés SQLite adatbázissal dolgozik, amihez semmit sem kell telepíteni, mert az egész adatbázis egy fájl. A negyedikben ugyanezt a programot átállítod MySQL-re, ahol az adatbázist egy külön program, a kiszolgáló kezeli.
+
+**Az adatbázis:** `shelter.db`, két tábla. Egy állathoz több kezelés is tartozhat.
+
+| Tábla | Oszlop | Mit tartalmaz? |
+|---|---|---|
+| `animals` | `id` | azonosító, elsődleges kulcs |
+| | `name`, `species` | név és faj (`kutya`, `macska`, …); két állatnak lehet ugyanaz a neve |
+| | `birth_year` | születési év; `NULL`, ha nem ismert |
+| | `arrived_on` | mikor került a menhelyre |
+| | `photo` | a kép fájlneve; `NULL`, ha nincs kép |
+| | `adopted_on` | mikor került gazdához; `NULL`, amíg gazdára vár |
+| `treatments` | `id`, `animal_id` | azonosító, és hogy melyik állat kezelése (idegen kulcs) |
+| | `treated_on`, `description`, `cost` | dátum, a kezelés neve, költség forintban |
+
+---
+
+## 9.1 Állatmenhely: keresés az adatbázisban
+
+**Cél:** az állatok listája táblázatban, fajra, névrészletre és a gazdára várókra szűrve. A szűrést nem a programod végzi, hanem az adatbázis.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_shelter.svg -->
+```text
+┌─ Állatmenhely ─────────────────────────────────────────────────────────────┐
+│ Faj: [(minden faj) ▼]  Név: [névrészlet]  (Keres)  [ ] csak a gazdára várók│  ← Panel
+│ ┌─────────┬────────┬──────────┬──────────────┬────────────────┐            │
+│ │ Név     │ Faj    │ Született│ Érkezett     │ Gazdához került│            │
+│ ├─────────┼────────┼──────────┼──────────────┼────────────────┤            │
+│ │ Bodri   │ kutya  │     2019 │ 2026. 02. 11.│ –              │            │
+│ │ Füles   │ nyúl   │     2025 │ 2026. 07. 31.│ 2026. 09. 06.  │            │
+│ │ Mici    │ macska │        ? │ 2026. 06. 21.│ –              │            │
+│ │ ...     │ ...    │      ... │ ...          │ ...            │            │
+│ └─────────┴────────┴──────────┴──────────────┴────────────────┘            │
+│ «16 állat»                                                                 │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `FrmShelter` | Form | Text: `Állatmenhely`; AcceptButton: `btnSearch` |
+| `pnlSearch` | Panel | felül; ezen vannak a keresés vezérlői |
+| `cmbSpecies` | ComboBox | DropDownStyle: `DropDownList`; elemei kódból |
+| `txtNamePart` | TextBox | |
+| `btnSearch` | Button | Text: `Keres` |
+| `chkWaitingOnly` | CheckBox | Text: `csak a gazdára várók` |
+| `dgvAnimals` | DataGridView | öt oszlop: `colName`, `colSpecies`, `colBirthYear`, `colArrived`, `colAdopted`; csak olvasható, a beállítások, mint a 6.1-ben |
+| `lblStatus` | Label | Text: üres |
+
+**Adatfájl:** `shelter.db`, a projekt `data` mappájában (4.1). A program módosítani is fogja, ezért az eredetiből tegyél el egy példányt.
+
+> **Új elem: az SQLite csomagja**
+>
+> - Az adatbázis-kezelés osztályai külön csomagban vannak. *Solution Explorer*, jobb kattintás a projekten, *Manage NuGet Packages… → Browse*, a keresett név: `Microsoft.Data.Sqlite`. A *Version* listából a legfrissebb **10.0.x** változatot válaszd, mert a projekted .NET 10-es, majd *Install*.
+> - A csomagot használó fájl elejére: `using Microsoft.Data.Sqlite;`
+
+> **Új elem: az adatbázis külön osztályban**
+>
+> - Az SQL-utasítások ne a Form eseménykezelőiben legyenek. Készíts egy `ShelterDb` osztályt: minden kérdésnek egy metódusa van, ami kész objektumokat ad vissza. A Form nem tudja, milyen adatbázisból jön az adat, és ez a 9.4-ben még jól jön.
+> - Minden metódus saját kapcsolatot nyit, és a `using` a végén lezárja. Ezt a két sort érdemes egyszer megírni:
+>
+> ```csharp
+> public class ShelterDb
+> {
+>     private const string ConnectionString = "Data Source=..\\..\\..\\data\\shelter.db;Mode=ReadWrite";
+>
+>     private static SqliteConnection Open()
+>     {
+>         SqliteConnection connection = new(ConnectionString);
+>         connection.Open();
+>         return connection;
+>     }
+>
+>     // ide kerülnek a lekérdezések
+> }
+> ```
+>
+> - A `Mode=ReadWrite` azt jelenti: csak meglévő fájlt nyiss meg. Nélküle az SQLite a hiányzó fájl helyett szó nélkül létrehozna egy üreset, és a hibaüzenet félrevezető lenne: `no such table: animals`.
+
+> **Új elem: egy lekérdezés, egy metódus**
+>
+> A fajok listája a ComboBoxhoz. A `DISTINCT` miatt minden faj egyszer szerepel:
+>
+> ```csharp
+> public List<string> GetSpecies()
+> {
+>     using SqliteConnection connection = Open();
+>     using SqliteCommand command = connection.CreateCommand();
+>     command.CommandText = "SELECT DISTINCT species FROM animals ORDER BY species";
+>
+>     List<string> species = [];
+>     using SqliteDataReader reader = command.ExecuteReader();
+>     while (reader.Read())
+>     {
+>         species.Add(reader.GetString(0));
+>     }
+>     return species;
+> }
+> ```
+
+> **Új elem: szűrés, amelynek nem minden feltétele kell mindig**
+>
+> Amit a felhasználó ír be, az **mindig paraméterben** megy az adatbázisnak, sohasem az SQL szövegébe fűzve. Az SQL szövege ettől még összerakható darabokból, ha a darabokat te írtad:
+>
+> ```csharp
+> command.CommandText = @"
+>     SELECT id, name, species, birth_year, arrived_on, photo, adopted_on
+>     FROM animals
+>     WHERE name LIKE @name";
+> command.Parameters.AddWithValue("@name", "%" + namePart + "%");
+> if (species != "")
+> {
+>     command.CommandText += " AND species = @species";
+>     command.Parameters.AddWithValue("@species", species);
+> }
+> // … a gazdára várók feltétele: adopted_on IS NULL …
+> command.CommandText += " ORDER BY name, id";
+> ```
+>
+> Üres névrészletnél a minta `%%`, ami minden névre illik, ezért ehhez nem kell külön elágazás. A paraméter neve előtt itt `@` áll, mert ezt az SQLite és a MySQL is érti.
+
+> **Új elem: hiányzó érték (`NULL`)**
+>
+> - Az olvasó `GetInt32`, `GetString` és `GetDateTime` metódusa **kivételt dob**, ha a mező `NULL`. Előbb kérdezd meg:
+>
+> ```csharp
+> BirthYear = reader.IsDBNull(3) ? null : reader.GetInt32(3),
+> ```
+>
+> - Az osztályban az ilyen tulajdonság típusa `int?`, `string?` vagy `DateTime?`. A kérdőjel jelzi, hogy `null` is lehet.
+> - A felhasználónak a hiányt is meg kell mutatni valahogy: `animal.BirthYear?.ToString() ?? "?"`. Olvasd így: ha van érték, szöveggé alakítom, ha nincs, legyen `?`.
+
+**Működés:**
+
+1. Írj egy `Animal` osztályt a tábla oszlopainak megfelelő tulajdonságokkal (`Id`, `Name`, `Species`, `BirthYear`, `ArrivedOn`, `Photo`, `AdoptedOn`), és a `ShelterDb` osztályban egy `GetAnimals(string species, string namePart, bool waitingOnly)` metódust, ami `List<Animal>` listát ad vissza.
+2. Induláskor a ComboBoxba kerül a `(minden faj)`, utána az adatbázisban előforduló fajok, és megjelenik az összes állat.
+3. A *Keres* gomb (vagy **Enter**), a faj választása és a pipa átkapcsolása ugyanazt a metódust hívja: lekérdezi, ami az éppen beállított feltételeknek megfelel, és újratölti a táblázatot.
+4. Minden sor `Tag`-jébe kerüljön bele az állat (6.2), és a feltöltés végén ne legyen kijelölt sor.
+5. Ismeretlen születési év helyén `?`, a gazdára várók utolsó oszlopában `–` áll. Az állapotsor: `16 állat`.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | `16 állat`; Morzsi és Mici születési éve `?` |
+| A faj `macska` | `7 állat` |
+| Bepipálod: *csak a gazdára várók* | `6 állat` (Mázli eltűnt) |
+| Minden faj, pipa nélkül, a név `zs`, **Enter** | Morzsi, Zsömle |
+| A név `' OR 1=1 --` | `0 állat`: a beírt szöveg nem lett az utasítás része |
+| A név `%` | `16 állat`: a mintában a `%` továbbra is „bármi” |
+| A név `maz`, majd `MÁZ` | mindkétszer `0 állat`, pedig van Mázli. Az SQLite `LIKE` művelete csak az angol ábécé betűinél nem különbözteti meg a kis- és nagybetűt, az `a` és az `á` pedig két külön betű |
+| Megnézed a sorrendet | Morzsi után jön Mázli, és a lista végén áll Árnyék és Ödön. Az SQLite a betűk kódja szerint rendez, és az ékezeteseké nagyobb |
+| A *Név* fejlécre kattintasz | jó a sorrend: itt már a DataGridView rendez, a magyar ábécé szerint |
+| Átnevezed a `shelter.db` fájlt, és elindítod | `SqliteException`: `SQLite Error 14: 'unable to open database file'` |
+
+**Továbbfejlesztési lehetőségek:**
+
+- A táblázat a legrégebben várakozó állattal kezdődjön (`ORDER BY arrived_on`). Miért jó itt, hogy a dátum `2026-02-11` alakban van az adatbázisban?
+- A ComboBoxban a faj mellett a darabszám is látszódjon: `macska (7)`. Az SQL-ben ehhez `GROUP BY` kell. Ne feledd, hogy a szűréshez továbbra is a faj neve kell!
+- A keresés találja meg a `maz` szövegre is Mázlit. Ezt az SQLite nem tudja, a C# igen: kérd le a fajra szűrt listát, és a nevet a programban vizsgáld.
+
+---
+
+## 9.2 Állatmenhely: kezelések és kép
+
+**Cél:** a kijelölt állat képe és kezelései is megjelennek. A kezelések egy másik táblában vannak, a képek pedig a `data` mappában, az adatbázis csak a fájl nevét tárolja.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_shelter_details.svg -->
+```text
+┌─ Állatmenhely ─────────────────────────────────────────────────────────────────┐
+│ Faj: [(minden faj) ▼] Név: [névrészlet]  (Keres)  [ ] csak a gazdára várók     │
+│ ┌─────────┬────────┬─────┐  ┌───────────────┐                                  │
+│ │ Név     │ Faj    │ ... │  │               │                                  │
+│ ├─────────┼────────┼─────┤  │    (kép)      │                                  │  ← PictureBox
+│ │ Bodri   │ kutya  │ ... │  │               │                                  │
+│ │ Bodri   │ kutya  │ ... │  └───────────────┘                                  │
+│ │>Cirmos  │ macska │ ... │  ┌──────────────┬─────────────────────┬───────────┐ │
+│ │ Csibész │ kutya  │ ... │  │ Dátum        │ Kezelés             │Költség(Ft)│ │
+│ │ Füles   │ nyúl   │ ... │  ├──────────────┼─────────────────────┼───────────┤ │
+│ │ Lusta   │ macska │ ... │  │ 2026. 03. 03.│ általános vizsgálat │     6 500 │ │
+│ │ ...     │ ...    │ ... │  │ 2026. 03. 20.│ ivartalanítás       │    22 000 │ │
+│ └─────────┴────────┴─────┘  └──────────────┴─────────────────────┴───────────┘ │
+│ «16 állat»                  «Cirmos: 2 kezelés, összesen 28 500 Ft»            │
+└────────────────────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Új vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `picPhoto` | PictureBox | SizeMode: `Zoom`; BorderStyle: `FixedSingle` |
+| `lblPhoto` | Label | a kép alatt; Text: üres |
+| `dgvTreatments` | DataGridView | három oszlop: `colTreatedOn`, `colDescription`, `colCost`; csak olvasható |
+| `lblTreatments` | Label | Text: üres |
+
+**Adatfájlok:** a `shelter.db` mellé hét kép: `arnyek.png`, `bodri.png`, `cirmos.png`, `mazli.png`, `mici.png`, `tapsi.png`, `zsomle.png`.
+
+> **Új elem: fő tábla és részletei**
+>
+> - Két táblázat, amelyek közül a második azt mutatja, ami az első kijelölt sorához tartozik: ezt az elrendezést *master–detail* néven találod meg a leírásokban. Nem külön vezérlő, csak a `SelectionChanged` esemény (6.2) és egy második lekérdezés: `WHERE animal_id = @animalId`.
+> - A kijelölt állatra több helyen is szükséged lesz, ezért legyen rá metódus:
+>
+> ```csharp
+> private Animal? SelectedAnimal()
+> {
+>     if (dgvAnimals.SelectedRows.Count == 0)
+>     {
+>         return null;
+>     }
+>     return dgvAnimals.SelectedRows[0].Tag as Animal;
+> }
+> ```
+>
+> - Az `as` megpróbálja `Animal` típusként kezelni az értéket. Ha nem az (például a `Tag` még üres), az eredmény `null`, és nem kivétel.
+> - A kezeléseket az állat `Id`-je alapján kérdezd le, ne a neve alapján: két Bodri is van.
+
+**Működés:**
+
+1. Írj egy `Treatment` osztályt (`TreatedOn`, `Description`, `Cost`), és a `ShelterDb` osztályban egy `GetTreatments(int animalId)` metódust, dátum szerint rendezve.
+2. Ha a kijelölés változik, frissül a kép, a kezelések táblázata és alatta az összesítés: `Cirmos: 2 kezelés, összesen 28 500 Ft`. Ha nincs kijelölt sor (például keresés után), mindhárom üres.
+3. A képnél **három** eset van. Ha van fájlnév és fájl: a kép látszik. Ha a fájlnév `NULL`: `nincs kép`. Ha van fájlnév, de a fájl hiányzik: `hiányzó fájl: szello.png`. Az utóbbi kettőnél a PictureBox üres.
+4. A régi képet szabadítsd fel (8.2). Az utolsót a program bezárásakor (`FormClosed`).
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | nincs kép, a kezelések táblázata üres |
+| Az első Bodri (2019) | kép; `Bodri: 3 kezelés, összesen 37 500 Ft` |
+| A második Bodri (2024) | `nincs kép`; `Bodri: 2 kezelés, összesen 9 700 Ft` |
+| Szellő | `hiányzó fájl: szello.png`; `3 kezelés, összesen 31 000 Ft` |
+| Zokni | `Zokni: 0 kezelés, összesen 0 Ft`, és nincs hiba |
+| A *Név* fejlécre kattintasz, majd Cirmosra | Cirmos adatai: átrendezés után is a jó állaté |
+| A faj `teknős`, miközben Cirmos van kijelölve | a kép és a kezelések eltűnnek |
+
+**Továbbfejlesztési lehetőségek:**
+
+- Az összeget számolja az adatbázis: `SELECT SUM(cost) FROM treatments WHERE animal_id = @animalId`. Próbáld ki Zoknival! Üres eredménynél a `SUM` értéke nem 0, hanem `NULL`, amit az `ExecuteScalar` `DBNull.Value` alakban ad vissza.
+- A fő táblázatban is látszódjon, hány kezelése volt az állatnak. Ehhez a két táblát össze kell kapcsolni; vigyázz, hogy Zokni is benne maradjon (`LEFT JOIN`)!
+
+---
+
+## 9.3 Állatmenhely: módosítás
+
+**Cél:** két gomb, ami ír az adatbázisba: az egyik rögzíti, hogy az állat gazdához került, a másik új kezelést vesz fel. A változás azonnal megmarad, menteni nem kell.
+
+**UI-vázlat:**
+
+<!-- pdf-svg-begin: img/wf_shelter_edit.svg -->
+```text
+┌─ Állatmenhely ─────────────────────────────────────────────────────────────────┐
+│ Faj: [(minden faj) ▼] Név: [névrészlet]  (Keres)  [ ] csak a gazdára várók     │
+│ ┌─────────┬────────┬─────┐  ┌───────────────┐                                  │
+│ │ Név     │ Faj    │ ... │  │               │  (Gazdához került)               │
+│ ├─────────┼────────┼─────┤  │    (kép)      │                                  │
+│ │ Bodri   │ kutya  │ ... │  │               │                                  │
+│ │ Bodri   │ kutya  │ ... │  └───────────────┘                                  │
+│ │>Cirmos  │ macska │ ... │  ┌──────────────┬─────────────────────┬───────────┐ │
+│ │ Csibész │ kutya  │ ... │  │ Dátum        │ Kezelés             │Költség(Ft)│ │
+│ │ Füles   │ nyúl   │ ... │  ├──────────────┼─────────────────────┼───────────┤ │
+│ │ Lusta   │ macska │ ... │  │ 2026. 03. 03.│ általános vizsgálat │     6 500 │ │
+│ │ ...     │ ...    │ ... │  │ 2026. 03. 20.│ ivartalanítás       │    22 000 │ │
+│ │         │        │     │  └──────────────┴─────────────────────┴───────────┘ │
+│ │         │        │     │  «Cirmos: 2 kezelés, összesen 28 500 Ft»            │
+│ └─────────┴────────┴─────┘  [új kezelés           ] [0      ▲▼]  ( Rögzít )    │  ← Panel
+│ «16 állat»                                                                     │
+└────────────────────────────────────────────────────────────────────────────────┘
+```
+<!-- pdf-svg-end -->
+
+**Új vezérlők:**
+
+| Példanév | Típus | Beállítás |
+|---|---|---|
+| `btnAdopt` | Button | Text: `Gazdához került`; Enabled: `False` |
+| `pnlNewTreatment` | Panel | ezen van a következő három |
+| `txtDescription` | TextBox | PlaceholderText: `új kezelés` |
+| `nudCost` | NumericUpDown | Minimum: `0`; Maximum: `500000`; Increment: `500`; ThousandsSeparator: `True` |
+| `btnAddTreatment` | Button | Text: `Rögzít`; Enabled: `False` |
+
+> **Új elem: honnan tudod, hogy sikerült a módosítás?**
+>
+> Az `ExecuteNonQuery` azt adja vissza, **hány sor változott**. Használd ki:
+>
+> ```csharp
+> public bool Adopt(int animalId, DateTime day)
+> {
+>     using SqliteConnection connection = Open();
+>     using SqliteCommand command = connection.CreateCommand();
+>     command.CommandText = "UPDATE animals SET adopted_on = @day WHERE id = @id AND adopted_on IS NULL";
+>     command.Parameters.AddWithValue("@day", day.ToString("yyyy-MM-dd"));
+>     command.Parameters.AddWithValue("@id", animalId);
+>     return command.ExecuteNonQuery() == 1;
+> }
+> ```
+>
+> - A `WHERE id = @id` nélkül **minden** állat gazdához kerülne.
+> - Az `adopted_on IS NULL` azért kell, mert az adatbázist más is használhatja. Lehet, hogy az állatot egy másik gépen már kiadták, csak a te táblázatod még a régi állapotot mutatja. Ilyenkor nem változik sor, az eredmény 0, és szólhatsz a felhasználónak.
+> - A dátum `yyyy-MM-dd` alakban megy az adatbázisba: ebben az alakban van a többi is, és így szövegként is jól rendezhető.
+
+> **Új elem: újratöltés után maradjon meg a kijelölés**
+>
+> Módosítás után a táblázatot újra lekérdezed, mert csak az biztos, ami az adatbázisban van. Az új sorok viszont új objektumok, a kijelölés elveszett. Keresd meg a sort az azonosító alapján:
+>
+> ```csharp
+> private void SelectAnimal(int id)
+> {
+>     foreach (DataGridViewRow row in dgvAnimals.Rows)
+>     {
+>         if (row.Tag is Animal animal && animal.Id == id)
+>         {
+>             dgvAnimals.CurrentCell = row.Cells[0];      // ha nem látszik, oda is görget
+>             row.Selected = true;
+>             return;
+>         }
+>     }
+> }
+> ```
+>
+> Ha a sor már nincs a táblázatban, mert a szűrő kihagyja, nem történik semmi, és nem lesz kijelölt sor. Ez így jó.
+
+**Működés:**
+
+1. A `Gazdához került` gomb csak akkor kattintható, ha a kijelölt állat még gazdára vár; a `Rögzít` akkor, ha van kijelölt állat.
+2. *Gazdához került*: rákérdez: `Biztosan gazdához került: Cirmos?`. *Igen* után a mai dátum kerül az adatbázisba, a táblázat újratöltődik, Cirmos kijelölve marad. Az állapot: `Cirmos gazdához került.`, illetve ha közben más már rögzítette: `Cirmos már korábban gazdához került.`
+3. *Rögzít*: a beírt kezelés a mai dátummal bekerül a `treatments` táblába (`INSERT`), a kezelések táblázata frissül, a két mező kiürül. Üres névnél: `Írd be a kezelés nevét!`, és nem történik semmi.
+4. Az **Enter** a keresés mezőiben a *Keres*, az új kezelés mezőiben a *Rögzít* gombot nyomja meg. Az AcceptButton kódból is átállítható, a Panelnek pedig van `Enter` és `Leave` eseménye: akkor futnak le, amikor a kurzor valamelyik rajta lévő vezérlőbe kerül, illetve elhagyja a Panelt.
+
+   ```csharp
+   private void PnlNewTreatment_Enter(object? sender, EventArgs e) => this.AcceptButton = btnAddTreatment;
+   ```
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Kijelölöd Zsömlét | a *Gazdához került* szürke, a *Rögzít* nem |
+| Cirmos, *Gazdához került*, *Nem* | nem változik semmi |
+| Ugyanez, *Igen* | Cirmos sorában a mai dátum, Cirmos kijelölve maradt, a gomb szürke |
+| Csak a gazdára várók, Tapsi, *Gazdához került*, *Igen* | Tapsi eltűnik a listából, nincs kijelölt sor, a részletek üresek |
+| Zokni, `féreghajtás`, 3200, **Enter** | `Zokni: 1 kezelés, összesen 3 200 Ft` |
+| A kezelés neve `x'); DROP TABLE animals; --` | bekerül kezelésként, a tábla megmarad. Miért? |
+| Kétszer indítod el a programot (a másodikat a Fájlkezelőből, a `bin` mappából), mindkettőben kijelölöd Pamacsot, és mindkettőben gazdához adod | a másodiknál `Pamacs már korábban gazdához került.` |
+| Bezárod, és újra elindítod | a változások megmaradtak |
+
+**Továbbfejlesztési lehetőségek:**
+
+- *Új állat…*: saját párbeszédablak (8.3) névvel, fajjal és születési évvel. Ha az év nem ismert, `NULL` kerüljön az adatbázisba. A paraméter értéke ilyenkor nem `null`, hanem `DBNull.Value`.
+- Kezelés törlése. Mi legyen, ha egy állatot is törölni lehet, amelyiknek vannak kezelései? Próbáld ki, mit válaszol az adatbázis!
+- *Visszavonás* gomb az utoljára gazdához adott állatra.
+
+---
+
+## 9.4 Állatmenhely: kiszolgálós adatbázis
+
+**Cél:** ugyanez a program MySQL adatbázissal. Az ablak nem változik, a `ShelterDb` osztályban is csak néhány szó. Ami új: a kiszolgáló nem mindig érhető el, és a program ettől nem állhat le.
+
+**Új vezérlő:** `btnReconnect`, Button; Text: `Újra`; Visible: `False`.
+
+**Adatfájl:** `shelter.sql`: létrehozza a `shelter` nevű adatbázist, a két táblát, és feltölti őket. Akárhányszor lefuttatható, mindig az eredeti állapotot állítja vissza.
+
+> **Új elem: az adatbázis elkészítése a kiszolgálón**
+>
+> 1. Indítsd el a kiszolgálót: a XAMPP vezérlőpultján a *MySQL* sorában *Start*, és a phpMyAdminhoz az *Apache* sorában is.
+> 2. A böngészőben: `http://localhost/phpmyadmin`, *Importálás* fül, válaszd ki a `shelter.sql` fájlt, és indítsd el az importálást.
+> 3. Bal oldalt megjelenik a `shelter` adatbázis, benne az `animals` tábla 16 sorral.
+>
+> A XAMPP valójában MariaDB kiszolgálót indít. Ez a MySQL-ből nőtt ki, és a programod számára itt nincs különbség.
+
+> **Új elem: MySqlConnector**
+>
+> - A csomag neve `MySqlConnector`, telepítése, mint a 9.1-ben. Ennek saját számozása van, ezért itt a legfrissebb kiadott (nem *prerelease*) változat a jó. Van hasonló nevű másik is (`MySql.Data`), azzal ne keverd össze.
+> - Az osztályok nevének az eleje más, a munkájuk ugyanaz:
+>
+> | SQLite | MySQL |
+> |---|---|
+> | `using Microsoft.Data.Sqlite;` | `using MySqlConnector;` |
+> | `SqliteConnection`, `SqliteCommand`, `SqliteDataReader` | `MySqlConnection`, `MySqlCommand`, `MySqlDataReader` |
+> | `SqliteException` | `MySqlException` |
+> | `Data Source=…\\shelter.db;Mode=ReadWrite` | `Server=localhost;Database=shelter;User ID=root;Password=` |
+>
+> - A kapcsolati szövegben most nem fájl van, hanem az, hogy melyik gépen (`localhost`: ez a gép), melyik adatbázis és ki kérdezi. A XAMPP alapbeállításában a `root` jelszava üres.
+
+> **Új elem: egy helyen kezelt hibák**
+>
+> Az adatbázishoz nyolc eseménykezelőd is hozzáfér, és a kapcsolat bármelyik közben megszakadhat. Ne írj nyolc `try`–`catch` szerkezetet, elég egy:
+>
+> ```csharp
+> private void UseDatabase(Action work)
+> {
+>     try
+>     {
+>         work();
+>     }
+>     catch (MySqlException ex)
+>     {
+>         SetConnected(false);
+>         lblStatus.Text = "Nincs kapcsolat az adatbázissal.";
+>         MessageBox.Show(ErrorMessage(ex), "Állatmenhely", MessageBoxButtons.OK, MessageBoxIcon.Error);
+>     }
+> }
+>
+> private void BtnSearch_Click(object? sender, EventArgs e) => UseDatabase(ShowAnimals);
+> ```
+>
+> - Az `Action` típusú paraméter **egy metódus**: olyan, aminek nincs paramétere, és nem ad vissza értéket. A `UseDatabase(ShowAnimals)` a `ShowAnimals` metódust adja át, zárójel nélkül, tehát itt még nem hívja meg. Majd a `work();` sor hívja.
+> - A hiba okát a kivétel `ErrorCode` tulajdonsága mondja meg. A felhasználónak ne az angol hibaüzenetet mutasd, hanem azt, hogy mit tehet:
+>
+> ```csharp
+> private static string ErrorMessage(MySqlException ex) => ex.ErrorCode switch
+> {
+>     MySqlErrorCode.UnableToConnectToHost => "Az adatbázis-kiszolgáló nem érhető el. Elindítottad?",
+>     MySqlErrorCode.UnknownDatabase => "Nincs shelter nevű adatbázis. Futtasd le a shelter.sql fájlt!",
+>     MySqlErrorCode.AccessDenied => "A kiszolgáló nem fogadta el a felhasználónevet vagy a jelszót.",
+>     _ => $"Adatbázishiba: {ex.Message}"
+> };
+> ```
+
+**Működés:**
+
+1. Készíts másolatot a 9.3 projektjéről, és állítsd át a `ShelterDb` osztályt. Az SQL-utasításokhoz nem kell nyúlni.
+2. Minden eseménykezelő, ami az adatbázishoz nyúl, a `UseDatabase` metóduson át dolgozik.
+3. `SetConnected(false)`: a keresés Panelje és a két módosító gomb nem kattintható, és megjelenik az *Újra* gomb. `SetConnected(true)`: a keresés használható, az *Újra* eltűnik. Ezt a sikeres lekérdezés végén hívd meg.
+4. *Újra*: ugyanaz történik, mint induláskor.
+
+**Ellenőrizd:**
+
+| Mit csinálsz? | Mi az elvárt eredmény? |
+|---|---|
+| Elindítod | `16 állat`; a 9.2 és a 9.3 próbái itt is ugyanazt adják |
+| A név `maz`, majd `MÁZ` | mindkétszer Mázli (a 9.1-ben egyik sem) |
+| A név `ö` | Ödön, Szellő, Zsömle: a MySQL-nek ebben a beállításban az `ö` és az `ő` is egyezik |
+| A sorrend | Árnyék az első, Zsömle az utolsó: az adatbázis a magyar ábécé szerint rendez |
+| Leállítod a MySQL-t, és elindítod a programot | az ablak megjelenik, hibaüzenet, *Újra* gomb. A kapcsolódás néhány másodpercig is eltarthat |
+| Elindítod a MySQL-t, *Újra* | `16 állat`, minden működik |
+| A program futása közben állítod le, és kijelölsz egy állatot | hibaüzenet, a program fut tovább |
+| A kapcsolati szövegben `Database=shelter2` | `Nincs shelter nevű adatbázis. …` |
+| A kapcsolati szövegben `Password=abc` | `A kiszolgáló nem fogadta el a felhasználónevet vagy a jelszót.` |
+
+Az ékezetek és a sorrend különbségét a `shelter.sql` egyik sora okozza: `COLLATE utf8mb4_hungarian_ci`. Ez mondja meg az adatbázisnak, hogyan hasonlítson össze két szöveget; a `ci` (case insensitive) jelentése: a kis- és nagybetű egynek számít.
+
+**Továbbfejlesztési lehetőségek:**
+
+- Két program egyszerre: indítsd el kétszer, és az egyikben adj gazdához egy állatot. A másik mikor veszi észre? Egy Timer (7.3) félpercenként újratölthetné a táblázatot. Mi történjen közben a kijelöléssel?
+- Kapcsolódás közben az ablak nem reagál (7.3). A csomag metódusainak van várakozó párja is, például `OpenAsync`; ezek használatához az `async` és az `await` kell.
+
+> **Háttér: hová kerül a jelszó?**
+>
+> Itt a kapcsolati szöveg a kódban van, mert a saját gépeden futó gyakorló kiszolgálónak nincs jelszava. Igazi kiszolgálónál ez hiba volna. A kóddal együtt a jelszó is felkerül a GitHubra, és a program használója is kiolvashatja a lefordított fájlból.
+>
+> Munkában a jelszó a kódon kívül van: beállítófájlban, ami nem kerül be a repóba, vagy a gép környezeti változójában. A legtöbb asztali program pedig nem is közvetlenül az adatbázissal beszél, hanem egy webes szolgáltatással (API), és csak az ismeri a jelszót.

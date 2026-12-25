@@ -1,6 +1,6 @@
-# Adatfájlok a 04–08. fejezethez
+# Adatfájlok a 04–09. fejezethez
 
-Mind UTF-8, a CSV-k fejléccel és `,` elválasztóval (a `quiz_questions.csv` `;`-vel). A tizedesjel pont (`CultureInfo.InvariantCulture`). A nevek és az árfolyamok kitalált, generált adatok; az országok, a fővárosok és az olvasmányok valódiak. Az országok területe és lakossága kerekített, tájékoztató érték (2022 és 2026 közötti hivatalos számokból); a két földrészen fekvő országok (például Oroszország, Törökország) nincsenek a listában.
+A szöveges fájlok mind UTF-8 kódolásúak, a CSV-k fejléccel és `,` elválasztóval (a `quiz_questions.csv` `;`-vel). A tizedesjel pont (`CultureInfo.InvariantCulture`). A nevek és az árfolyamok kitalált, generált adatok; az országok, a fővárosok és az olvasmányok valódiak. Az országok területe és lakossága kerekített, tájékoztató érték (2022 és 2026 közötti hivatalos számokból); a két földrészen fekvő országok (például Oroszország, Törökország) nincsenek a listában.
 
 | Fájl | Feladat | Mit tesztel? |
 |---|---|---|
@@ -16,3 +16,6 @@ Mind UTF-8, a CSV-k fejléccel és `,` elválasztóval (a `quiz_questions.csv` `
 | `quiz_questions.csv` | 7.5 Kvíz | 20 kérdés; az elválasztó **pontosvessző**, a második oszlop a jó válasz |
 | `buffet_sales.csv` | 8.3 Büfé, 8.4 Oszlopdiagram | 10 termék kitalált árral és darabszámmal; szóközös nevek; a legnagyobb darabszám 157, így a tengely 160-ig tart |
 | `sample_text.txt` | 8.5 Betűstatisztika | rövid magyar szöveg, 505 betű, 33 féle; van benne egyszer előforduló betű (`q`, `w`, `x`, `ő`) és holtverseny is |
+| `shelter.db` | 9.1–9.3 Állatmenhely | SQLite adatbázis: 16 állat, 26 kezelés. Két állat neve egyezik (`Bodri`); `NULL` a születési évnél (Morzsi, Mici), a képnél és a gazdához kerülésnél; ékezetes kezdőbetűk (`Árnyék`, `Ödön`) a rendezés, `Mázli` a keresés próbájához; három állatnak (Füles, Pamacs, Zokni) nincs kezelése |
+| `shelter.sql` | 9.4 Állatmenhely: kiszolgálós adatbázis | ugyanez az adatbázis MySQL-re és MariaDB-re; újrafuttatható |
+| `arnyek.png`, `bodri.png`, `cirmos.png`, `mazli.png`, `mici.png`, `tapsi.png`, `zsomle.png` | 9.2–9.4 | saját rajzolású képek, 320 × 240 pixel. A Szellőhöz tartozó `szello.png` **szándékosan hiányzik** |

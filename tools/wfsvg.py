@@ -691,6 +691,36 @@ def letters():
     w.table(310, 42, [70, 80, 84], ["Betű", "Darab", "Arány"], [["a", "56", "11,1%"], ["e", "51", "10,1%"], ["s", "32", "6,3%"], ["…", "…", "…"]], 146, right=(1, 2))
     w.button(310, 200, 234, "Diagram"); w.dyn(16, 238, 330, "sample_text.txt: 633 karakter, 505 betű, 33 féle")
     return w
+def _search(w):
+    w.label(20, 15, "Faj:"); w.combo(54, 11, 124, "(minden faj)"); w.label(192, 15, "Név:"); w.textbox(228, 11, 104, "névrészlet")
+    w.button(342, 9, 70, "Keres"); w.check(426, 15, "csak a gazdára várók")
+def _animals(w, cols, h, n, selected=None):
+    head = ["Név", "Faj", "Született", "Érkezett", "Gazdához került"]
+    rows = [["Bodri", "kutya", "2019", "2026. 02. 11.", "–"], ["Bodri", "kutya", "2024", "2026. 06. 16.", "–"], ["Cirmos", "macska", "2022", "2026. 03. 02.", "–"],
+            ["Csibész", "kutya", "2025", "2026. 11. 08.", "–"], ["Füles", "nyúl", "2025", "2026. 07. 31.", "2026. 09. 06."], ["Lusta", "macska", "2016", "2026. 10. 03.", "–"],
+            ["Mici", "macska", "?", "2026. 06. 21.", "–"]][:n] + [["…"] * 5]
+    w.table(20, 48, cols, head[:len(cols)], [r[:len(cols)] for r in rows], h, right=(2,), selected=selected)
+@fig
+def shelter():
+    w = W("Állatmenhely")
+    _search(w); _animals(w, [120, 90, 80, 110, 130], 206, 7); w.dyn(20, 262, 130, "16 állat")
+    return w
+def _details(edit):
+    w = W("Állatmenhely")
+    _search(w); _animals(w, [90, 74, 76], 262 if edit else 226, 7, selected=2)
+    w.a(f'<rect x="280" y="{w.Y(48)}" width="132" height="92" fill="#f4e3c3" stroke="{LINE}" stroke-width="1"/>')
+    w.used(280, 48, 132, 92); w.text(346, w.Y(98), "(kép)", anchor="middle")
+    w.table(280, 152, [96, 150, 84], ["Dátum", "Kezelés", "Költség (Ft)"], [["2026. 03. 03.", "általános vizsgálat", "6 500"], ["2026. 03. 20.", "ivartalanítás", "22 000"]], 88, right=(2,))
+    w.dyn(280, 248 if edit else 252, 330, "Cirmos: 2 kezelés, összesen 28 500 Ft")
+    if edit:
+        w.button(490, 48, 120, "Gazdához került")
+        w.textbox(280, 284, 160, "új kezelés"); w.numeric(448, 284, 76, "0"); w.button(534, 282, 76, "Rögzít")
+    w.dyn(20, 320 if edit else 284, 130, "16 állat")
+    return w
+@fig
+def shelter_details(): return _details(False)
+@fig
+def shelter_edit(): return _details(True)
 
 if __name__ == "__main__":
     out = sys.argv[1]
