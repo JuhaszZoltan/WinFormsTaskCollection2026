@@ -137,6 +137,21 @@ A képernyőn három dolgot használsz a legtöbbet:
 - a **Toolbox** (*View → Toolbox*): innen húzod a vezérlőket az ablakra;
 - a **Properties** ablak (**F4**): a kijelölt vezérlő tulajdonságai (property), például a felirata (`Text`), a színe, a betűmérete.
 
+**Az első lépések minden új projektben:**
+
+1. **Az ablak átnevezése.** Az új projekt ablaka `Form1`. A *Solution Explorer*ben jelöld ki a `Form1.cs` fájlt, nyomj **F2**-t, és írd be az új nevet, például `FrmHello.cs`. Ha a Visual Studio megkérdezi, hogy a kódban is átnevezze-e, válaszd a *Yes* gombot: így az osztály neve is `FrmHello` lesz.
+2. **A vezérlők neve.** Jelöld ki a vezérlőt a designerben, és a Properties ablak **`(Name)`** sorába írd be a nevét. Ezt a nevet használod majd a kódban. Ne keverd össze a `Text`-tel: azt a felhasználó látja, a `(Name)`-et csak te.
+3. **A kód megnyitása.** A designerből **F7**-tel jutsz a Form kódjához, ahol a konstruktor van; **Shift+F7** visz vissza.
+
+**Kész feladat folytatása új projektben:** néhány feladat egy korábbira épül. Folytathatod a régi projektet is, de ha azt meg akarod tartani, vidd át a fájljait egy újba:
+
+1. Hozz létre új projektet új névvel, és a *Solution Explorer*ben töröld belőle a `Form1.cs` fájlt.
+2. Jobb kattintás a projekten, *Add → Existing Item…*, és válaszd ki a régi projektből a Form fájljait (`FrmHello.cs`, `FrmHello.Designer.cs`, `FrmHello.resx`), valamint a saját osztályaid fájljait. A Visual Studio másolatot készít róluk.
+3. Minden átvett `.cs` fájlban írd át a `namespace` nevét az új projektére, a `Program.cs` utolsó utasításában pedig a Form nevét: `Application.Run(new FrmHello());`.
+4. A `data` mappát és a NuGet-csomagokat (a későbbi fejezetekben) külön kell hozzáadni.
+
+Ne a teljes mappát másold le a Fájlkezelőben: a rejtett `.git` mappa is vele menne, és a másolat a régi repóba töltené fel a munkádat.
+
 ---
 
 ## 1.1 Helló Világ!
@@ -455,7 +470,7 @@ A képernyőn három dolgot használsz a legtöbbet:
 
 **Működés (lépésről lépésre):**
 
-1. Nyisd meg az 1.4 megoldását (vagy készíts róla másolatot).
+1. Nyisd meg az 1.4 megoldását (vagy vidd át egy új projektbe, a fejezet elején leírt módon).
 2. Jelöld ki mind a 11 gombot, és tedd őket **azonos méretűre** (*Make Same Size*). Előbb azt a gombot jelöld ki, amelyiknek a mérete jó.
 3. Az első oszlop gombjait igazítsd **bal szélre** (*Align Lefts*), és állíts be köztük **egyenlő függőleges távolságot** (*Make Vertical Spacing Equal*). Ugyanígy a második és a harmadik oszlopot.
 4. A sorokat igazítsd a **tetejükre** (*Align Tops*), és állíts be egyenlő vízszintes távolságot.
@@ -593,7 +608,7 @@ A szabályok:
 
 1. Bármelyik műveleti gombra: ha valamelyik adat nem szám, hibaüzenet, és a kurzor a hibás mezőbe kerül.
 2. Ha mindkettő szám, az eredmény a `txtResult`-ba kerül, a felirat pedig a művelet nevét mutatja: `Összeg:`, `Különbség:`, `Szorzat:`, `Hányados:`.
-3. Osztásnál, ha a második adat 0, ne számolj, hanem írd ki: `Nullával nem lehet osztani!`
+3. Osztásnál, ha a második adat 0, ne számolj: az eredménymezőbe kerüljön ez: `Nullával nem lehet osztani!`, a felirat pedig legyen `Művelet eredménye:`
 4. Ha bármelyik adatmező szövege megváltozik (`TextChanged`), az eredménymező ürüljön ki, a felirat pedig legyen újra `Művelet eredménye:`. Elég erre **egy** közös eseménykezelő (lásd 1.3).
 
 **Ellenőrizd:**
@@ -604,7 +619,7 @@ A szabályok:
 | `7` | `1` | Kivonás | `Különbség:` 6 |
 | `2,5` | `4` | Szorzás | `Szorzat:` 10 |
 | `7` | `2` | Osztás | `Hányados:` 3,5 |
-| `7` | `0` | Osztás | `Nullával nem lehet osztani!` |
+| `7` | `0` | Osztás | `Művelet eredménye:` Nullával nem lehet osztani! |
 | `hét` | `1` | bármelyik | hibaüzenet, a kurzor az 1. adat mezőjében |
 | `2.5` | `4` | bármelyik | hibaüzenet: a magyar Windowson a tizedesjel vessző, nem pont |
 | eredmény után átírod az 1. adatot | | | az eredmény és a felirat törlődik |
@@ -667,7 +682,7 @@ A szabályok:
 | Mit csinálsz? | Mi az elvárt eredmény? |
 |---|---|
 | Elindítod | a kurzor a névmezőben villog |
-| Tab-ot nyomsz ötször | név → e-mail → telefon → év → *Jelentkezem* |
+| Tab-ot nyomsz négyszer | név → e-mail → telefon → év → *Jelentkezem* |
 | Kitöltöd a nevet és az e-mailt, aztán Enter | megjelenik az összefoglaló |
 | Csak a nevet töltöd ki, Enter | hibaüzenet, a kurzor az e-mail mezőben |
 | Kitöltesz mindent, aztán Esc | minden mező üres, az év 2008 |
@@ -850,7 +865,7 @@ A szabályok:
 > **Új elem: ListBox**
 >
 > - A **ListBox** egy lista, ami több elemet mutat egymás alatt. Az elemei az `Items` gyűjteményben vannak.
-> - `lstItems.Items.Add("tej")`: új elem a lista végére; `Items.Remove(…)`: egy elem törlése; `Items.Clear()`: minden elem törlése; `Items.Count`: hány elem van benne.
+> - `lstItems.Items.Add("tej")`: új elem a lista végére; `Items.RemoveAt(…)`: adott sorszámú elem törlése; `Items.Clear()`: minden elem törlése; `Items.Count`: hány elem van benne.
 > - A kijelölt elem a `SelectedItem` (ha nincs kijelölés: `null`), a sorszáma a `SelectedIndex` (ha nincs kijelölés: `-1`).
 >
 > ```csharp
@@ -859,7 +874,7 @@ A szabályok:
 >     MessageBox.Show("Előbb jelölj ki egy tételt!");
 >     return;
 > }
-> lstItems.Items.Remove(lstItems.SelectedItem);
+> lstItems.Items.RemoveAt(lstItems.SelectedIndex);
 > ```
 
 **Működés:**
@@ -1920,7 +1935,7 @@ USD,amerikai dollár,371.80,358.40
 |---|---|
 | Lenyitod a ComboBoxot | 6 valuta, a fájl sorrendjében |
 | `CZK`-t választasz, Vétel, 1000 | árfolyam `16,20`, fizetendő `16200` Ft, a név: `cseh korona` |
-| `PLN`, Eladás, 250 | árfolyam `90,10`, ellenérték `22525` Ft |
+| `PLN`, Eladás, 250 | árfolyam `90,10`, kapott összeg `22525` Ft |
 | A fájlban átírod az EUR vételi árfolyamát `410.00`-ra, újraindítod | Vétel, EUR, 100: `41000` Ft |
 
 **Továbbfejlesztési lehetőségek:**
@@ -2072,7 +2087,7 @@ USD,amerikai dollár,371.80,358.40
 **Működés:**
 
 1. Írj egy `Applicant` osztályt (`Name`, `BirthYear`, `Language`, `Level`) a fenti `ToString()`-gel.
-2. *Jelentkezés*: ha a név üres, vagy nincs kiválasztva nyelv vagy szint, hibaüzenet. Különben az új jelentkező bekerül a listába (`List<Applicant>`) és a ListBoxba is, a névmező pedig kiürül.
+2. *Jelentkezés*: ha a név üres vagy vessző van benne (szétesne tőle a fájl sora), vagy nincs kiválasztva nyelv vagy szint, hibaüzenet. Különben az új jelentkező bekerül a listába (`List<Applicant>`) és a ListBoxba is, a névmező pedig kiürül.
 3. *Szétválogatás*: a program három fájlt ír a `data` mappába: `english.txt`, `german.txt`, `french.txt`. Mindegyikbe csak az adott nyelvre jelentkezők kerülnek, soronként: `név,születési év,szint`. A végén üzenet: `A fájlok elkészültek (angol: 3, német: 1, francia: 0 fő).`
 4. Az a nyelv is kapjon fájlt, amelyikre senki nem jelentkezett (üres fájl).
 
@@ -2316,7 +2331,7 @@ A vezérlők elrendezését (layout) három eszközzel tudod az ablak méretéhe
 ```
 <!-- pdf-svg-end -->
 
-**Vezérlők:** a 4.1 vezérlői, ezekkel a beállításokkal. Folytathatod a 4.1 projektjét, vagy másold le.
+**Vezérlők:** a 4.1 vezérlői, ezekkel a beállításokkal. Folytathatod a 4.1 projektjét, vagy vidd át egy újba (a leírás az 1. fejezet elején van: *Kész feladat folytatása új projektben*).
 
 | Példanév | Típus | Beállítás |
 |---|---|---|
@@ -3429,7 +3444,7 @@ Teszteléskor ne várd végig mindig a 30 másodpercet: állítsd át egy időre
 | `prgTimeLeft` | ProgressBar | Maximum: `20000` |
 | `lblQuestion` | Label | AutoSize: `False`, két sor is férjen bele; TextAlign: `MiddleCenter` |
 | `pnlAnswers` | Panel | Enabled: `False` |
-| `btnAnswer1` … `btnAnswer4` | Button | a `pnlAnswers` Panelen |
+| `btnAnswer1` … `btnAnswer4` | Button | a `pnlAnswers` Panelen; itt kivételesen jó a sorszám, mert a négy gomb egyenrangú |
 | `lblPoints` | Label | Text: `Pontszám: 0` |
 | `tmrQuestion` | Timer | Interval: `100`; a hátralévő időt frissíti |
 | `tmrPause` | Timer | Interval: `1500`; ennyi ideig látszik a jó válasz |
@@ -4456,7 +4471,7 @@ A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: eg
 
 **Működés:**
 
-1. Készíts másolatot a 9.3 projektjéről, és állítsd át a `ShelterDb` osztályt. Az SQL-utasításokhoz nem kell nyúlni.
+1. Vidd át a 9.3 feladatot egy új projektbe (a leírás az 1. fejezet elején van), és állítsd át a `ShelterDb` osztályt. Az SQL-utasításokhoz nem kell nyúlni.
 2. Minden eseménykezelő, ami az adatbázishoz nyúl, a `UseDatabase` metóduson át dolgozik.
 3. `SetConnected(false)`: a keresés Panelje és a két módosító gomb nem kattintható, és megjelenik az *Újra* gomb. `SetConnected(true)`: a keresés használható, az *Újra* eltűnik. Ezt a sikeres lekérdezés végén hívd meg.
 4. *Újra*: ugyanaz történik, mint induláskor.

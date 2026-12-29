@@ -9,10 +9,18 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 ### Hozzáadva
 
 - 4.1–4.3, 4.6, 5.2, 6.1–6.5, 7.2, 7.5, 8.3, 8.5, 9.1, 9.2, 9.4 és a 9. fejezet bevezetője: az adatfájlok neve link a repó `data` mappájának fájljára. A PDF-ben a linkek ennek a kiadásnak a fájljaira mutatnak. A „Hogyan használd?” rész leírja, hogyan menthető le egy-egy fájl.
+- 1. fejezet eleje: az ablak átnevezése (`Form1` → `FrmHello`), a vezérlők `(Name)` sora, a kód megnyitása (F7), és hogy egy kész feladat hogyan folytatható új projektben. Az 1.5, az 5.1 és a 9.4 erre hivatkozik.
 
 ### Módosítva
 
 - 1. fejezet, *Új projekt*: a projekt neve a témára és a projekt típusára utal (`HelloWorldGUI`), nem dátumos-sorszámos. A 4.4 példája is ezt követi.
+- 2.1: a nullával osztás üzenete az eredménymezőbe kerül. 4.4: a névben nem lehet vessző. 7.5: miért szabad itt sorszám a gombok nevében.
+
+### Javítva
+
+- 2.2: a *Jelentkezem* gombig négy Tab kell, nem öt.
+- 2.5: a kijelölt elem törlése `RemoveAt`-tel, így nem ad figyelmeztetést a fordító.
+- 4.2: az ellenőrző táblában is `kapott összeg` áll, mint az ablakon.
 
 ## [0.9] – 2026-12-25
 
