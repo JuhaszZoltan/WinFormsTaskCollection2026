@@ -4,6 +4,16 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/) ajánlását köve
 
 ## [Unreleased]
 
+## [0.9.1] – 2026-12-29
+
+### Hozzáadva
+
+- 4.1–4.3, 4.6, 5.2, 6.1–6.5, 7.2, 7.5, 8.3, 8.5, 9.1, 9.2, 9.4 és a 9. fejezet bevezetője: az adatfájlok neve link a repó `data` mappájának fájljára. A PDF-ben a linkek ennek a kiadásnak a fájljaira mutatnak. A „Hogyan használd?” rész leírja, hogyan menthető le egy-egy fájl.
+
+### Módosítva
+
+- 1. fejezet, *Új projekt*: a projekt neve a témára és a projekt típusára utal (`HelloWorldGUI`), nem dátumos-sorszámos. A 4.4 példája is ezt követi.
+
 ## [0.9] – 2026-12-25
 
 Kilenc fejezet. A 4.6 és a 06–09. fejezet feladatai mintaprogramokkal kipróbálva Windowson, 150%-os nagyítású kijelzőn, a 9.4 a XAMPP adatbázis-kiszolgálójával is.
@@ -106,7 +116,8 @@ Az első publikus változat.
 - `tools/`: SVG-generátor és PDF-építő szkriptek.
 - `LICENSE`: CC BY-NC-SA 4.0.
 
-[Unreleased]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/compare/v0.9...HEAD
+[Unreleased]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/compare/v0.9...v0.9.1
 [0.9]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/compare/v0.5.1...v0.9
 [0.5.1]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.5.1
 [0.5]: https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.5

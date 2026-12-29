@@ -71,7 +71,7 @@ Licenc: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed
 
 Minden feladat **egy-két új dolgot** hoz. Ezeket az **„Új elem”** dobozban találod rövid magyarázattal és egy kis kódmintával, közvetlenül a kódolás (a Működés) előtt. Ha előrébb jársz, mint az óra, olvasd el ezt a részt, és már haladhatsz is. A **„Háttér”** doboz kitekintés: a feladathoz nem kell, de érdemes elolvasni.
 
-A 04. fejezettől több feladathoz adatfájl kell. Ezeket egy zipben töltheted le a gyűjtemény [legfrissebb kiadásának oldaláról](https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/latest).
+A 04. fejezettől több feladathoz adatfájl kell. Ezeket egy zipben töltheted le a gyűjtemény [legfrissebb kiadásának oldaláról](https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/latest). Egyenként is elérheted őket: a feladatban a fájl neve link, a megnyíló GitHub-oldalon a letöltés gombja (*Download raw file*) menti le a fájlt.
 
 A fejezetek elején az **Előfeltétel** sor azt sorolja fel, mit kell már tudnod a konzolos (CLI) programozásból. Ha valamit fel kell frissítened, minden fogalom után két linket találsz. A **C# 2.1** a [C# konzolos jegyzet](https://github.com/JuhaszZoltan/CSharpConsole2026/releases/latest) 2.1 feladatát jelenti: a link a jegyzet letöltési oldalára visz, a PDF-ben a szám alapján találod meg. A **Learn** a Microsoft Learn rövid, többnyire angol nyelvű leírása.
 
@@ -129,7 +129,7 @@ A szaggatott keretes, kékes elemek olyan Labelek, amelyeknek a szövegét a pro
 
 Eddig a programjaid a konzolban (CLI, command-line interface) futottak: a program kérdezett, te válaszoltál, és a program haladt tovább a következő sorra. Egy ablakos programban (GUI, graphical user interface) a felhasználó dönti el, mikor mit csinál: gépel, kattint, mozgatja az egeret. A program **eseményekre** (event) reagál.
 
-**Új projekt:** Visual Studio → *Create a new project* → **Windows Forms App** (C#) → keretrendszer: **.NET 10**. A projekt neve legyen beszédes, és a dátumos-sorszámos formát az órán megbeszélt módon használd (például `GUI26120301`).
+**Új projekt:** Visual Studio → *Create a new project* → **Windows Forms App** (C#) → keretrendszer: **.NET 10**. A projekt neve utaljon a témára és a projekt típusára, sorszám és dátum nélkül (például `HelloWorldGUI`).
 
 A képernyőn három dolgot használsz a legtöbbet:
 
@@ -1815,7 +1815,7 @@ Figyelj: ez az út akkor helyes, ha a programot a Visual Studióból indítod (D
 | `btnRemoveSelected` | Button | Text: `Kijelölt törlése` |
 | `lblCount` | Label | |
 
-**Adatfájl:** `students.txt` (UTF-8, soronként egy név, fejléc nélkül). Másold a projekt `data` mappájába a fenti módon.
+**Adatfájl:** [`students.txt`](data/students.txt) (UTF-8, soronként egy név, fejléc nélkül). Másold a projekt `data` mappájába a fenti módon.
 
 > **Új elem: a Form `Load` és `FormClosing` eseménye**
 >
@@ -1874,7 +1874,7 @@ Ha induláskor üres a lista, bezáráskor pedig `DirectoryNotFoundException` hi
 
 **Cél:** a 3.7 Valutaváltó továbbfejlesztése. A valuták és az árfolyamok most nem a designerben vannak, hanem egy fájlban, így új valutához vagy új árfolyamhoz nem kell a programot átírni.
 
-**Adatfájl:** `currencies.csv` (UTF-8, fejléccel, `,` elválasztóval). Oszlopok: `code` (kód), `name` (név), `buy` (vételi árfolyam), `sell` (eladási árfolyam), forintban.
+**Adatfájl:** [`currencies.csv`](data/currencies.csv) (UTF-8, fejléccel, `,` elválasztóval). Oszlopok: `code` (kód), `name` (név), `buy` (vételi árfolyam), `sell` (eladási árfolyam), forintban.
 
 ```text
 code,name,buy,sell
@@ -1964,7 +1964,7 @@ USD,amerikai dollár,371.80,358.40
 | `btnNext` | Button | Text: `Következő`, Enabled: `False` |
 | `lblScore` | Label | Text: `Pontszám: 0 / 0` |
 
-**Adatfájl:** `capitals.csv` (UTF-8, fejléccel, `,` elválasztóval): `country,capital`, 25 európai ország.
+**Adatfájl:** [`capitals.csv`](data/capitals.csv) (UTF-8, fejléccel, `,` elválasztóval): `country,capital`, 25 európai ország.
 
 > **Új elem: véletlen elem a listából, az aktuális kérdés mezőben**
 >
@@ -2061,7 +2061,7 @@ USD,amerikai dollár,371.80,358.40
 > **Új elem: objektumok a ListBoxban, a `ToString` felülírása**
 >
 > - A ListBoxba nemcsak szöveget, hanem **objektumot** is tehetsz: `lstApplicants.Items.Add(applicant);`. A ListBox ilyenkor az objektum `ToString()` metódusának eredményét mutatja.
-> - Alapból a `ToString()` csak az osztály nevét adja vissza (`GUI0404.Applicant`), ezért írd felül (`override`):
+> - Alapból a `ToString()` csak az osztály nevét adja vissza (`LanguageCourseGUI.Applicant`), ezért írd felül (`override`):
 >
 > ```csharp
 > public override string ToString() => $"{Name} ({BirthYear}) – {Language}, {Level}";
@@ -2164,7 +2164,7 @@ A feladat leírása (és minden más dokumentáció) ilyenkor külön mappába, 
 | `lblCount` | Label | |
 | `lblStoragePath` | Label | AutoSize: `False`, két sor magas (a hosszú út elférjen) |
 
-**Adatfájl:** `default_tasks.txt` (UTF-8, soronként egy teendő, fejléc nélkül) a projekt `data` mappájában, három sorral:
+**Adatfájl:** [`default_tasks.txt`](data/default_tasks.txt) (UTF-8, soronként egy teendő, fejléc nélkül) a projekt `data` mappájában, három sorral:
 
 ```text
 tej, kenyér megvenni
@@ -2412,7 +2412,7 @@ A vezérlők elrendezését (layout) három eszközzel tudod az ablak méretéhe
 
 A „Keresés:” felirat is a Panelen van.
 
-**Adatfájl:** `readings.txt` (UTF-8, soronként egy olvasmány `Szerző: Cím` alakban, szerző szerint rendezve, fejléc nélkül). Másold a projekt `data` mappájába, mint a 04. fejezetben.
+**Adatfájl:** [`readings.txt`](data/readings.txt) (UTF-8, soronként egy olvasmány `Szerző: Cím` alakban, szerző szerint rendezve, fejléc nélkül). Másold a projekt `data` mappájába, mint a 04. fejezetben.
 
 > **Új elem: `Dock`, a Panel mint tároló, a dokkolás sorrendje**
 >
@@ -2624,7 +2624,7 @@ A fejezet végig ugyanarra a három gondolatra épül:
 | `dgvStudents` | DataGridView | két oszlop és a beállítások: lásd az *Új elem* dobozt |
 | `lblCount` | Label | Text: `Válassz települést!` |
 
-**Adatfájl:** `student_records.csv` (UTF-8, fejléccel, `,` elválasztóval), 36 tanuló. Másold a projekt `data` mappájába, mint a 04. fejezetben.
+**Adatfájl:** [`student_records.csv`](data/student_records.csv) (UTF-8, fejléccel, `,` elválasztóval), 36 tanuló. Másold a projekt `data` mappájába, mint a 04. fejezetben.
 
 ```text
 id,name,birth_date,class,zip,city,street
@@ -2724,7 +2724,7 @@ id,name,birth_date,class,zip,city,street
 | `dtpBirthDate` | DateTimePicker | Format: `Short`; Enabled: `False` |
 | `lblStatus` | Label | Text: `Válassz települést!` |
 
-**Adatfájl:** `student_records.csv`, mint a 6.1-ben.
+**Adatfájl:** [`student_records.csv`](data/student_records.csv), mint a 6.1-ben.
 
 > **Új elem: a kiválasztott sor és a hozzá tartozó objektum**
 >
@@ -2816,7 +2816,7 @@ id,name,birth_date,class,zip,city,street
 | `chkChangeId` | CheckBox | Text: `az azonosító is változik` |
 | `btnSave` | Button | Text: `Módosítás mentése`; Enabled: `False` |
 
-**Adatfájl:** `student_records.csv`, mint a 6.1-ben. A program ebbe ír vissza, ezért mielőtt kipróbálod, commitolj: így a *Git Changes* ablakban látod, mit írt át, és egy kattintással vissza is vonhatod.
+**Adatfájl:** [`student_records.csv`](data/student_records.csv), mint a 6.1-ben. A program ebbe ír vissza, ezért mielőtt kipróbálod, commitolj: így a *Git Changes* ablakban látod, mit írt át, és egy kattintással vissza is vonhatod.
 
 > **Új elem: az objektum módosítása a listában**
 >
@@ -2919,7 +2919,7 @@ id,name,birth_date,class,zip,city,street
 | `btnAdd` | Button | Text: `Rögzít` |
 | `lblStatus` | Label | Text: üres |
 
-**Adatfájl:** `electives.csv` (UTF-8, fejléccel, `,` elválasztóval): `name,subject,grade`, 25 jelentkezés, 14 tanuló, 5 tantárgy.
+**Adatfájl:** [`electives.csv`](data/electives.csv) (UTF-8, fejléccel, `,` elválasztóval): `name,subject,grade`, 25 jelentkezés, 14 tanuló, 5 tantárgy.
 
 > **Új elem: szerkesztés a cellában**
 >
@@ -3017,7 +3017,7 @@ id,name,birth_date,class,zip,city,street
 | `dgvCountries` | DataGridView | Dock: `Fill`; **oszlopot ne adj hozzá**; ReadOnly: `False`, a többi, mint a 6.1-ben |
 | `lblSummary` | Label | Dock: `Bottom`; AutoSize: `False`; Height: `26`; BorderStyle: `FixedSingle` |
 
-**Adatfájl:** `countries.csv` (UTF-8, fejléccel, `,` elválasztóval), 45 ország. Oszlopok: `name`, `capital`, `area` (km², tizedesponttal), `population`, `eu_member` (`true` vagy `false`). Az Ázsiába is átnyúló országok (például Oroszország és Törökország) nincsenek benne, az EU-tag Ciprus igen.
+**Adatfájl:** [`countries.csv`](data/countries.csv) (UTF-8, fejléccel, `,` elválasztóval), 45 ország. Oszlopok: `name`, `capital`, `area` (km², tizedesponttal), `population`, `eu_member` (`true` vagy `false`). Az Ázsiába is átnyúló országok (például Oroszország és Törökország) nincsenek benne, az EU-tag Ciprus igen.
 
 > **Új elem: adatkötés a `DataSource` tulajdonsággal**
 >
@@ -3186,7 +3186,7 @@ Próbáld ki a méretcsúszka két végét is: 50-nél és 200-nál se lógjon a
 | `pnlField` | Panel | kb. 420 × 310 pixel; BorderStyle: `FixedSingle` |
 | `picSmiley` | PictureBox | a Panelen; Size: `100; 100`; SizeMode: `Zoom` |
 
-**Adatfájl:** `smiley_open.png` és `smiley_wink.png`, átlátszó hátterű képek. Másold őket a projekt `data` mappájába.
+**Adatfájl:** [`smiley_open.png`](data/smiley_open.png) és [`smiley_wink.png`](data/smiley_wink.png), átlátszó hátterű képek. Másold őket a projekt `data` mappájába.
 
 > **Új elem: PictureBox**
 >
@@ -3434,7 +3434,7 @@ Teszteléskor ne várd végig mindig a 30 másodpercet: állítsd át egy időre
 | `tmrQuestion` | Timer | Interval: `100`; a hátralévő időt frissíti |
 | `tmrPause` | Timer | Interval: `1500`; ennyi ideig látszik a jó válasz |
 
-**Adatfájl:** `quiz_questions.csv` (UTF-8, fejléccel), 20 kérdés. Az elválasztó itt **pontosvessző**, mert a kérdésekben és a válaszokban vessző is van. A második oszlop mindig a jó válasz.
+**Adatfájl:** [`quiz_questions.csv`](data/quiz_questions.csv) (UTF-8, fejléccel), 20 kérdés. Az elválasztó itt **pontosvessző**, mert a kérdésekben és a válaszokban vessző is van. A második oszlop mindig a jó válasz.
 
 ```text
 question;correct;wrong1;wrong2;wrong3
@@ -3754,7 +3754,7 @@ A másik ablak, amit az *Új termék…* és a *Módosít…* gomb nyit meg:
 | `btnOk` | Button | Text: `OK` |
 | `btnCancel` | Button | Text: `Mégse`; DialogResult: `Cancel` |
 
-**Adatfájl:** `buffet_sales.csv` (UTF-8, fejléccel, `,` elválasztóval): `name,price,quantity`, 10 termék.
+**Adatfájl:** [`buffet_sales.csv`](data/buffet_sales.csv) (UTF-8, fejléccel, `,` elválasztóval): `name,price,quantity`, 10 termék.
 
 > **Új elem: ListView**
 >
@@ -3970,7 +3970,7 @@ A másik ablak, amit az *Új termék…* és a *Módosít…* gomb nyit meg:
 | `lblStatus` | Label | Text: `Nyiss meg egy szövegfájlt!` |
 | `dlgOpen` | OpenFileDialog | Filter, mint a 8.1-ben |
 
-**Adatfájl:** `sample_text.txt` (UTF-8). Bármilyen más szövegfájllal is működnie kell.
+**Adatfájl:** [`sample_text.txt`](data/sample_text.txt) (UTF-8). Bármilyen más szövegfájllal is működnie kell.
 
 > **Új elem: meglévő Form átvétele másik projektből**
 >
@@ -4026,7 +4026,7 @@ A 6. fejezet programjai induláskor beolvasták a teljes fájlt, bezáráskor pe
 
 A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: egy állatmenhely nyilvántartásáról. Az első három lépés SQLite adatbázissal dolgozik, amihez semmit sem kell telepíteni, mert az egész adatbázis egy fájl. A negyedikben ugyanezt a programot átállítod MySQL-re, ahol az adatbázist egy külön program, a kiszolgáló kezeli.
 
-**Az adatbázis:** `shelter.db`, két tábla. Egy állathoz több kezelés is tartozhat.
+**Az adatbázis:** [`shelter.db`](data/shelter.db), két tábla. Egy állathoz több kezelés is tartozhat.
 
 | Tábla | Oszlop | Mit tartalmaz? |
 |---|---|---|
@@ -4077,7 +4077,7 @@ A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: eg
 | `dgvAnimals` | DataGridView | öt oszlop: `colName`, `colSpecies`, `colBirthYear`, `colArrived`, `colAdopted`; csak olvasható, a beállítások, mint a 6.1-ben |
 | `lblStatus` | Label | Text: üres |
 
-**Adatfájl:** `shelter.db`, a projekt `data` mappájában (4.1). A program módosítani is fogja, ezért az eredetiből tegyél el egy példányt.
+**Adatfájl:** [`shelter.db`](data/shelter.db), a projekt `data` mappájában (4.1). A program módosítani is fogja, ezért az eredetiből tegyél el egy példányt.
 
 > **Új elem: az SQLite csomagja**
 >
@@ -4226,7 +4226,7 @@ A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: eg
 | `dgvTreatments` | DataGridView | három oszlop: `colTreatedOn`, `colDescription`, `colCost`; csak olvasható |
 | `lblTreatments` | Label | Text: üres |
 
-**Adatfájlok:** a `shelter.db` mellé hét kép: `arnyek.png`, `bodri.png`, `cirmos.png`, `mazli.png`, `mici.png`, `tapsi.png`, `zsomle.png`.
+**Adatfájlok:** a [`shelter.db`](data/shelter.db) mellé hét kép: [`arnyek.png`](data/arnyek.png), [`bodri.png`](data/bodri.png), [`cirmos.png`](data/cirmos.png), [`mazli.png`](data/mazli.png), [`mici.png`](data/mici.png), [`tapsi.png`](data/tapsi.png), [`zsomle.png`](data/zsomle.png).
 
 > **Új elem: fő tábla és részletei**
 >
@@ -4390,7 +4390,7 @@ A fejezet egyetlen programról szól, amelyet négy lépésben építesz fel: eg
 
 **Új vezérlő:** `btnReconnect`, Button; Text: `Újra`; Visible: `False`.
 
-**Adatfájl:** `shelter.sql`: létrehozza a `shelter` nevű adatbázist, a két táblát, és feltölti őket. Akárhányszor lefuttatható, mindig az eredeti állapotot állítja vissza.
+**Adatfájl:** [`shelter.sql`](data/shelter.sql): létrehozza a `shelter` nevű adatbázist, a két táblát, és feltölti őket. Akárhányszor lefuttatható, mindig az eredeti állapotot állítja vissza.
 
 > **Új elem: az adatbázis elkészítése a kiszolgálón**
 >
