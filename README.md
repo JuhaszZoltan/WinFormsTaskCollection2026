@@ -2,7 +2,7 @@
 
 Fejezetekre bontott feladatgyűjtemény grafikus felhasználói felület (GUI, graphical user interface) készítéséhez Windows Formsszal, .NET 10-ben és modern C#-pal (C# 14). Kezdőknek szól, akik a konzolos (CLI) C#-programozás alapjait már ismerik.
 
-**Verzió:** [0.9.1](https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.9.1) (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
+**Verzió:** [0.9.2](https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/tag/v0.9.2) (lásd [CHANGELOG.md](CHANGELOG.md)) · **Licenc:** [CC BY-NC-SA 4.0](LICENSE)
 
 Legfrissebb verzió: <https://github.com/JuhaszZoltan/WinFormsTaskCollection2026/releases/latest>. Itt tölthető le a kész PDF, és külön zipben a feladatok adatfájljai. Az adatfájlok egyenként is letölthetők a [data](data) mappából; a feladatokban a fájl neve link.
 
@@ -55,7 +55,7 @@ Kell hozzá: Python 3 és Pillow, [pandoc](https://pandoc.org/), Node.js és [Pl
 sh tools/build.sh
 ```
 
-Az eredmény a `task_collection.pdf`, amit a `.gitignore` kihagy a repóból. A kiadás fájljait (a PDF-et és a `data` mappa zipjét) a `sh tools/release.sh 0.9.1` parancs teszi a `release` mappába.
+Az eredmény a `task_collection.pdf`, amit a `.gitignore` kihagy a repóból. A kiadás fájljait (a PDF-et és a `data` mappa zipjét) a `sh tools/release.sh 0.9.2` parancs teszi a `release` mappába.
 
 ## Verziószámozás
 
